@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>25 palettes — Ismaïl Oujdi Immobilier</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:14px/1.5 Inter,system-ui,sans-serif;background:#eef0f3;color:#1d2433;padding:32px 20px 60px}
+.wrap{max-width:1280px;margin:auto}
+h1{font:600 30px/1.2 Fraunces,serif;margin-bottom:6px}
+.lead{color:#5b6475;max-width:760px;margin-bottom:26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:20px}
+.card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.05)}
+.head{padding:14px 16px 10px;display:flex;gap:10px;align-items:baseline}
+.num{font:600 13px Inter;color:#8a93a3;min-width:22px}
+.head b{font:600 17px Fraunces,serif}
+.head .tag{margin-left:auto;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:#eef6ee;color:#2f6b3a;white-space:nowrap}
+.why{padding:0 16px 12px 48px;color:#5b6475;font-size:13px}
+/* maquette */
+.mock{margin:0 16px;border-radius:10px;overflow:hidden;border:1px solid rgba(0,0,0,.08);background:var(--bg)}
+.top{background:var(--ink);color:rgba(255,255,255,.8);font-size:10px;padding:5px 10px}
+.nav{background:#fff;display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid rgba(0,0,0,.07)}
+.lg{width:24px;height:24px;border-radius:6px;background:var(--brand);color:#fff;font:600 11px Fraunces,serif;display:grid;place-items:center}
+.nav span{font-weight:600;font-size:12px;color:var(--ink)}
+.nav i{margin-left:auto;font-style:normal;font-size:10px;font-weight:600;padding:5px 9px;border-radius:6px;background:var(--acc);color:var(--accTx)}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;padding:14px 10px}
+.hero h3{font:600 17px/1.2 Fraunces,serif;color:var(--ink);margin-bottom:5px}
+.hero h3 em{color:var(--acc2)}
+.hero p{font-size:10.5px;color:var(--muted);margin-bottom:9px}
+.bts{display:flex;gap:6px}
+.bts a{font-size:10px;font-weight:600;padding:6px 10px;border-radius:6px;background:var(--brand);color:#fff}
+.bts a+a{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.bien{background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.ph{height:56px;background:linear-gradient(160deg,color-mix(in srgb,var(--brand) 55%,#cfd8dc),color-mix(in srgb,var(--acc) 45%,#eee));position:relative}
+.ph .bd{position:absolute;left:6px;top:6px;font-size:8.5px;font-weight:600;padding:2px 6px;border-radius:99px;background:var(--brand);color:#fff}
+.ph .pin{position:absolute;right:6px;bottom:6px;font-size:9px;font-weight:600;padding:3px 7px;border-radius:6px;background:var(--ink);color:#fff}
+.bien div.t{padding:6px 7px;font-size:9.5px;color:var(--ink)}
+.bien div.t b{display:block;font:600 12px Fraunces,serif}
+.sw{display:flex;margin:12px 16px 16px;border-radius:8px;overflow:hidden}
+.sw div{flex:1;height:44px;padding:5px 6px;font:500 9.5px/1.25 ui-monospace,Menlo,monospace;display:flex;flex-direction:column;justify-content:flex-end}
+.sw div small{font:500 9px Inter;opacity:.8}
+.reco{background:#fff;border-radius:14px;padding:18px 20px;margin-bottom:26px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.reco h2{font:600 18px Fraunces,serif;margin-bottom:8px}
+.reco li{margin:4px 0 4px 18px}
+</style></head><body><div class="wrap">
+<h1>25 palettes pour Ismaïl Oujdi Immobilier</h1>
+<p class="lead">Chaque palette est montrée appliquée au site : bandeau, menu, bouton « Estimation gratuite », titre, carte d'un bien et étiquette de prix sur la carte. Les couleurs sont choisies pour l'immobilier (confiance, sérieux, chaleur du « chez soi ») et pour le Cotentin (mer, granit, bocage, lande). Les boutons principaux respectent le contraste d'accessibilité AA (texte blanc lisible). Donnez-moi simplement le numéro et je l'applique au site et au CRM.</p>
+<div class="reco"><h2>Mes 3 recommandations</h2><ol>
+<li><b>N° 3 — Manche profonde</b> : le plus « agence haut de gamme », bleu profond rassurant et or discret.</li>
+<li><b>N° 2 — Granit de la Hague</b> : très local et très sobre, met en valeur les photos des biens.</li>
+<li><b>N° 17 — Pin maritime &amp; crème</b> : chaleureux, différenciant face aux agences toutes en bleu.</li>
+</ol></div>
+<div class="grid" id="g"></div></div>
+<script>
+const P=[
+ ['Marine & laiton (actuelle)','Bleu marine de confiance, vert canard du littoral, laiton pour le côté haut de gamme.','#13233a','#0f6b72','#9a6b2f','#f6f7f9','Actuelle'],
+ ['Granit de la Hague','Gris minéral des maisons en granit, touche de laiton. Sobre, laisse parler les photos.','#22272e','#4a5662','#b0894f','#f4f3f0','Recommandée'],
+ ['Manche profonde','Bleu océan profond et or : codes des agences de prestige, très rassurant.','#0d1b2a','#1b4965','#c9a227','#f5f7fa','Recommandée'],
+ ['Ardoise & ajonc','Toits d\'ardoise et jaune des ajoncs de la lande : local et lumineux.','#2a2f36','#3d4f5c','#d4a017','#f7f6f2',''],
+ ['Bocage normand','Vert des haies et du bocage, brun chaud : campagne, maisons de caractère.','#1f2a1f','#2f5d3a','#a8743a','#f6f5ef',''],
+ ['Phare de Gatteville','Granit bleuté et rouge balise : repère, caractère, très mémorisable.','#1c2430','#31475e','#b3362c','#f7f5f2',''],
+ ['Galet & écume','Gris galet et brun sable, ambiance plage de Siouville, très douce.','#2b2d2f','#5b6b73','#8a6d4b','#f8f7f4',''],
+ ['Pierre de Valognes','Calcaire blond des hôtels particuliers, accent bleu-vert : patrimoine.','#2d2620','#7a6248','#1f5f6b','#faf7f1',''],
+ ['Parapluie de Cherbourg','Bleu franc et orange vif : moderne, dynamique, clin d\'œil à la ville.','#111827','#23408e','#e4572e','#f6f7fb',''],
+ ['Vert d\'eau & sable','Lagon et sable des havres de la côte ouest, frais et rassurant.','#1d3433','#2f6f68','#c8a46a','#f7f5ef',''],
+ ['Prestige noir & or','Noir profond et or champagne : biens d\'exception, très luxe.','#111111','#1f1f1f','#b8975a','#f5f3ee',''],
+ ['Terracotta côtière','Brique chaude et bleu-vert : convivial, maison familiale, chaleur.','#2a211c','#a4533a','#2f5d62','#faf6f1',''],
+ ['Bleu nuit & cuivre','Bleu nuit élégant et cuivre : sérieux, expertise, finance.','#0f1b2d','#233a5e','#b87333','#f4f5f7',''],
+ ['Lichen sur granit','Gris-vert minéral et orange lichen des rochers du Nez de Jobourg.','#262b2f','#4f5d57','#d0782f','#f5f5f2',''],
+ ['Marée basse','Bleu-gris des estrans et vert algue : calme, nature, littoral.','#1e2b2f','#4e6e73','#7d8f3a','#f3f5f4',''],
+ ['Hortensia du Cotentin','Bleu-violet des hortensias et vieux rose : doux, accueillant, féminin.','#1f2340','#4b5aa8','#c08497','#f7f6fb',''],
+ ['Pin maritime & crème','Vert sapin profond, crème et or doux : chaleureux et différenciant.','#1b2b24','#24453a','#c49a4a','#fbf8f1','Recommandée'],
+ ['Sobre minéral','Noir et gris neutres, accent bleu pétrole : ultra moderne, minimaliste.','#18181b','#3f3f46','#0e7490','#fafafa',''],
+ ['Bordeaux notarial','Bordeaux et or : institutionnel, juridique, très sérieux.','#231a1d','#6b1f2e','#b08d57','#f8f5f2',''],
+ ['Ciel de traîne','Bleu ciel normand et jaune éclaircie : léger, optimiste, aéré.','#1e293b','#2f7391','#f2a541','#f5f9fb',''],
+ ['Chêne & lin','Brun bois et vert olive : authentique, longères et maisons anciennes.','#2b2520','#6f4e37','#556b2f','#f8f4ec',''],
+ ['Océan émeraude','Vert émeraude et or : frais, positif, évoque la valeur et la croissance.','#0b2a2b','#0b6e4f','#d9a441','#f3f7f5',''],
+ ['Lande de la Hague','Violet bruyère et or ajonc : poétique, singulier, très régional.','#2a2233','#5b4b73','#c28f2c','#f7f5f8',''],
+ ['Port de plaisance','Bleu marine, bleu roi et rouge signal : nautique, énergique.','#0a1f44','#0a3d91','#d62828','#f7f8fb',''],
+ ['Craie & charbon','Noir, blanc pur et une seule touche cuivrée : éditorial, épuré.','#1a1a1a','#1a1a1a','#c56a3a','#ffffff','']
+];
+const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const cr=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const tx=h=>cr(h,'#ffffff')>=cr(h,'#111111')?'#fff':'#111';
+const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,'0')).join('');
+document.getElementById('g').innerHTML=P.map(([n,w,ink,brand,acc,bg,tag],i)=>{
+ const acc2=cr(acc,'#ffffff')>=3?acc:mix(acc,'#000000',.35), muted=mix(ink,'#ffffff',.42);
+ const sw=[['Texte / bandeau',ink],['Couleur principale',brand],['Accent',acc],['Fond',bg]];
+ return `<div class="card"><div class="head"><span class="num">${i+1}</span><b>${n}</b>${tag?`<span class="tag"${tag==='Actuelle'?' style="background:#eef1f6;color:#3b4a63"':''}>${tag}</span>`:''}</div>
+ <p class="why">${w}</p>
+ <div class="mock" style="--ink:${ink};--brand:${brand};--acc:${acc};--accTx:${tx(acc)};--acc2:${acc2};--bg:${bg};--muted:${muted}">
+  <div class="top">Cherbourg-en-Cotentin & tout le Nord-Cotentin · 06 21 13 68 32</div>
+  <div class="nav"><div class="lg">IO</div><span>Ismaïl Oujdi</span><i>Estimation gratuite</i></div>
+  <div class="hero"><div><h3>Vendez au <em>juste prix</em> dans le Cotentin</h3><p>Conseiller immobilier indépendant, de La Hague au Val de Saire.</p><div class="bts"><a>Voir les biens</a><a>Me contacter</a></div></div>
+  <div class="bien"><div class="ph"><span class="bd">Exclusivité</span><span class="pin">355 k€</span></div><div class="t"><b>355 000 €</b>La Hague · 125 m² · 6 p.</div></div></div>
+ </div>
+ <div class="sw">${sw.map(([l,c])=>`<div style="background:${c};color:${tx(c)}"><small>${l}</small>${c}</div>`).join('')}</div></div>`}).join('');
+</script></body></html>
