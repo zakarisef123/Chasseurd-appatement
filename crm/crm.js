@@ -922,7 +922,7 @@ function printDoc(title, html) {
   if (!w) return alert('Autorisez les fenêtres pop-up pour générer le document.');
   w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(title)}</title><style>
     body{font:13px/1.55 Georgia,serif;color:#111;max-width:760px;margin:30px auto;padding:0 30px}h1{font-size:20px;text-align:center;margin:24px 0;text-transform:uppercase;letter-spacing:.05em}h2{font-size:14px;margin:20px 0 6px;text-transform:uppercase}
-    .head{display:flex;justify-content:space-between;border-bottom:2px solid #0f2233;padding-bottom:12px;font-size:12px}.head b{font-size:16px;color:#0f2233}
+    .head{display:flex;justify-content:space-between;border-bottom:2px solid #26303B;padding-bottom:12px;font-size:12px}.head b{font-size:16px;color:#26303B}
     table{width:100%;border-collapse:collapse;margin:10px 0}td,th{border:1px solid #bbb;padding:6px 8px;text-align:left}.sig{display:flex;justify-content:space-between;margin-top:50px}.sig div{width:45%;border-top:1px solid #999;padding-top:6px;font-size:12px;height:90px}
     .small{font-size:11px;color:#555}.r{text-align:right}@media print{.np{display:none}}</style></head><body>
     <div class="np" style="text-align:right"><button onclick="print()">Imprimer / PDF</button></div>

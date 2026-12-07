@@ -111,10 +111,10 @@ const GEO=()=>GEO.p||(GEO.p=fetch('/assets/data/cotentin-communes.geojson').then
 const nk=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]+/g,' ').trim();
 const PM=(()=>{const o={};Object.entries((window.IO_CONF||{}).prixM2||{}).forEach(([k,v])=>o[nk(k)]=v);return o})();
 const pmLo=Math.min(...Object.values(PM)),pmHi=Math.max(...Object.values(PM));
-function pmColor(v){const t=pmHi>pmLo?(v-pmLo)/(pmHi-pmLo):.5,a=[243,231,211],b=[122,74,24];return `rgb(${a.map((x,i)=>Math.round(x+(b[i]-x)*t)).join(',')})`}
+function pmColor(v){const t=pmHi>pmLo?(v-pmLo)/(pmHi-pmLo):.5,a=[240,233,222],b=[122,78,52];return `rgb(${a.map((x,i)=>Math.round(x+(b[i]-x)*t)).join(',')})`}
 function communesLayer(L,gj,o={}){
   const count={};(o.list||[]).forEach(a=>{const k=nk(a.commune);count[k]=(count[k]||0)+1});
-  const st=f=>{const v=PM[nk(f.properties.nom)];return{color:'#0f6b72',weight:o.mini?.6:.8,opacity:o.mini?.4:.5,fillColor:o.prix&&v?pmColor(v):'#0f6b72',fillOpacity:o.prix&&v?.55:(count[nk(f.properties.nom)]?.10:.03)}};
+  const st=f=>{const v=PM[nk(f.properties.nom)];return{color:'#9A694E',weight:o.mini?.6:.8,opacity:o.mini?.4:.5,fillColor:o.prix&&v?pmColor(v):'#9A694E',fillOpacity:o.prix&&v?.55:(count[nk(f.properties.nom)]?.10:.03)}};
   const lay=L.geoJSON(gj,{style:st,interactive:!o.mini,onEachFeature:(f,l)=>{if(o.mini)return;
     const n=f.properties.nom,v=PM[nk(n)],c=count[nk(n)]||0;
     l.bindTooltip(`<b>${esc(n)}</b>${v?`<span>${v.toLocaleString('fr-FR')} €/m² (indicatif)</span>`:''}${c?`<span>${c} bien${c>1?'s':''}</span>`:''}`,{sticky:true,className:'com-tip',direction:'top',offset:[0,-8]});
@@ -396,7 +396,7 @@ if(inv){const g=id=>+$('#'+id).value;
     const prix=g('i-prix'),trav=g('i-trav'),loyer=g('i-loyer'),ch=g('i-ch'),tf=g('i-tf'),ap=g('i-ap'),tx=g('i-tx')/1200,n=g('i-du')*12;
     const cout=prix*1.08+trav,an=loyer*12,brut=an/cout*100,net=(an*.92-ch-tf)/cout*100,k=Math.max(0,cout-ap),men=k?k*tx/(1-Math.pow(1+tx,-n)):0,cf=loyer*.92-ch/12-tf/12-men;
     $('#o-cout').textContent=eur(cout);$('#o-brut').textContent=brut.toFixed(2).replace('.',',')+' %';$('#o-net').textContent=net.toFixed(2).replace('.',',')+' %';$('#o-men').textContent=eur(men)||'0 €';
-    const o=$('#o-cf');o.textContent=(cf>=0?'+':'−')+eur(Math.abs(cf)).replace(' €','')+' € / mois';o.style.color=cf>=0?'#8fe0dc':'#ffb199'};
+    const o=$('#o-cf');o.textContent=(cf>=0?'+':'−')+eur(Math.abs(cf)).replace(' €','')+' € / mois';o.style.color=cf>=0?'#e2c3ad':'#ffb199'};
   $$('input',inv).forEach(i=>i.addEventListener('input',c));c();}
 
 /* ---------- carrousel avis / compteur ---------- */
