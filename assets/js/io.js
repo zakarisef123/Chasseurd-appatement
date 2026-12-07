@@ -51,7 +51,7 @@ function card(a){
   <div class="im" style="background-image:url('${esc(a.photos[0]||'')}')">${a.badge?`<span class="badge ${a.badge[0]}">${esc(a.badge[1])}</span>`:''}
   <button class="heart${favs.has(String(a.id))?' on':''}" data-heart="${esc(a.id)}" aria-label="Ajouter aux favoris">${favs.has(String(a.id))?'♥':'♡'}</button></div>
   <div class="bd"><div class="pr">${eur(a.prix)}<small>${m2}</small></div><h3>${esc(a.titre)}</h3><div class="mt">${esc(a.commune)}</div>
-  <div class="ft">${a.surface?`<span>📐 ${a.surface} m²</span>`:''}${a.pieces?`<span>🚪 ${a.pieces} p.</span>`:''}${a.chambres?`<span>🛏 ${a.chambres} ch.</span>`:''}${a.dpe?`<span style="margin-left:auto"><span class="dpe-m" style="background:${DPE[a.dpe]||'#999'}">${esc(a.dpe)}</span></span>`:''}</div></div></article>`;
+  <div class="ft">${a.surface?`<span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/></svg> ${a.surface} m²</span>`:''}${a.pieces?`<span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4h3a2 2 0 0 1 2 2v14M2 20h3M13 20h9M10 12v.01"/><path d="M13 4.56v16.18a1 1 0 0 1-1.24.97L5 20V5.56a2 2 0 0 1 1.51-1.94l4-1A2 2 0 0 1 13 4.56Z"/></svg> ${a.pieces} p.</span>`:''}${a.chambres?`<span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/></svg> ${a.chambres} ch.</span>`:''}${a.dpe?`<span style="margin-left:auto"><span class="dpe-m" style="background:${DPE[a.dpe]||'#999'}">${esc(a.dpe)}</span></span>`:''}</div></div></article>`;
 }
 function bindCards(root,list,onOpen){
   $$('.pc',root).forEach(el=>{
@@ -124,7 +124,7 @@ if(app)(async()=>{
   if(window.L){map=window.L.map('map',{scrollWheelZoom:false,zoomControl:true}).setView([49.6,-1.6],10);
     window.L.tileLayer('https://{s}.basemap.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',maxZoom:18}).addTo(map);}
   else $('.mapbox').innerHTML='<div class="empty" style="margin:20px">Carte indisponible hors connexion.</div>';
-  const mt=$('#map-toggle');if(mt)mt.addEventListener('click',()=>{const o=$('.mapbox').classList.toggle('open');mt.textContent=o?'☰ Voir la liste':'🗺 Voir la carte';if(o&&map)setTimeout(()=>map.invalidateSize(),50)});
+  const mt=$('#map-toggle');if(mt)mt.addEventListener('click',()=>{const o=$('.mapbox').classList.toggle('open');mt.textContent=o?'Voir la liste':'Voir la carte';if(o&&map)setTimeout(()=>map.invalidateSize(),50)});
   draw();
   const deep=params.get('bien');if(deep){const a=list.find(x=>String(x.id)===deep);if(a)openDrawer(a)}
 })();
@@ -168,7 +168,7 @@ function openDrawer(a){
   <p><a class="btn ghost sm" href="${ficheUrl(a)}">Voir la fiche complète →</a></p>
   <h3>Honoraires</h3>${feesHTML(a)}${a.dpe?'<h3 style="margin-top:18px">Performance énergétique</h3>'+dpeHTML(a):''}
   <h3 style="margin-top:18px" id="d-visit">${a.sold?'Être alerté':'Visiter ce bien'}</h3>${visitForm(a,true)}</div>`;
-  $('.df',drawer).innerHTML=`<div class="agent-mini"><span class="av">IO</span><div><b>Ismaïl Oujdi</b><br><small>Votre conseiller</small></div></div><a class="btn ghost" href="${esc(CONF.telHref||'#')}">📞 Appeler</a><button class="btn acc" data-gov>${a.sold?'Être alerté':'Réserver une visite'}</button>`;
+  $('.df',drawer).innerHTML=`<div class="agent-mini"><span class="av">IO</span><div><b>Ismaïl Oujdi</b><br><small>Votre conseiller</small></div></div><a class="btn ghost" href="${esc(CONF.telHref||'#')}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Appeler</a><button class="btn acc" data-gov>${a.sold?'Être alerté':'Réserver une visite'}</button>`;
   $('[data-gov]',drawer).onclick=()=>$('#d-visit',drawer).scrollIntoView({behavior:'smooth'});
   $('[data-share]',drawer).onclick=()=>share(a);
   segs(drawer);bindLead($('form',drawer));bindLightbox($('.db',drawer),ph);
@@ -206,7 +206,7 @@ if(det)(async()=>{
   </div><aside><div class="card shadow">
     <div style="font-size:2rem;font-weight:700;letter-spacing:-.03em">${eur(a.prix)}</div>${feesHTML(a)}
     <div class="agent-mini" style="margin:18px 0"><span class="av">IO</span><div><b>Ismaïl Oujdi</b><br><small>Conseiller immobilier · Cotentin</small></div></div>
-    <div style="display:flex;gap:8px;margin-bottom:16px"><a class="btn ghost sm" style="flex:1" href="${esc(CONF.telHref||'#')}">📞 Appeler</a><button class="btn ghost sm" style="flex:1" data-share>↗ Partager</button><button class="btn ghost sm" data-heart="${esc(a.id)}" aria-label="Favori">${favs.has(String(a.id))?'♥':'♡'}</button></div>
+    <div style="display:flex;gap:8px;margin-bottom:16px"><a class="btn ghost sm" style="flex:1" href="${esc(CONF.telHref||'#')}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Appeler</a><button class="btn ghost sm" style="flex:1" data-share>↗ Partager</button><button class="btn ghost sm" data-heart="${esc(a.id)}" aria-label="Favori">${favs.has(String(a.id))?'♥':'♡'}</button></div>
     ${visitForm(a,false)}</div></aside></div>`;
   segs(det);bindLead($('form',det));bindLightbox(det,ph);
   $('[data-share]',det).onclick=()=>share(a);const h=$('[data-heart]',det);h.onclick=()=>{h.textContent=toggleFav(a.id)?'♥':'♡'};

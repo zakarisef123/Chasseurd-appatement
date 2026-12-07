@@ -24,7 +24,7 @@ for (const d of [DATA, UPLOADS, BACKUPS]) fs.mkdirSync(d, { recursive: true });
 const secretFile = path.join(DATA, '.secret');
 if (!fs.existsSync(secretFile)) fs.writeFileSync(secretFile, crypto.randomBytes(32).toString('hex'), { mode: 0o600 });
 const SECRET = fs.readFileSync(secretFile, 'utf8').trim();
-if (!PASSWORD) console.warn('⚠  ADMIN_PASSWORD non défini : le CRM est inaccessible tant que vous ne le définissez pas.');
+if (!PASSWORD) console.warn(' ADMIN_PASSWORD non défini : le CRM est inaccessible tant que vous ne le définissez pas.');
 
 /* ---------- utilitaires ---------- */
 const readJSON = (f, def) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (_) { return def; } };

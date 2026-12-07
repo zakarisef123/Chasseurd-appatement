@@ -96,7 +96,7 @@ async function pushServer() {
   } catch (_) { dirty = true; setSync('!'); saveTimer = setTimeout(pushServer, 5000); }
   finally { saving = false; }
 }
-function setSync(s) { const el = $('#sync'); if (!el) return; el.textContent = { '✓': '☁ Synchronisé', '…': '☁ Enregistrement…', '!': '⚠ Hors ligne — nouvel essai…' }[s]; el.style.color = s === '!' ? 'var(--red)' : 'var(--muted)'; }
+function setSync(s) { const el = $('#sync'); if (!el) return; el.textContent = { '✓': 'Synchronisé', '…': 'Enregistrement…', '!': 'Hors ligne — nouvel essai…' }[s]; el.style.color = s === '!' ? 'var(--red)' : 'var(--muted)'; }
 function sessionExpired() { alert('Session expirée, reconnectez-vous.'); location.reload(); }
 addEventListener('beforeunload', e => { if (MODE === 'server' && (dirty || saving)) { e.preventDefault(); e.returnValue = ''; } });
 
@@ -181,7 +181,7 @@ const ref = col => ({ t: 'ref', col });
 const telLink = t => t ? `<a href="tel:${esc(t)}" onclick="event.stopPropagation()">${esc(t)}</a>` : '';
 const ENT = {
   contacts: {
-    title: 'Contacts', one: 'contact', icon: '👤',
+    title: 'Contacts', one: 'contact', icon: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
     fields: [
       { k: 'type', l: 'Type', t: 'select', o: CONTACT_TYPES }, { k: 'statut', l: 'Statut', t: 'select', o: LEAD_STATUTS },
       { k: 'prenom', l: 'Prénom' }, { k: 'nom', l: 'Nom' },
@@ -204,7 +204,7 @@ const ENT = {
     filters: [{ k: 'type', o: CONTACT_TYPES }, { k: 'statut', o: LEAD_STATUTS }, { k: 'source', o: SOURCES }],
     tabs: c => [
       { l: 'Historique', r: el => renderTimeline(el, c) },
-      { l: '✉️ Messages', r: el => renderEmails(el, c) },
+      { l: 'Messages', r: el => renderEmails(el, c) },
       { l: 'Biens vendus / à vendre', r: el => relList(el, 'biens', db.biens.filter(b => b.vendeurId === c.id), { vendeurId: c.id }) },
       { l: 'Recherches', r: el => relList(el, 'recherches', db.recherches.filter(m => m.contactId === c.id), { contactId: c.id, projet: c.projet || 'Résidence principale', budgetMax: c.budget, titre: 'Recherche ' + cName(c) }) },
       { l: 'Visites', r: el => relList(el, 'visites', db.visites.filter(v => v.acquereurId === c.id), { acquereurId: c.id }) },
@@ -213,7 +213,7 @@ const ENT = {
     ]
   },
   prospects: {
-    title: 'Prospection', one: 'propriétaire', icon: '📞', sub: 'Piges de particuliers, boîtage, recommandations : les vendeurs à convaincre.',
+    title: 'Prospection', one: 'propriétaire', icon: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>', sub: 'Piges de particuliers, boîtage, recommandations : les vendeurs à convaincre.',
     fields: [
       { k: 'nom', l: 'Nom du propriétaire' }, { k: 'telephone', l: 'Téléphone', t: 'tel' },
       { k: 'statut', l: 'Statut', t: 'select', o: PROSPECT_STATUTS }, { k: 'source', l: 'Origine', t: 'select', o: SOURCES },
@@ -238,7 +238,7 @@ const ENT = {
         db.estimations.push(e); p.statut = 'Transformé'; log(c.id, 'Note', 'Issu de la prospection'); save(); go('estimations'); openForm('estimations', e); }; } }]
   },
   estimations: {
-    title: 'Estimations', one: 'estimation', icon: '📐', sub: 'Rendez-vous d\'estimation et avis de valeur : la porte d\'entrée des mandats.',
+    title: 'Estimations', one: 'estimation', icon: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/></svg>', sub: 'Rendez-vous d\'estimation et avis de valeur : la porte d\'entrée des mandats.',
     kanban: { key: 'statut', stages: ESTIM_STATUTS },
     fields: [
       { k: 'titre', l: 'Intitulé', full: true, ph: 'ex. Maison 5 p. — Tourlaville (famille Durand)' },
@@ -268,7 +268,7 @@ const ENT = {
       { l: 'Conseillé', v: e => e.prixConseille ? `<b>${eur(e.prixConseille)}</b>` : '', c: 'num', s: e => num(e.prixConseille) },
       { l: 'Relance', v: e => e.relance ? `<span class="${late(e.relance) ? 'late' : ''}">${fdate(e.relance)}</span>` : '', s: e => e.relance || 'z' }
     ],
-    kcard: e => `<b>${esc(LABEL.estimations(e))}</b><small>${esc(cName(byId('contacts', e.contactId)))}</small><div class="row"><span>${e.prixConseille ? eur(e.prixConseille) : e.dateRdv ? '📅 ' + fdate(e.dateRdv) : ''}</span><span class="muted">${esc(e.surface ? e.surface + ' m²' : '')}</span></div>`,
+    kcard: e => `<b>${esc(LABEL.estimations(e))}</b><small>${esc(cName(byId('contacts', e.contactId)))}</small><div class="row"><span>${e.prixConseille ? eur(e.prixConseille) : e.dateRdv ? '' + fdate(e.dateRdv) : ''}</span><span class="muted">${esc(e.surface ? e.surface + ' m²' : '')}</span></div>`,
     filters: [{ k: 'statut', o: ESTIM_STATUTS }],
     tabs: e => [
       { l: 'Avis de valeur', r: el => docsPanel(el, [['Avis de valeur (à remettre au propriétaire)', () => docAvisValeur(e)]]) },
@@ -280,7 +280,7 @@ const ENT = {
     ]
   },
   mandats: {
-    title: 'Mandats de vente', one: 'mandat', icon: '📋', sub: 'Registre, échéances, comptes-rendus vendeurs et honoraires.',
+    title: 'Mandats de vente', one: 'mandat', icon: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h6"/></svg>', sub: 'Registre, échéances, comptes-rendus vendeurs et honoraires.',
     fields: [
       { k: 'numero', l: 'N° au registre des mandats' }, { k: 'typeMandat', l: 'Type de mandat', t: 'select', o: MANDAT_TYPES },
       { k: 'titre', l: 'Intitulé', full: true }, { k: 'statut', l: 'Statut', t: 'select', o: MANDAT_STATUTS },
@@ -304,14 +304,14 @@ const ENT = {
     ],
     filters: [{ k: 'statut', o: MANDAT_STATUTS }, { k: 'typeMandat', o: MANDAT_TYPES }],
     tabs: m => [
-      { l: '📝 Compte-rendu vendeur', r: el => renderCR(el, m) },
+      { l: 'Compte-rendu vendeur', r: el => renderCR(el, m) },
       { l: 'Visites', r: el => relList(el, 'visites', db.visites.filter(v => v.bienId === m.bienId), { bienId: m.bienId }) },
       { l: 'Offres', r: el => relList(el, 'offres', db.offres.filter(o => o.bienId === m.bienId), { bienId: m.bienId }) },
       { l: 'Documents', r: el => docsPanel(el, [['Mandat de vente (pré-rempli)', () => docMandat(m)], ['Rapport d\'activité vendeur', () => docRapport(m)], ['Avenant de baisse de prix', () => docAvenant(m)]]) }
     ]
   },
   biens: {
-    title: 'Portefeuille de biens', one: 'bien', icon: '🏠', sub: 'Vos biens à la vente, de l\'estimation à l\'acte. Glissez les cartes pour changer d\'étape.',
+    title: 'Portefeuille de biens', one: 'bien', icon: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>', sub: 'Vos biens à la vente, de l\'estimation à l\'acte. Glissez les cartes pour changer d\'étape.',
     kanban: { key: 'etape', stages: BIEN_STAGES },
     fields: [
       { k: 'titre', l: 'Intitulé', full: true, ph: 'ex. Maison 6 pièces avec jardin — Tourlaville' },
@@ -335,18 +335,18 @@ const ENT = {
       { l: 'Vendeur', v: b => esc(cName(byId('contacts', b.vendeurId))) }
     ],
     kcard: b => { const ph = photosOf(b)[0]; return `${ph ? `<div style="height:70px;margin:-10px -12px 8px;background:url('${esc(ph)}') center/cover;border-radius:8px 8px 0 0"></div>` : ''}<b>${esc(LABEL.biens(b))}</b><small>${esc(b.commune || '')} · ${b.surface || '?'} m² · DPE ${esc(b.dpe || '?')}</small>
-      <div class="row"><span>${eur(b.prix)}</span><span class="muted">👁 ${db.visites.filter(v => v.bienId === b.id && v.statut === 'Effectuée').length} · 🎯 ${db.recherches.filter(r => r.statut === 'Active' && matches(r, b)).length}</span></div>${b.publie === 'Oui' ? '<small style="color:var(--sea)">● en ligne</small>' : ''}`; },
+      <div class="row"><span>${eur(b.prix)}</span><span class="muted">${db.visites.filter(v => v.bienId === b.id && v.statut === 'Effectuée').length} visite(s) · ${db.recherches.filter(r => r.statut === 'Active' && matches(r, b)).length} acq.</span></div>${b.publie === 'Oui' ? '<small style="color:var(--sea)">● en ligne</small>' : ''}`; },
     filters: [{ k: 'etape', o: BIEN_STAGES }, { k: 'type', o: TYPES_BIEN.slice(0, -1) }],
     tabs: b => [
-      { l: '📣 Annonce', r: el => renderAnnonceTab(el, b) },
-      { l: '🎯 Acquéreurs compatibles', r: el => renderBuyersFor(el, b) },
+      { l: 'Annonce', r: el => renderAnnonceTab(el, b) },
+      { l: 'Acquéreurs compatibles', r: el => renderBuyersFor(el, b) },
       { l: 'Visites', r: el => relList(el, 'visites', db.visites.filter(v => v.bienId === b.id), { bienId: b.id }) },
       { l: 'Offres', r: el => relList(el, 'offres', db.offres.filter(o => o.bienId === b.id), { bienId: b.id }) },
       { l: 'Documents', r: el => docsPanel(el, [['Fiche vitrine', () => docFiche(b)], ['Bon de visite (vierge)', () => docBonVisite({ bienId: b.id, date: today() })]]) }
     ]
   },
   recherches: {
-    title: 'Acquéreurs', one: 'recherche', icon: '🎯', sub: 'Les projets d\'achat de vos acquéreurs, rapprochés automatiquement de votre portefeuille.',
+    title: 'Acquéreurs', one: 'recherche', icon: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>', sub: 'Les projets d\'achat de vos acquéreurs, rapprochés automatiquement de votre portefeuille.',
     fields: [
       { k: 'titre', l: 'Intitulé', full: true, ph: 'ex. Maison 3 ch. Tourlaville — famille Martin' }, { k: 'statut', l: 'Statut', t: 'select', o: RECH_STATUTS },
       { k: 'contactId', l: 'Acquéreur', ...ref('contacts') }, { k: 'projet', l: 'Projet', t: 'select', o: PROJETS }, { k: 'typeBien', l: 'Type de bien', t: 'select', o: TYPES_BIEN },
@@ -373,7 +373,7 @@ const ENT = {
     ]
   },
   visites: {
-    title: 'Visites', one: 'visite', icon: '👁', sub: 'Planning des visites, retours acquéreurs et bons de visite.',
+    title: 'Visites', one: 'visite', icon: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>', sub: 'Planning des visites, retours acquéreurs et bons de visite.',
     fields: [
       { k: 'bienId', l: 'Bien', ...ref('biens') }, { k: 'acquereurId', l: 'Visiteur', ...ref('contacts') },
       { k: 'date', l: 'Date', t: 'date' }, { k: 'heure', l: 'Heure', t: 'time' },
@@ -393,7 +393,7 @@ const ENT = {
       { l: '➜ Offre', r: el => { el.innerHTML = '<p>Le visiteur fait une proposition ?</p><button class="btn primary" id="v2o">Enregistrer une offre</button>'; $('#v2o', el).onclick = () => openForm('offres', null, { bienId: v.bienId, acquereurId: v.acquereurId }); } }]
   },
   offres: {
-    title: 'Offres', one: 'offre', icon: '✍️', sub: 'Offres d\'achat reçues, transmises et négociées.',
+    title: 'Offres', one: 'offre', icon: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>', sub: 'Offres d\'achat reçues, transmises et négociées.',
     fields: [
       { k: 'bienId', l: 'Bien', ...ref('biens') }, { k: 'acquereurId', l: 'Acquéreur', ...ref('contacts') },
       { k: 'montant', l: 'Montant proposé (€ FAI)', t: 'number' }, { k: 'date', l: 'Date de l\'offre', t: 'date' },
@@ -418,7 +418,7 @@ const ENT = {
           o.statut = 'Acceptée'; if (b.id) b.etape = 'Sous offre'; if (m.id) m.statut = 'Sous offre'; db.ventes.push(v); save(); go('ventes'); openForm('ventes', v); }; } }]
   },
   ventes: {
-    title: 'Dossiers de vente', one: 'dossier', icon: '🤝', sub: 'Du compromis à l\'acte : délais légaux, pièces et notaires.',
+    title: 'Dossiers de vente', one: 'dossier', icon: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>', sub: 'Du compromis à l\'acte : délais légaux, pièces et notaires.',
     kanban: { key: 'statut', stages: VENTE_STATUTS },
     fields: [
       { k: 'titre', l: 'Intitulé', full: true }, { k: 'statut', l: 'Statut', t: 'select', o: VENTE_STATUTS },
@@ -450,7 +450,7 @@ const ENT = {
       { l: 'Tâches', r: el => relList(el, 'taches', db.taches.filter(t => t.venteId === v.id), { venteId: v.id }) }]
   },
   operations: {
-    title: 'Investissements perso', one: 'opération', icon: '💼', sub: 'Vos propres opérations d\'achat-revente ou locatives, si vous en réalisez.',
+    title: 'Investissements perso', one: 'opération', icon: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>', sub: 'Vos propres opérations d\'achat-revente ou locatives, si vous en réalisez.',
     fields: [
       { k: 'titre', l: 'Intitulé', full: true }, { k: 'statut', l: 'Statut', t: 'select', o: OP_STATUTS }, { k: 'bienId', l: 'Bien', ...ref('biens') },
       { k: 'prixAchat', l: 'Prix d\'achat (€)', t: 'number' }, { k: 'tauxNotaire', l: 'Frais de notaire (%)', t: 'number', step: '0.1' },
@@ -471,10 +471,10 @@ const ENT = {
       { l: 'Marge', v: o => { const m = opCalc(o).marge; return `<b style="color:${m >= 0 ? 'var(--sea)' : 'var(--red)'}">${eur(m)}</b>`; }, c: 'num', s: o => opCalc(o).marge }
     ],
     filters: [{ k: 'statut', o: OP_STATUTS }],
-    tabs: o => [{ l: '🔨 Travaux & dépenses', r: el => renderTravaux(el, o) }]
+    tabs: o => [{ l: 'Travaux & dépenses', r: el => renderTravaux(el, o) }]
   },
   taches: {
-    title: 'Agenda & tâches', one: 'tâche', icon: '📅',
+    title: 'Agenda & tâches', one: 'tâche', icon: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
     fields: [
       { k: 'titre', l: 'Titre', full: true }, { k: 'type', l: 'Type', t: 'select', o: TASK_TYPES },
       { k: 'fait', l: 'Statut', t: 'select', o: ['À faire', 'Fait'] },
@@ -493,7 +493,7 @@ const ENT = {
     filters: [{ k: 'type', o: TASK_TYPES }, { k: 'fait', o: ['À faire', 'Fait'] }]
   },
   factures: {
-    title: 'Commissions & factures', one: 'facture', icon: '🧾', sub: 'Vos notes d\'honoraires / factures de commission au réseau.',
+    title: 'Commissions & factures', one: 'facture', icon: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8M12 17.5v-11"/></svg>', sub: 'Vos notes d\'honoraires / factures de commission au réseau.',
     fields: [
       { k: 'numero', l: 'N° de facture' }, { k: 'statut', l: 'Statut', t: 'select', o: FACT_STATUTS },
       { k: 'destinataire', l: 'Destinataire', full: true }, { k: 'venteId', l: 'Dossier de vente', ...ref('ventes') },
@@ -527,11 +527,11 @@ function nextInvoice() { const y = new Date().getFullYear(); const n = db.factur
 
 /* ---------- Navigation ---------- */
 const NAV = [
-  ['dashboard', '📊', 'Tableau de bord'], ['inbox', '📥', 'Demandes web'],
-  ['-', '', 'Vendeurs'], ['prospects', '📞', 'Prospection'], ['estimations', '📐', 'Estimations'], ['mandats', '📋', 'Mandats de vente'], ['biens', '🏠', 'Portefeuille'], ['annonces', '📣', 'Annonces'],
-  ['-', '', 'Acquéreurs'], ['recherches', '🎯', 'Acquéreurs'], ['visites', '👁', 'Visites'], ['offres', '✍️', 'Offres'],
-  ['-', '', 'Ventes & suivi'], ['ventes', '🤝', 'Dossiers de vente'], ['taches', '📅', 'Agenda'], ['contacts', '👤', 'Contacts'], ['factures', '🧾', 'Commissions'],
-  ['-', '', ''], ['operations', '💼', 'Investissements perso'], ['reglages', '⚙️', 'Réglages']
+  ['dashboard', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>', 'Tableau de bord'], ['inbox', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>', 'Demandes web'],
+  ['-', '', 'Vendeurs'], ['prospects', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>', 'Prospection'], ['estimations', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/></svg>', 'Estimations'], ['mandats', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h6"/></svg>', 'Mandats de vente'], ['biens', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>', 'Portefeuille'], ['annonces', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>', 'Annonces'],
+  ['-', '', 'Acquéreurs'], ['recherches', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>', 'Acquéreurs'], ['visites', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>', 'Visites'], ['offres', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>', 'Offres'],
+  ['-', '', 'Ventes & suivi'], ['ventes', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>', 'Dossiers de vente'], ['taches', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>', 'Agenda'], ['contacts', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>', 'Contacts'], ['factures', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8M12 17.5v-11"/></svg>', 'Commissions'],
+  ['-', '', ''], ['operations', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>', 'Investissements perso'], ['reglages', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>', 'Réglages']
 ];
 let current = 'dashboard';
 const viewState = {};
@@ -753,7 +753,7 @@ function renderCR(el, m) {
     `• Annonce ${b.publie === 'Oui' ? 'en ligne sur mon site' + (b.datePublication ? ' depuis le ' + fdate(b.datePublication) : '') : 'en préparation'}\n\nMon analyse : \n\nProchaines actions : \n\nJe reste à votre disposition,\n${db.settings.nom}\n${db.settings.tel}`;
   el.innerHTML = `<p class="muted">Dernier compte-rendu : <b>${fdate(lastCR(m)) || 'aucun'}</b>${crDue(m) ? ' — <span class="late">à envoyer (rythme : tous les ' + db.settings.crJours + ' jours)</span>' : ''}</p>
     <textarea id="cr-txt" rows="14" style="width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px">${esc(txt)}</textarea>
-    <div class="toolbar mt"><button class="btn" id="cr-copy">📋 Copier</button>${v.email ? `<a class="btn" id="cr-mail" href="mailto:${esc(v.email)}?subject=${encodeURIComponent('Point sur la vente de votre bien')}&body=${encodeURIComponent(txt)}">✉️ Ouvrir l'e-mail</a>` : ''}${v.telephone ? `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${esc(String(v.telephone).replace(/\D/g, '').replace(/^0/, '33'))}?text=${encodeURIComponent(txt)}">💬 WhatsApp</a>` : ''}<button class="btn primary" id="cr-done">✓ Marquer comme envoyé</button><button class="btn" id="cr-pdf">🖨 Rapport PDF</button></div>`;
+    <div class="toolbar mt"><button class="btn" id="cr-copy">Copier</button>${v.email ? `<a class="btn" id="cr-mail" href="mailto:${esc(v.email)}?subject=${encodeURIComponent('Point sur la vente de votre bien')}&body=${encodeURIComponent(txt)}">Ouvrir l'e-mail</a>` : ''}${v.telephone ? `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${esc(String(v.telephone).replace(/\D/g, '').replace(/^0/, '33'))}?text=${encodeURIComponent(txt)}">WhatsApp</a>` : ''}<button class="btn primary" id="cr-done">✓ Marquer comme envoyé</button><button class="btn" id="cr-pdf">Rapport PDF</button></div>`;
   $('#cr-copy', el).onclick = () => navigator.clipboard.writeText($('#cr-txt', el).value).then(() => toast('Copié'));
   $('#cr-done', el).onclick = () => { db.interactions.push({ id: uid(), contactId: m.vendeurId, mandatId: m.id, type: 'Compte-rendu', resume: 'Compte-rendu vendeur envoyé — ' + LABEL.biens(b), date: new Date().toISOString() }); save(); toast('Compte-rendu enregistré'); renderCR(el, m); };
   $('#cr-pdf', el).onclick = () => docRapport(m);
@@ -782,13 +782,13 @@ function renderDashboard(v) {
   db.estimations.filter(e => e.statut === 'Avis remis' && e.dateRemise && daysBetween(e.dateRemise, today()) >= 7).forEach(e => alertes.push([`Relancer après avis de valeur — ${LABEL.estimations(e)}`, 'estimations:' + e.id, 'amber']));
   db.biens.filter(b => b.etape === 'En vente' && b.publie !== 'Oui').forEach(b => alertes.push([`Bien en vente non publié sur le site — ${LABEL.biens(b)}`, 'biens:' + b.id, '']));
   const relances = [...db.contacts.filter(c => c.relance && c.relance <= today() && !['Perdu', 'Client'].includes(c.statut)).map(c => [cName(c), 'contacts:' + c.id, c.relance]),
-    ...db.prospects.filter(p => p.relance && p.relance <= today() && ['À appeler', 'Appelé — à rappeler'].includes(p.statut)).map(p => ['📞 ' + LABEL.prospects(p), 'prospects:' + p.id, p.relance])];
+    ...db.prospects.filter(p => p.relance && p.relance <= today() && ['À appeler', 'Appelé — à rappeler'].includes(p.statut)).map(p => ['' + LABEL.prospects(p), 'prospects:' + p.id, p.relance])];
   const funnel = [['Propriétaires prospectés', db.prospects.length], ['Estimations', db.estimations.length], ['Mandats', db.mandats.length], ['Offres acceptées', db.offres.filter(o => o.statut === 'Acceptée').length], ['Actes signés', db.ventes.filter(x => x.statut === 'Acte signé').length]];
   const maxF = Math.max(1, ...funnel.map(f => f[1]));
   const srcCount = SOURCES.map(x => [x, db.contacts.filter(c => c.source === x && ['Vendeur', 'Acquéreur', 'Investisseur'].includes(c.type)).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]); const maxSrc = Math.max(1, ...srcCount.map(x => x[1]));
   const hello = new Date().getHours() < 18 ? 'Bonjour' : 'Bonsoir';
   const bar = (val, obj) => `<div class="bar" style="margin-top:6px"><i style="width:${Math.min(100, obj ? val / obj * 100 : 0)}%"></i></div>`;
-  v.innerHTML = `<div class="page-head"><div><h1>${hello}${s.nom ? ' ' + esc(s.nom.split(' ')[0]) : ''} 👋</h1><p>${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })} · ${inbox().length ? `<a href="#inbox"><b>${inbox().length} nouvelle(s) demande(s) web</b></a>` : 'aucune nouvelle demande web'}</p></div>
+  v.innerHTML = `<div class="page-head"><div><h1>${hello}${s.nom ? ' ' + esc(s.nom.split(' ')[0]) : ''} </h1><p>${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })} · ${inbox().length ? `<a href="#inbox"><b>${inbox().length} nouvelle(s) demande(s) web</b></a>` : 'aucune nouvelle demande web'}</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-q="prospects">+ Propriétaire</button><button class="btn" data-q="estimations">+ Estimation</button><button class="btn" data-q="visites">+ Visite</button><button class="btn primary" data-q="offres">+ Offre</button></div></div>
   ${s.demo ? `<div class="panel" style="background:var(--amber-l);border-color:#f0d9a8;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span>Le CRM contient des <b>données de démonstration</b> (vos 6 biens actuels + clients fictifs). Videz-les avant de saisir vos vrais clients.</span><button class="btn" id="clear-demo">Vider la démo</button></div>` : ''}
   <div class="grid g4">
@@ -798,8 +798,8 @@ function renderDashboard(v) {
     <div class="panel kpi"><div class="lbl">Commissions ${y}</div><div class="val">${eur(comReal)}</div>${bar(comReal, s.objectifCA)}<div class="sub">objectif ${eur(s.objectifCA)} HT</div></div>
   </div>
   <div class="grid g3 mt">
-    <div class="panel"><h2>⚡ À traiter</h2><ul class="list">${alertes.slice(0, 10).map(([t, o, c]) => `<li data-open="${o}" style="cursor:pointer"><span class="pill ${c}" style="min-width:8px;padding:4px"></span><div class="grow">${esc(t)}</div></li>`).join('') || '<li class="muted">Rien d\'urgent 🎉</li>'}</ul></div>
-    <div class="panel"><h2>Agenda des 7 prochains jours</h2><ul class="list">${visitesJ.slice(0, 5).map(x => `<li data-open="visites:${x.id}" style="cursor:pointer"><div class="grow"><b>👁 Visite — ${esc(LABEL.biens(byId('biens', x.bienId) || {}))}</b><br><small>${x.date === today() ? 'Aujourd\'hui' : fdate(x.date)} ${esc(x.heure || '')} · ${esc(cName(byId('contacts', x.acquereurId)))}</small></div></li>`).join('')}
+    <div class="panel"><h2>À traiter</h2><ul class="list">${alertes.slice(0, 10).map(([t, o, c]) => `<li data-open="${o}" style="cursor:pointer"><span class="pill ${c}" style="min-width:8px;padding:4px"></span><div class="grow">${esc(t)}</div></li>`).join('') || '<li class="muted">Rien d\'urgent </li>'}</ul></div>
+    <div class="panel"><h2>Agenda des 7 prochains jours</h2><ul class="list">${visitesJ.slice(0, 5).map(x => `<li data-open="visites:${x.id}" style="cursor:pointer"><div class="grow"><b>Visite — ${esc(LABEL.biens(byId('biens', x.bienId) || {}))}</b><br><small>${x.date === today() ? 'Aujourd\'hui' : fdate(x.date)} ${esc(x.heure || '')} · ${esc(cName(byId('contacts', x.acquereurId)))}</small></div></li>`).join('')}
       ${tasks.slice(0, 8).map(t => `<li><input type="checkbox" data-done="${t.id}"><div class="grow" data-open="taches:${t.id}" style="cursor:pointer"><b>${esc(t.titre)}</b><br><small class="${late(t.date) ? 'late' : ''}">${t.date === today() ? 'Aujourd\'hui' : fdate(t.date)} ${esc(t.heure || '')} · ${esc(t.type)}</small></div></li>`).join('') || (visitesJ.length ? '' : '<li class="muted">Rien de prévu.</li>')}</ul></div>
     <div class="panel"><h2>À relancer</h2><ul class="list">${relances.slice(0, 10).map(([n, o, d]) => `<li data-open="${o}" style="cursor:pointer"><div class="grow"><b>${esc(n)}</b><br><small class="late">prévu le ${fdate(d)}</small></div></li>`).join('') || '<li class="muted">Aucune relance en retard.</li>'}</ul></div>
   </div>
@@ -839,7 +839,7 @@ const leadKind = l => l.type === 'vendeur' ? (/estimation/i.test(l.message || ''
 async function renderInbox(v) {
   await refreshInbox();
   const list = inbox();
-  v.innerHTML = `<div class="page-head"><div><h1>📥 Demandes web</h1><p>Formulaires du site : un clic crée le contact et la suite logique (estimation, visite ou recherche) avec une tâche de rappel.</p></div>
+  v.innerHTML = `<div class="page-head"><div><h1>Demandes web</h1><p>Formulaires du site : un clic crée le contact et la suite logique (estimation, visite ou recherche) avec une tâche de rappel.</p></div>
     <button class="btn" id="manual">Saisir une demande reçue autrement</button></div>
     ${MODE === 'server' ? '' : `<div class="panel" style="margin-bottom:18px;background:var(--blue-l);border-color:#c9dcf0"><b>Mode local :</b> seules les demandes envoyées depuis ce navigateur apparaissent ici. Les autres arrivent par e-mail (Netlify Forms). Lancez le CRM avec le serveur (<code>node server.js</code>, voir README) pour tout recevoir en direct.</div>`}
     ${list.length ? `<div class="table-wrap"><table><thead><tr><th>Reçu le</th><th>Nature</th><th>Nom</th><th>Coordonnées</th><th>Détail</th><th></th></tr></thead><tbody>
@@ -872,13 +872,13 @@ function renderSettings(v) {
   const s = db.settings;
   const F = [['societe', 'Nom commercial'], ['nom', 'Votre nom'], ['statut', 'Statut'], ['rsac', 'RSAC'], ['reseau', 'Réseau (mandant)'], ['adresse', 'Adresse'], ['tel', 'Téléphone'], ['email', 'E-mail'], ['siret', 'SIRET'], ['carteT', 'Carte professionnelle du réseau n°'], ['garantie', 'Garantie financière (réseau)'], ['rcp', 'Assurance RCP']];
   const H = [['pctHono', 'Honoraires par défaut (% du prix FAI)'], ['minHono', 'Honoraires minimum (€ TTC)'], ['tauxReversion', 'Part des honoraires HT reversée par le réseau (%)'], ['tvaAgent', 'Votre TVA sur commissions (%) — 0 si franchise'], ['dureeMandat', 'Durée de mandat par défaut (mois)'], ['crJours', 'Compte-rendu vendeur tous les … jours'], ['objectifMandats', 'Objectif mandats / mois'], ['objectifCA', 'Objectif commissions / an (€ HT)']];
-  v.innerHTML = `<div class="page-head"><div><h1>⚙️ Réglages</h1><p>Identité, barème, sécurité et sauvegardes</p></div></div>
+  v.innerHTML = `<div class="page-head"><div><h1>Réglages</h1><p>Identité, barème, sécurité et sauvegardes</p></div></div>
   <div class="grid g2" style="align-items:start">
     <div class="panel"><h2>Identité (apparaît sur les documents)</h2><form class="form" id="sf">${F.map(([k, l]) => `<label>${l}<input name="${k}" value="${esc(s[k])}"></label>`).join('')}</form>
     <h2 class="mt">Honoraires, commissions et objectifs</h2><p class="muted small">Vérifiez la part de reversion et le barème avec votre contrat réseau : les valeurs par défaut sont des exemples.</p><form class="form" id="hf">${H.map(([k, l]) => `<label>${l}<input type="number" step="any" name="${k}" value="${esc(s[k])}"></label>`).join('')}</form>
     <div class="form-actions"><span></span><button class="btn primary" id="s-save">Enregistrer</button></div></div>
     <div>
-      <div class="panel" style="margin-bottom:18px"><h2>Mode de fonctionnement</h2>${MODE === 'server' ? '<p>☁ <b>Mode serveur</b> : données partagées entre vos appareils, sauvegarde automatique quotidienne sur le serveur, annonces publiées en direct.</p><button class="btn" id="logout">Se déconnecter</button>' : '<p>💻 <b>Mode local</b> : données enregistrées dans ce navigateur uniquement. Pour travailler sur plusieurs appareils et publier les annonces en direct, lancez le serveur (voir README).</p>'}</div>
+      <div class="panel" style="margin-bottom:18px"><h2>Mode de fonctionnement</h2>${MODE === 'server' ? '<p><b>Mode serveur</b> : données partagées entre vos appareils, sauvegarde automatique quotidienne sur le serveur, annonces publiées en direct.</p><button class="btn" id="logout">Se déconnecter</button>' : '<p><b>Mode local</b> : données enregistrées dans ce navigateur uniquement. Pour travailler sur plusieurs appareils et publier les annonces en direct, lancez le serveur (voir README).</p>'}</div>
       ${MODE === 'local' ? `<div class="panel"><h2>Code d'accès</h2><p class="muted">Protège l'ouverture du CRM sur cet appareil. Ce n'est pas un chiffrement : pour plusieurs utilisateurs ou appareils, passez à une base en ligne sécurisée.</p>
         <div class="toolbar"><input type="password" id="pin" placeholder="${s.pin ? 'Nouveau code' : 'Définir un code'}" inputmode="numeric"><button class="btn" id="pin-save">${s.pin ? 'Changer' : 'Activer'}</button>${s.pin ? '<button class="btn danger" id="pin-off">Désactiver</button>' : ''}</div></div>` : ''}
       <div class="panel mt"><h2>Sauvegardes</h2><p class="muted">${MODE === 'server' ? 'Le serveur garde une copie par jour (60 jours) dans data/backups. Vous pouvez aussi' : 'Les données sont enregistrées dans ce navigateur.'} Exportez une sauvegarde régulièrement (ex. chaque vendredi) et conservez-la en lieu sûr.</p>
@@ -1052,8 +1052,8 @@ function renderAnnonceTab(el, b) {
   const d = { publie: 'Non', statutAnnonce: 'À vendre', datePublication: today(), honorairesAnnonce: annonceHono(b), exclusiviteAnnonce: (byId('mandats', b.mandatId) || {}).typeMandat === 'Exclusif' ? 'Oui' : 'Non', prixVente: b.prix, annonceTitre: b.titre, photos: b.photo || '', ...b };
   el.innerHTML = `<form class="form" id="af">${ANNONCE_FIELDS.map(f => fieldHtml(f, d[f.k])).join('')}</form>
     <div class="toolbar mt">
-      ${MODE === 'server' ? '<label class="btn">📷 Ajouter des photos<input type="file" id="ph-up" accept="image/*" multiple hidden></label>' : '<span class="muted">Mode local : collez des liens d\'images (ou lancez le serveur pour envoyer des photos).</span>'}
-      <button class="btn" id="gen">✨ Générer la description</button><button class="btn" id="copy">📋 Copier pour Leboncoin / SeLoger</button><button class="btn" id="fiche">🖨 Fiche vitrine</button>
+      ${MODE === 'server' ? '<label class="btn">Ajouter des photos<input type="file" id="ph-up" accept="image/*" multiple hidden></label>' : '<span class="muted">Mode local : collez des liens d\'images (ou lancez le serveur pour envoyer des photos).</span>'}
+      <button class="btn" id="gen">Générer la description</button><button class="btn" id="copy">Copier pour Leboncoin / SeLoger</button><button class="btn" id="fiche">Fiche vitrine</button>
     </div>
     <div id="ph-prev" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div>
     <div class="form-actions"><span class="muted" id="pub-state"></span><div style="display:flex;gap:8px"><button class="btn" id="a-save">Enregistrer</button><button class="btn primary" id="a-pub"></button></div></div>`;
@@ -1063,8 +1063,8 @@ function renderAnnonceTab(el, b) {
     $('#ph-prev', el).innerHTML = ph.map((u, i) => `<div style="position:relative"><img src="${esc(u)}" style="width:110px;height:80px;object-fit:cover;border-radius:6px;${i ? '' : 'outline:3px solid var(--sea)'}"><button type="button" class="btn sm" data-rmph="${i}" style="position:absolute;top:2px;right:2px;padding:0 6px">✕</button></div>`).join('');
     $$('[data-rmph]', el).forEach(x => x.onclick = () => { const a = photosOf({ photos: form.photos.value }); a.splice(+x.dataset.rmph, 1); form.photos.value = a.join('\n'); prev(); });
     const on = form.publie.value === 'Oui';
-    $('#a-pub', el).textContent = on ? 'Retirer du site' : '🚀 Publier sur le site';
-    $('#pub-state', el).innerHTML = on ? `🟢 En ligne — <a href="${siteUrl(b)}" target="_blank">voir l'annonce</a>${MODE === 'local' ? ' (après export annonces.json)' : ''}` : '⚪ Brouillon (non visible sur le site)';
+    $('#a-pub', el).textContent = on ? 'Retirer du site' : 'Publier sur le site';
+    $('#pub-state', el).innerHTML = on ? `<span class="pill green">En ligne</span> — <a href="${siteUrl(b)}" target="_blank">voir l'annonce</a>${MODE === 'local' ? ' (après export annonces.json)' : ''}` : '<span class="pill">Brouillon</span> (non visible sur le site)';
   };
   form.addEventListener('input', prev); prev();
   const commit = () => { Object.assign(b, formData(form)); save(); };
@@ -1073,7 +1073,7 @@ function renderAnnonceTab(el, b) {
     const on = form.publie.value !== 'Oui';
     if (on) { const miss = [!form.annonceTitre.value && 'titre', !form.prixVente.value && 'prix', !photosOf({ photos: form.photos.value }).length && 'photo', !form.annonceDescription.value && 'description', !b.dpe && 'DPE (fiche)'].filter(Boolean); if (miss.length && !confirm('Il manque : ' + miss.join(', ') + '. Publier quand même ?')) return; }
     form.publie.value = on ? 'Oui' : 'Non'; if (on && !form.datePublication.value) form.datePublication.value = today();
-    commit(); prev(); toast(on ? (MODE === 'server' ? 'Annonce en ligne ✅' : 'Publiée — exportez annonces.json depuis « Annonces »') : 'Annonce retirée');
+    commit(); prev(); toast(on ? (MODE === 'server' ? 'Annonce en ligne ' : 'Publiée — exportez annonces.json depuis « Annonces »') : 'Annonce retirée');
   };
   $('#gen', el).onclick = () => { if (form.annonceDescription.value && !confirm('Remplacer la description actuelle ?')) return; form.annonceDescription.value = genDescription({ ...b, ...formData(form) }); };
   $('#copy', el).onclick = () => { navigator.clipboard.writeText(portalText({ ...b, ...formData(form) })).then(() => toast('Texte copié — collez-le sur le portail')); };
@@ -1085,7 +1085,7 @@ function renderAnnonces(v) {
   const st = viewState.annonces ||= { f: 'all' };
   const all = db.biens.filter(b => b.publie === 'Oui' || b.annonceTitre || b.prixVente);
   const list = all.filter(b => st.f === 'all' || (st.f === 'on' ? b.publie === 'Oui' : b.publie !== 'Oui'));
-  v.innerHTML = `<div class="page-head"><div><h1>📣 Annonces</h1><p>${all.filter(b => b.publie === 'Oui').length} en ligne · ${all.filter(b => b.publie !== 'Oui').length} brouillon(s)</p></div>
+  v.innerHTML = `<div class="page-head"><div><h1>Annonces</h1><p>${all.filter(b => b.publie === 'Oui').length} en ligne · ${all.filter(b => b.publie !== 'Oui').length} brouillon(s)</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg">${[['all', 'Toutes'], ['on', 'En ligne'], ['off', 'Brouillons']].map(([k, l]) => `<button data-af="${k}" class="${st.f === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     <a class="btn" href="../acheter/" target="_blank">Voir la page du site</a>${MODE === 'local' ? '<button class="btn" id="exp-ann">Exporter annonces.json</button>' : ''}<button class="btn primary" id="new-ann">+ Nouvelle annonce</button></div></div>
     ${MODE === 'local' ? '<div class="panel" style="margin-bottom:18px;background:var(--amber-l);border-color:#f0d9a8"><b>Mode local :</b> pour mettre les annonces en ligne, cliquez sur « Exporter annonces.json » et déposez le fichier à la racine du site (à côté de index.html). Avec le serveur (<code>node server.js</code>), la publication est instantanée.</div>' : ''}

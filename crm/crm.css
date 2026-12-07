@@ -100,3 +100,6 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .chk{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-weight:400!important;font-size:.9rem}
 .chk input{width:auto!important;margin:0}
 @media(min-width:801px){.kanban .col{min-width:230px}}
+.i{width:1.05em;height:1.05em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.16em;flex:none;display:inline-block}
+#nav .i{width:18px;height:18px;opacity:.9}
+.page-head h1 .i{width:24px;height:24px;color:var(--sea);vertical-align:-.1em;margin-right:4px}

@@ -274,3 +274,30 @@ input[type=range]{width:100%;accent-color:var(--brand)}
 
 .pc .ft:empty{display:none}.rhead select,#f-sort{border:1.5px solid var(--line);border-radius:10px;padding:.5em .8em;background:#fff}
 @media(max-width:560px){.search .tabs{overflow-x:auto}.search .tabs button{white-space:nowrap;padding:.5em .75em;font-size:.92rem}}
+/* icônes SVG (remplacent les emojis) */
+.i{width:1.05em;height:1.05em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.16em;flex:none;display:inline-block}
+.feat .ic .i{width:24px;height:24px;color:var(--brand)}
+.intent .ic .i{width:30px;height:30px;color:var(--brand)}
+.opt i .i{width:28px;height:28px;color:var(--brand)}
+.float .i{width:22px;height:22px;color:var(--brand)}
+.fab a .i{width:26px;height:26px}
+.note .i{color:#b7791f}
+
+/* ---------- Finition « pro » : typographie éditoriale, accent laiton, interactions sobres ---------- */
+:root{--f:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--fd:"Fraunces",Georgia,"Times New Roman",serif;--acc:#9a6b2f;--acc-l:#f6efe4;--r:14px;--sh:0 14px 36px rgba(19,35,58,.08)}
+body{font-size:16px;letter-spacing:-.005em}
+h1,h2{font-family:var(--fd);font-weight:500;letter-spacing:-.015em;line-height:1.1}
+h1{letter-spacing:-.02em}h3,h4{letter-spacing:-.01em}
+.hero h1 em{font-style:italic;color:#e9d3ad}
+.eyebrow{letter-spacing:.14em;font-size:.74rem}
+.btn{border-radius:8px;font-weight:600;letter-spacing:.005em}
+.btn:hover{transform:none;box-shadow:none;filter:brightness(1.07)}
+.btn.acc:hover{box-shadow:none}
+.btn.ghost:hover{filter:none}
+.pc:hover,.pc.hl{transform:none}
+.intent:hover{transform:none}
+.fab a{box-shadow:0 8px 22px rgba(19,35,58,.25)}
+.logo .mk{font-family:var(--fd);font-weight:500;letter-spacing:0;border-radius:8px}
+.range-out,.sim .out .big,.kpis b,.pc .pr{font-family:var(--fd);font-weight:500;letter-spacing:-.01em}
+.hero-trust b{font-family:var(--fd);font-weight:500}
+.logo small{white-space:nowrap}.hdr .wrap{gap:18px}
