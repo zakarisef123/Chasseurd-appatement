@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proposition A — Le Carnet de Chasse</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,300;1,9..144,500&family=Inter:wght@400;500;600&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f3eee4;--paper2:#e9e2d4;--ink:#1c1b17;--muted:#6d675b;--rust:#b5532c;--sea:#24525a;--line:#d6cdbb}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;z-index:100;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+a{color:inherit}
+.serif{font-family:Fraunces,Georgia,serif}
+.hand{font-family:Caveat,cursive;color:var(--rust);font-size:1.6rem;line-height:1}
+.wrap{width:min(1240px,92%);margin:0 auto}
+.label{font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:600}
+/* header */
+header{position:sticky;top:0;z-index:50;background:rgba(243,238,228,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav{display:flex;justify-content:space-between;align-items:center;height:72px}
+.logo{font-family:Fraunces,serif;font-size:1.35rem;text-decoration:none;letter-spacing:-.01em}.logo i{color:var(--rust)}
+.nav ul{display:flex;gap:2.2em;list-style:none;margin:0;padding:0;font-size:.92rem}
+.nav ul a{text-decoration:none;position:relative}
+.nav ul a sup{color:var(--rust);font-size:.65rem;margin-right:.3em}
+.nav ul a::after{content:"";position:absolute;left:0;right:100%;bottom:-4px;height:1px;background:var(--ink);transition:right .3s}
+.nav ul a:hover::after{right:0}
+.pill{display:inline-flex;align-items:center;gap:.6em;background:var(--ink);color:var(--paper);padding:.75em 1.3em;border-radius:99px;text-decoration:none;font-weight:500;font-size:.92rem;transition:background .2s,transform .2s;border:0;cursor:pointer;font-family:inherit}
+.pill:hover{background:var(--rust);transform:translateY(-2px)}
+.pill.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}.pill.ghost:hover{background:var(--ink);color:var(--paper)}
+@media(max-width:900px){.nav ul{display:none}}
+/* hero */
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:60px;align-items:center;padding:80px 0 100px;min-height:calc(100vh - 72px)}
+.hero h1{font-family:Fraunces,serif;font-weight:300;font-size:clamp(3rem,7.2vw,6.6rem);line-height:.95;letter-spacing:-.035em;margin:.25em 0 .35em}
+.hero h1 em{font-style:italic;color:var(--rust);position:relative}
+.hero h1 em svg{position:absolute;left:-4%;bottom:-.12em;width:108%;height:.35em;overflow:visible}
+.hero h1 em path{stroke:var(--rust);stroke-width:3;fill:none;stroke-dasharray:400;stroke-dashoffset:400;animation:draw 1.4s .6s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.hero p{font-size:1.2rem;color:var(--muted);max-width:520px}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:2em}
+.arch{position:relative;justify-self:end;width:100%;max-width:460px}
+.arch .img{aspect-ratio:3/4;border-radius:240px 240px 8px 8px;background:var(--paper2) url('https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=1000&q=70') center/cover;animation:rise 1.2s ease both}
+@keyframes rise{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}
+.arch .stamp{position:absolute;left:-60px;bottom:60px;width:150px;height:150px;border-radius:50%;background:var(--rust);color:var(--paper);display:grid;place-items:center;text-align:center;font-family:Fraunces,serif;font-size:.95rem;line-height:1.2;transform:rotate(-12deg);box-shadow:0 12px 30px rgba(0,0,0,.18)}
+.arch .stamp b{font-size:2.2rem;display:block;font-weight:500}
+.arch .note{position:absolute;right:-10px;top:30px;transform:rotate(6deg);background:#fffdf7;padding:12px 16px;box-shadow:0 8px 20px rgba(0,0,0,.1);max-width:200px}
+@media(max-width:900px){.hero{grid-template-columns:1fr;min-height:0;padding-top:40px}.arch{justify-self:center;max-width:360px}.arch .stamp{left:-20px;width:120px;height:120px}}
+/* marquee */
+.marquee{border-block:1px solid var(--ink);overflow:hidden;white-space:nowrap;padding:18px 0;font-family:Fraunces,serif;font-size:1.8rem;font-style:italic}
+.marquee div{display:inline-block;animation:mq 40s linear infinite}
+.marquee span{margin:0 1.2em}.marquee span:nth-child(even){color:var(--rust);font-style:normal}
+@keyframes mq{to{transform:translateX(-50%)}}
+section{padding:120px 0}
+.sec-head{display:grid;grid-template-columns:200px 1fr;gap:40px;margin-bottom:60px}
+.sec-head h2{font-family:Fraunces,serif;font-weight:300;font-size:clamp(2.2rem,4.5vw,3.8rem);line-height:1.02;letter-spacing:-.025em;margin:0}
+.sec-head h2 em{color:var(--rust)}
+@media(max-width:800px){.sec-head{grid-template-columns:1fr;gap:10px}}
+/* journal */
+.journal{display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 4vw 30px;margin:0 -4vw;scrollbar-width:thin}
+.entry{scroll-snap-align:start;flex:0 0 320px;background:#fffdf7;padding:28px;box-shadow:0 2px 0 var(--line),0 14px 30px rgba(28,27,23,.06);position:relative;transition:transform .3s}
+.entry:nth-child(odd){transform:rotate(-1deg)}.entry:nth-child(even){transform:rotate(1deg) translateY(14px)}
+.entry:hover{transform:rotate(0) translateY(-6px)}
+.entry .day{font-family:Fraunces,serif;font-size:3.4rem;font-weight:300;line-height:1;color:var(--rust)}
+.entry h3{font-family:Fraunces,serif;font-weight:500;font-size:1.25rem;margin:.6em 0 .3em}
+.entry p{color:var(--muted);font-size:.95rem;margin:0}
+.entry .tape{position:absolute;top:-12px;left:50%;width:90px;height:24px;background:rgba(181,83,44,.25);transform:translateX(-50%) rotate(-3deg)}
+.entry .ph{height:130px;margin:-28px -28px 18px;background:var(--paper2) center/cover}
+.journal-foot{display:flex;justify-content:space-between;align-items:center;margin-top:30px;flex-wrap:wrap;gap:20px}
+.result{display:flex;gap:50px;flex-wrap:wrap}.result b{font-family:Fraunces,serif;font-size:2.4rem;font-weight:400;display:block;line-height:1}.result span{font-size:.85rem;color:var(--muted)}
+/* index services */
+.index{border-top:1px solid var(--ink)}
+.index a{display:grid;grid-template-columns:90px 1fr 1fr 60px;align-items:center;gap:30px;padding:34px 0;border-bottom:1px solid var(--ink);text-decoration:none;transition:padding .35s,color .35s;position:relative}
+.index a:hover{padding-left:20px;color:var(--rust)}
+.index .n{font-family:Fraunces,serif;font-size:1rem;color:var(--muted)}
+.index h3{font-family:Fraunces,serif;font-weight:300;font-size:clamp(1.8rem,3.6vw,3rem);margin:0;letter-spacing:-.02em;line-height:1.05}
+.index p{margin:0;color:var(--muted);font-size:.98rem}
+.index .arrow{font-size:2rem;transition:transform .35s}.index a:hover .arrow{transform:translateX(8px) rotate(-45deg)}
+#cursor-img{position:fixed;width:300px;height:380px;pointer-events:none;z-index:40;border-radius:150px 150px 6px 6px;background:center/cover;opacity:0;transform:translate(-50%,-50%) scale(.8);transition:opacity .3s,transform .3s}
+#cursor-img.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+@media(max-width:800px){.index a{grid-template-columns:50px 1fr 30px}.index p{display:none}#cursor-img{display:none}}
+/* carte */
+.map-sec{background:var(--sea);color:#e7efe9}
+.map-sec .label{color:#a9c2bf}.map-sec h2{color:#fff}.map-sec h2 em{color:#f0b48f}
+.map-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.map svg{width:100%;max-height:560px}
+.map .land{fill:#2f6670;stroke:#8fb5b0;stroke-width:1.2}
+.map .pin{cursor:pointer}
+.map .pin circle{fill:#f3eee4;transition:r .2s,fill .2s}.map .pin .halo{fill:#f0b48f;opacity:.35;animation:pulse 2.4s infinite}
+.map .pin text{fill:#e7efe9;font:500 11px Inter;pointer-events:none}
+.map .pin.on circle:not(.halo){fill:#f0b48f}
+@keyframes pulse{0%{r:6;opacity:.5}100%{r:22;opacity:0}}
+.map-card{background:var(--paper);color:var(--ink);padding:40px;min-height:320px;position:relative}
+.map-card h3{font-family:Fraunces,serif;font-weight:400;font-size:2.2rem;margin:.2em 0}
+.map-card .tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:1.4em}.map-card .tags span{border:1px solid var(--ink);border-radius:99px;padding:.25em .9em;font-size:.82rem}
+@media(max-width:900px){.map-grid{grid-template-columns:1fr}}
+/* quote */
+.quote{text-align:center;max-width:960px;margin:0 auto}
+.quote blockquote{font-family:Fraunces,serif;font-weight:300;font-size:clamp(1.8rem,3.6vw,3rem);line-height:1.2;margin:0;letter-spacing:-.015em}
+.quote blockquote::before{content:"“";display:block;font-size:6rem;line-height:.6;color:var(--rust)}
+/* form */
+.open{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start}
+.lined{background:#fffdf7;padding:44px;box-shadow:0 14px 40px rgba(28,27,23,.08);background-image:repeating-linear-gradient(transparent 0 43px,#e8dfcf 43px 44px);background-position:0 30px}
+.lined label{display:block;font-family:Caveat,cursive;font-size:1.35rem;color:var(--rust);margin-top:10px}
+.lined input,.lined select{width:100%;border:0;border-bottom:1px solid var(--ink);background:transparent;font:inherit;padding:8px 0;font-family:Fraunces,serif;font-size:1.15rem}
+.lined input:focus,.lined select:focus{outline:0;border-color:var(--rust)}
+.lined .row{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.lined .pill{margin-top:28px}
+@media(max-width:900px){.open{grid-template-columns:1fr}.lined{padding:28px}}
+footer{border-top:1px solid var(--ink);padding:50px 0;font-size:.9rem;color:var(--muted)}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.reveal{opacity:0;transform:translateY(30px);transition:1s cubic-bezier(.2,.7,.2,1)}.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+.proto{position:fixed;left:16px;bottom:16px;z-index:200;background:var(--ink);color:var(--paper);font-size:.8rem;padding:8px 14px;border-radius:99px;text-decoration:none}
+</style>
+</head>
+<body>
+<a class="proto" href="../">← Propositions · A « Le Carnet de Chasse »</a>
+<header><div class="wrap nav">
+  <a class="logo" href="#">Cotentin <i>Chasse</i> Immo</a>
+  <ul><li><a href="#carnet"><sup>01</sup>Le carnet</a></li><li><a href="#services"><sup>02</sup>Services</a></li><li><a href="#territoire"><sup>03</sup>Territoire</a></li><li><a href="#annonces"><sup>04</sup>Biens à vendre</a></li></ul>
+  <a class="pill" href="#ouvrir">Ouvrir mon carnet →</a>
+</div></header>
+
+<main>
+<div class="wrap hero">
+  <div>
+    <span class="label">Chasseur immobilier · Cherbourg-en-Cotentin</span>
+    <h1>On ne cherche pas une maison. On la <em>chasse.<svg viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M4 20 C 80 6, 200 4, 296 16"/></svg></em></h1>
+    <p>De La Hague au Val de Saire, je repère, visite, négocie et sécurise le bien qui vous ressemble — souvent avant qu'il ne soit publié.</p>
+    <div class="ctas"><a class="pill" href="#ouvrir">Confier ma recherche</a><a class="pill ghost" href="#carnet">Lire un carnet de chasse</a></div>
+  </div>
+  <div class="arch">
+    <div class="img" role="img" aria-label="Maison du Cotentin"></div>
+    <div class="stamp"><div><b>40 %</b>des biens trouvés<br>hors annonces</div></div>
+    <div class="note hand">« Vue mer, 4 ch.,<br>pas de travaux — trouvée J+14 »</div>
+  </div>
+</div>
+
+<div class="marquee" aria-hidden="true"><div>
+  <span>Cherbourg</span><span>✦</span><span>La Hague</span><span>✦</span><span>Barfleur</span><span>✦</span><span>Valognes</span><span>✦</span><span>Barneville-Carteret</span><span>✦</span><span>Saint-Vaast</span><span>✦</span><span>Les Pieux</span><span>✦</span>
+  <span>Cherbourg</span><span>✦</span><span>La Hague</span><span>✦</span><span>Barfleur</span><span>✦</span><span>Valognes</span><span>✦</span><span>Barneville-Carteret</span><span>✦</span><span>Saint-Vaast</span><span>✦</span><span>Les Pieux</span><span>✦</span>
+</div></div>
+
+<section id="carnet"><div class="wrap">
+  <div class="sec-head reveal"><span class="label">01 — Le carnet</span><h2>Une chasse, racontée <em>jour après jour.</em><br><span class="hand" style="font-size:1.8rem">Carnet n° 47 — Famille M., mutée à Cherbourg</span></h2></div>
+  <div class="journal" id="journal">
+    <article class="entry"><span class="tape"></span><div class="day">J+1</div><h3>Le brief</h3><p>Visio d'une heure depuis Lyon. 4 chambres, jardin, école à pied, 280 000 € max. Le mandat est signé le soir même.</p></article>
+    <article class="entry"><span class="tape"></span><div class="ph" style="background-image:url('https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=700&q=60')"></div><div class="day">J+4</div><h3>27 annonces, 25 écartées</h3><p>Humidité, route passante, DPE G… Deux biens méritent une visite.</p></article>
+    <article class="entry"><span class="tape"></span><div class="day">J+9</div><h3>Le tuyau du notaire</h3><p>Une succession à Tourlaville, pas encore en vente. Visite organisée avec les héritiers.</p></article>
+    <article class="entry"><span class="tape"></span><div class="ph" style="background-image:url('https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=700&q=60')"></div><div class="day">J+11</div><h3>Visite filmée</h3><p>45 minutes de vidéo, devis du couvreur, avis du diagnostiqueur. La famille dit oui… à distance.</p></article>
+    <article class="entry"><span class="tape"></span><div class="day">J+14</div><h3>Offre à −9 %</h3><p>Argumentée par les ventes récentes du quartier et le coût de la toiture. Acceptée en 48 h.</p></article>
+    <article class="entry"><span class="tape"></span><div class="day">J+75</div><h3>Les clés</h3><p>Acte signé chez le notaire. Les enfants font leur rentrée à l'école du quartier.</p></article>
+  </div>
+  <div class="journal-foot reveal">
+    <div class="result"><div><b>14 j</b><span>pour trouver</span></div><div><b>−26 000 €</b><span>négociés</span></div><div><b>1</b><span>seul voyage</span></div></div>
+    <span class="hand">← faites défiler le carnet →</span>
+  </div>
+</div></section>
+
+<section id="services" style="padding-top:40px"><div class="wrap">
+  <div class="sec-head reveal"><span class="label">02 — Services</span><h2>Quatre façons de <em>chasser</em> ensemble.</h2></div>
+  <nav class="index">
+    <a href="#" data-img="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=700&q=70"><span class="n">01</span><h3>Habiter</h3><p>Résidence principale — mutation, famille, primo-accédants. 3 % TTC.</p><span class="arrow">→</span></a>
+    <a href="#" data-img="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=700&q=70"><span class="n">02</span><h3>Investir</h3><p>Locatif clé en main : chasse, travaux, ameublement, mise en location.</p><span class="arrow">→</span></a>
+    <a href="#" data-img="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=700&q=70"><span class="n">03</span><h3>Respirer</h3><p>Résidence secondaire sur la côte — achat à distance, visites filmées.</p><span class="arrow">→</span></a>
+    <a href="#" data-img="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=700&q=70"><span class="n">04</span><h3>Vendre</h3><p>Je rachète votre bien en l'état, proposition sous 72 h, zéro frais.</p><span class="arrow">→</span></a>
+  </nav>
+</div></section>
+<div id="cursor-img"></div>
+
+<section id="territoire" class="map-sec"><div class="wrap">
+  <div class="sec-head reveal"><span class="label">03 — Territoire</span><h2>Le Cotentin, <em>secteur par secteur.</em></h2></div>
+  <div class="map-grid">
+    <div class="map reveal">
+      <svg viewBox="0 0 400 480" role="img" aria-label="Carte stylisée du Cotentin">
+        <path class="land" d="M38 92 L62 70 L96 64 L132 76 L168 70 L200 66 L234 72 L262 60 L298 56 L330 52 L362 66 L366 96 L348 122 L338 160 L330 196 L318 236 L306 282 L298 330 L292 380 L286 470 L130 470 L114 420 L100 372 L88 332 L78 292 L66 252 L58 214 L50 176 L54 140 L40 116 Z"/>
+        <g id="pins"></g>
+      </svg>
+    </div>
+    <div class="map-card reveal" id="map-card"></div>
+  </div>
+</div></section>
+
+<section><div class="wrap quote reveal">
+  <blockquote>Il ne nous a fait visiter que trois maisons. La troisième, c'était la bonne.</blockquote>
+  <p class="label" style="margin-top:2em">Julie & Marc — Tourlaville</p>
+</div></section>
+
+<section id="ouvrir" style="background:var(--paper2)"><div class="wrap open">
+  <div class="reveal">
+    <span class="label">05 — Commencer</span>
+    <h2 class="serif" style="font-weight:300;font-size:clamp(2.2rem,4.5vw,3.6rem);line-height:1.02;letter-spacing:-.02em;margin:.4em 0">Ouvrons <em style="color:var(--rust)">votre</em> carnet de chasse.</h2>
+    <p style="color:var(--muted)">Premier échange gratuit, en visio ou autour d'un café à Cherbourg. Honoraires uniquement à la signature chez le notaire.</p>
+    <p class="hand" style="margin-top:1.6em">Réponse sous 24 h, promis.</p>
+  </div>
+  <form class="lined reveal" onsubmit="event.preventDefault();this.querySelector('button').textContent='Merci ! Je vous rappelle très vite ✓'">
+    <div class="row"><div><label>Je m'appelle</label><input required placeholder="Prénom Nom"></div><div><label>Mon téléphone</label><input required type="tel" placeholder="06 …"></div></div>
+    <label>Je souhaite</label><select><option>habiter le Cotentin</option><option>investir pour louer</option><option>une maison près de la mer</option><option>vendre mon bien rapidement</option></select>
+    <div class="row"><div><label>Mon budget</label><input placeholder="280 000 €"></div><div><label>Plutôt vers</label><input placeholder="Tourlaville, La Hague…"></div></div>
+    <button class="pill">Envoyer ma page de carnet →</button>
+  </form>
+</div></section>
+</main>
+<footer><div class="wrap"><span class="serif">Cotentin <i style="color:var(--rust)">Chasse</i> Immo — Cherbourg-en-Cotentin</span><span>Maquette de proposition — contenus d'exemple</span></div></footer>
+
+<script>
+// carte interactive
+const Z=[
+ {n:'Cherbourg',x:200,y:82,t:'Ville & port',d:'Appartements de caractère dans le centre, maisons de ville à Tourlaville et Octeville. Forte demande locative portée par les grands employeurs du Nord-Cotentin.',tags:['Investissement','Résidence principale','Gare']},
+ {n:'La Hague',x:62,y:96,t:'Caps & landes',d:'Longères en pierre, panoramas sur le Nez de Jobourg et Goury. Des biens rares, souvent vendus de bouche à oreille.',tags:['Résidence secondaire','Pierre','Vue mer']},
+ {n:'Barfleur',x:350,y:78,t:'Val de Saire',d:'Villages de granit, port de pêche, maisons de marins. Idéal pour une résidence secondaire ou de la location saisonnière.',tags:['Bord de mer','Saisonnier']},
+ {n:'Saint-Vaast',x:336,y:170,t:'Côte Est',d:'Huîtres, île Tatihou et marché animé. Les maisons proches du port partent vite : il faut être prêt.',tags:['Résidence secondaire','Familles']},
+ {n:'Les Pieux',x:64,y:220,t:'Côte Ouest',d:'Grandes plages et maisons familiales, à proximité de Flamanville. Un bon rapport surface / prix.',tags:['Familles','Investissement']},
+ {n:'Valognes',x:250,y:210,t:'Le « Versailles normand »',d:'Hôtels particuliers, maisons de bourg et vie à taille humaine, à 20 minutes de Cherbourg.',tags:['Caractère','Résidence principale']},
+ {n:'Barneville',x:110,y:360,t:'Côte des Isles',d:'Station balnéaire face à Jersey : villas, maisons de vacances et dunes protégées.',tags:['Bord de mer','Saisonnier']}
+];
+const g=document.getElementById('pins'),card=document.getElementById('map-card');
+Z.forEach((z,i)=>{g.insertAdjacentHTML('beforeend',`<g class="pin" data-i="${i}" tabindex="0" role="button" aria-label="${z.n}"><circle class="halo" cx="${z.x}" cy="${z.y}" r="6" style="animation-delay:${i*.3}s"/><circle cx="${z.x}" cy="${z.y}" r="6"/><text x="${z.x+12}" y="${z.y+4}">${z.n}</text></g>`)});
+function show(i){const z=Z[i];document.querySelectorAll('.pin').forEach(p=>p.classList.toggle('on',+p.dataset.i===i));card.innerHTML=`<span class="label">${z.t}</span><h3>${z.n}</h3><p>${z.d}</p><div class="tags">${z.tags.map(t=>`<span>${t}</span>`).join('')}</div><p class="hand" style="margin-top:1.4em">→ cliquez sur un autre point</p>`;}
+document.querySelectorAll('.pin').forEach(p=>{p.onclick=()=>show(+p.dataset.i);p.onkeydown=e=>{if(e.key==='Enter')show(+p.dataset.i)}});show(0);
+// image qui suit le curseur
+const ci=document.getElementById('cursor-img');
+document.querySelectorAll('.index a').forEach(a=>{a.onmouseenter=()=>{ci.style.backgroundImage=`url('${a.dataset.img}')`;ci.classList.add('on')};a.onmouseleave=()=>ci.classList.remove('on')});
+addEventListener('mousemove',e=>{ci.style.left=e.clientX+'px';ci.style.top=e.clientY+'px'});
+// apparitions
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>

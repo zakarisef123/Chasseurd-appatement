@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proposition B — Le Radar</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07131d;--bg2:#0c1d2b;--card:rgba(255,255,255,.04);--line:rgba(255,255,255,.09);--txt:#e8f0f5;--muted:#8aa0b0;--mint:#4fe3c1;--mint2:#1fb592;--amber:#ffc46b}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 "Space Grotesk",system-ui,sans-serif;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 70%);opacity:.5}
+a{color:inherit}
+.mono{font-family:"JetBrains Mono",monospace;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mint)}
+.wrap{width:min(1240px,92%);margin:0 auto;position:relative}
+header{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(7,19,29,.7);border-bottom:1px solid var(--line)}
+.nav{display:flex;justify-content:space-between;align-items:center;height:70px;gap:20px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;font-size:1.05rem}
+.logo i{width:26px;height:26px;border-radius:50%;border:2px solid var(--mint);position:relative}
+.logo i::after{content:"";position:absolute;inset:4px;border-radius:50%;background:conic-gradient(var(--mint),transparent 30%);animation:spin 3s linear infinite}
+.nav ul{display:flex;gap:28px;list-style:none;margin:0;padding:0;font-size:.92rem;color:var(--muted)}.nav ul a{text-decoration:none}.nav ul a:hover{color:var(--txt)}
+.btn{display:inline-flex;align-items:center;gap:.5em;background:var(--mint);color:#04211b;font-weight:600;padding:.8em 1.3em;border-radius:10px;text-decoration:none;border:0;cursor:pointer;font:inherit;font-weight:600;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(79,227,193,.35)}
+.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}.btn.ghost:hover{border-color:var(--mint);box-shadow:none}
+@media(max-width:900px){.nav ul{display:none}}
+/* hero */
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;min-height:calc(100vh - 70px);padding:60px 0}
+.hero h1{font-size:clamp(2.6rem,5.6vw,4.8rem);line-height:1;letter-spacing:-.04em;margin:.3em 0 .4em;font-weight:600}
+.hero h1 span{background:linear-gradient(90deg,var(--mint),#9ff7e3);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);font-size:1.15rem;max-width:520px}
+.live{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:99px;padding:6px 14px;background:var(--card)}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 0 var(--mint);animation:ping 1.6s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(79,227,193,0)}100%{box-shadow:0 0 0 0 rgba(79,227,193,0)}}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:2em}
+.radar{position:relative;aspect-ratio:1;max-width:540px;width:100%;justify-self:center}
+.radar .ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(79,227,193,.25)}
+.radar .ring:nth-child(2){inset:16%}.radar .ring:nth-child(3){inset:32%}.radar .ring:nth-child(4){inset:46%;background:rgba(79,227,193,.08)}
+.radar .sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(79,227,193,.45),rgba(79,227,193,0) 22%,transparent);animation:spin 5s linear infinite;mask:radial-gradient(circle,#000 70%,transparent 71%)}
+.radar svg{position:absolute;inset:8%;width:84%;height:84%}
+.radar .land{fill:rgba(79,227,193,.06);stroke:rgba(79,227,193,.55);stroke-width:1.5;stroke-dasharray:4 4}
+.blip{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:var(--amber);box-shadow:0 0 18px var(--amber);opacity:0;animation:blip 5s infinite}
+.blip span{position:absolute;left:18px;top:-8px;white-space:nowrap;font:500 .7rem "JetBrains Mono",monospace;background:rgba(7,19,29,.85);border:1px solid var(--line);padding:3px 8px;border-radius:6px;color:var(--txt)}
+@keyframes blip{0%,8%{opacity:0;transform:scale(.3)}12%{opacity:1;transform:scale(1.3)}20%,70%{opacity:1;transform:scale(1)}85%,100%{opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:900px){.hero{grid-template-columns:1fr;min-height:0}.blip span{display:none}}
+/* ticker */
+.ticker{border-block:1px solid var(--line);overflow:hidden;white-space:nowrap;padding:14px 0;background:rgba(255,255,255,.02)}
+.ticker div{display:inline-block;animation:mq 45s linear infinite}
+.ticker span{font-family:"JetBrains Mono",monospace;font-size:.82rem;color:var(--muted);margin-right:48px}.ticker b{color:var(--mint);font-weight:500}
+@keyframes mq{to{transform:translateX(-50%)}}
+section{padding:110px 0}
+h2{font-size:clamp(2rem,4vw,3.2rem);letter-spacing:-.03em;line-height:1.05;margin:.3em 0 .5em;font-weight:600}
+.sub{color:var(--muted);max-width:620px;font-size:1.08rem}
+/* configurateur */
+.config{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;margin-top:50px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:32px;backdrop-filter:blur(8px)}
+.step{margin-bottom:30px}.step:last-child{margin:0}
+.step h4{margin:0 0 12px;font-weight:500;display:flex;gap:10px;align-items:center}.step h4 i{font-style:normal;font-family:"JetBrains Mono",monospace;font-size:.75rem;color:var(--bg);background:var(--mint);border-radius:6px;padding:2px 7px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--txt);border-radius:10px;padding:.6em 1em;cursor:pointer;font:inherit;font-size:.92rem;transition:.15s}
+.chip:hover{border-color:var(--mint)}.chip.on{background:rgba(79,227,193,.14);border-color:var(--mint);color:#bff8ea}
+input[type=range]{width:100%;accent-color:var(--mint)}
+.range-val{font-size:2rem;font-weight:600;letter-spacing:-.02em}
+.out{position:sticky;top:90px;align-self:start;background:linear-gradient(160deg,rgba(79,227,193,.14),rgba(79,227,193,.02));border-color:rgba(79,227,193,.35)}
+.out .big{font-size:3.4rem;font-weight:600;letter-spacing:-.04em;line-height:1}
+.out dl{display:grid;grid-template-columns:1fr auto;gap:14px 20px;margin:26px 0;padding:22px 0;border-block:1px solid var(--line)}
+.out dt{color:var(--muted)}.out dd{margin:0;font-weight:600;text-align:right}
+.meter{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px}.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--mint));transition:width .5s}
+.out .btn{width:100%;justify-content:center}
+.out small{display:block;color:var(--muted);margin-top:12px;font-size:.78rem}
+@media(max-width:900px){.config{grid-template-columns:1fr}.out{position:static}}
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:220px;gap:16px;margin-top:50px}
+.b{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px;position:relative;overflow:hidden;text-decoration:none;display:flex;flex-direction:column;justify-content:flex-end;transition:border-color .3s}
+.b:hover{border-color:var(--mint)}
+.b h3{margin:0 0 6px;font-size:1.4rem;font-weight:600;letter-spacing:-.02em}.b p{margin:0;color:var(--muted);font-size:.95rem}
+.b .bg{position:absolute;inset:0;background:center/cover;opacity:.35;transition:opacity .4s,transform .6s}.b:hover .bg{opacity:.5;transform:scale(1.05)}
+.b .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 10%,transparent 80%)}
+.b>*:not(.bg){position:relative}
+.b .mono{margin-bottom:auto}
+.b1{grid-column:span 2;grid-row:span 2}.b2{grid-column:span 2}.b3,.b4{grid-column:span 1}
+.b.stat{justify-content:center}.b.stat b{font-size:3rem;letter-spacing:-.04em;color:var(--mint);line-height:1}
+@media(max-width:900px){.bento{grid-template-columns:1fr 1fr}.b1,.b2{grid-column:span 2}}
+/* process */
+.proc{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:50px;position:relative}
+.proc::before{content:"";position:absolute;top:22px;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--mint),transparent)}
+.proc div{padding-right:20px}.proc b{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--bg2);border:1px solid var(--mint);color:var(--mint);font-family:"JetBrains Mono",monospace;margin-bottom:18px;position:relative}
+.proc h4{margin:0 0 6px;font-weight:600}.proc p{margin:0;color:var(--muted);font-size:.92rem}
+@media(max-width:900px){.proc{grid-template-columns:1fr;gap:24px}.proc::before{display:none}}
+footer{border-top:1px solid var(--line);padding:40px 0;color:var(--muted);font-size:.88rem}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px}
+.reveal{opacity:0;transform:translateY(24px);transition:.8s cubic-bezier(.2,.7,.2,1)}.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.reveal{opacity:1;transform:none}}
+.proto{position:fixed;left:16px;bottom:16px;z-index:200;background:var(--mint);color:#04211b;font-size:.8rem;padding:8px 14px;border-radius:99px;text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<a class="proto" href="../">← Propositions · B « Le Radar »</a>
+<header><div class="wrap nav">
+  <a class="logo" href="#"><i></i>Cotentin Chasse Immo</a>
+  <ul><li><a href="#config">Configurer ma chasse</a></li><li><a href="#services">Services</a></li><li><a href="#methode">Méthode</a></li><li><a href="#">Biens à vendre</a></li></ul>
+  <a class="btn" href="#config">Lancer ma recherche</a>
+</div></header>
+
+<main>
+<div class="wrap hero">
+  <div>
+    <span class="live mono">Radar actif · Cotentin</span>
+    <h1>Votre futur bien est <span>déjà sur notre radar.</span></h1>
+    <p>Annonces, réseau de notaires, successions, propriétaires : je scanne tout le Cotentin pour vous, et je ne vous présente que les biens qui valent le déplacement.</p>
+    <div class="ctas"><a class="btn" href="#config">Configurer ma chasse →</a><a class="btn ghost" href="#services">Je veux vendre</a></div>
+  </div>
+  <div class="radar" aria-hidden="true">
+    <div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div>
+    <svg viewBox="0 0 400 480"><path class="land" d="M38 92 L62 70 L96 64 L132 76 L168 70 L200 66 L234 72 L262 60 L298 56 L330 52 L362 66 L366 96 L348 122 L338 160 L330 196 L318 236 L306 282 L298 330 L292 380 L286 470 L130 470 L114 420 L100 372 L88 332 L78 292 L66 252 L58 214 L50 176 L54 140 L40 116 Z"/></svg>
+    <div class="sweep"></div>
+    <div class="blip" style="left:50%;top:22%;animation-delay:.2s"><span>Off-market · T3 · Cherbourg</span></div>
+    <div class="blip" style="left:22%;top:26%;animation-delay:1.4s"><span>Longère · La Hague</span></div>
+    <div class="blip" style="left:80%;top:20%;animation-delay:2.6s"><span>Maison de marin · Barfleur</span></div>
+    <div class="blip" style="left:62%;top:46%;animation-delay:3.4s"><span>Succession · Valognes</span></div>
+    <div class="blip" style="left:32%;top:70%;animation-delay:4.2s"><span>Vue mer · Carteret</span></div>
+  </div>
+</div>
+
+<div class="ticker" aria-hidden="true"><div>
+  <span><b>●</b> Offre acceptée −9 % · Maison 4 ch. · Tourlaville</span><span><b>●</b> Nouveau bien off-market · T2 · Cherbourg centre</span><span><b>●</b> Mandat signé · Investisseur · Paris → Cherbourg</span><span><b>●</b> Visite filmée envoyée · Longère · Beaumont-Hague</span><span><b>●</b> Proposition de rachat sous 72 h · Valognes</span>
+  <span><b>●</b> Offre acceptée −9 % · Maison 4 ch. · Tourlaville</span><span><b>●</b> Nouveau bien off-market · T2 · Cherbourg centre</span><span><b>●</b> Mandat signé · Investisseur · Paris → Cherbourg</span><span><b>●</b> Visite filmée envoyée · Longère · Beaumont-Hague</span><span><b>●</b> Proposition de rachat sous 72 h · Valognes</span>
+</div></div>
+
+<section id="config"><div class="wrap">
+  <span class="mono reveal">01 / Configurateur</span>
+  <h2 class="reveal">Configurez votre chasse<br>en 30 secondes.</h2>
+  <p class="sub reveal">Votre profil se calcule en direct : délai estimé, honoraires, chances de trouver hors marché. Vous l'envoyez, je vous rappelle avec un plan d'action.</p>
+  <div class="config">
+    <div class="panel reveal">
+      <div class="step"><h4><i>1</i>Mon projet</h4><div class="chips" data-k="projet">
+        <button class="chip on" data-v="rp">🏡 Habiter</button><button class="chip" data-v="inv">📈 Investir</button><button class="chip" data-v="sec">🌊 Résidence secondaire</button><button class="chip" data-v="vente">🔑 Vendre mon bien</button></div></div>
+      <div class="step"><h4><i>2</i>Type de bien</h4><div class="chips" data-k="type">
+        <button class="chip on" data-v="maison">Maison</button><button class="chip" data-v="appart">Appartement</button><button class="chip" data-v="immeuble">Immeuble</button><button class="chip" data-v="indiff">Peu importe</button></div></div>
+      <div class="step"><h4><i>3</i>Budget maximum</h4><div class="range-val" id="bv"></div><input type="range" id="budget" min="60000" max="600000" step="5000" value="260000"></div>
+      <div class="step"><h4><i>4</i>Secteurs</h4><div class="chips multi" data-k="secteurs">
+        <button class="chip on" data-v="cherbourg">Cherbourg</button><button class="chip" data-v="hague">La Hague</button><button class="chip" data-v="saire">Val de Saire</button><button class="chip" data-v="valognes">Valognes</button><button class="chip" data-v="ouest">Côte Ouest</button><button class="chip" data-v="isles">Côte des Isles</button></div></div>
+      <div class="step"><h4><i>5</i>Je souhaite emménager</h4><div class="chips" data-k="delai">
+        <button class="chip" data-v="1">Dès que possible</button><button class="chip on" data-v="3">Sous 3 mois</button><button class="chip" data-v="6">Sous 6 mois</button><button class="chip" data-v="12">Pas pressé</button></div></div>
+    </div>
+    <aside class="panel out reveal">
+      <span class="mono">Votre profil de chasse</span>
+      <div class="big" id="o-delai">—</div><span style="color:var(--muted)">délai moyen estimé pour trouver</span>
+      <dl>
+        <dt>Honoraires estimés</dt><dd id="o-hono">—</dd>
+        <dt>Négociation visée</dt><dd id="o-nego">—</dd>
+        <dt>Biens visités en moyenne</dt><dd id="o-visites">—</dd>
+      </dl>
+      <span style="color:var(--muted);font-size:.9rem">Part du marché caché accessible</span>
+      <div class="meter"><i id="o-meter"></i></div>
+      <p style="margin:22px 0 14px;font-size:.95rem" id="o-msg"></p>
+      <a class="btn" href="#">Envoyer mon profil →</a>
+      <small>Estimations indicatives basées sur nos chasses récentes. Honoraires dus uniquement à l'acte authentique.</small>
+    </aside>
+  </div>
+</div></section>
+
+<section id="services" style="padding-top:20px"><div class="wrap">
+  <span class="mono reveal">02 / Services</span>
+  <h2 class="reveal">Un radar, quatre missions.</h2>
+  <div class="bento">
+    <a class="b b1 reveal" href="#"><div class="bg" style="background-image:url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=70')"></div><span class="mono">Résidence principale</span><h3>Habiter le Cotentin</h3><p>Mutation, famille, retour en Normandie. Je visite pour vous, vous ne vous déplacez que pour le bon.</p></a>
+    <a class="b b2 reveal" href="#"><div class="bg" style="background-image:url('https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1000&q=70')"></div><span class="mono">Investissement</span><h3>Locatif clé en main</h3><p>Chasse, travaux, meubles, locataire. Vous recevez les loyers.</p></a>
+    <div class="b b3 stat reveal"><b>−7 %</b><p>négociés en moyenne</p></div>
+    <a class="b b4 reveal" href="#"><div class="bg" style="background-image:url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=700&q=70')"></div><span class="mono">Bord de mer</span><h3>Résidence secondaire</h3></a>
+    <a class="b b2 reveal" href="#"><div class="bg" style="background-image:url('https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1000&q=70')"></div><span class="mono">Propriétaires</span><h3>Je rachète votre bien</h3><p>En l'état, sans frais, proposition écrite sous 72 h.</p></a>
+    <div class="b stat reveal"><b>40 %</b><p>des biens trouvés hors annonces</p></div>
+    <div class="b stat reveal"><b>72 h</b><p>pour une offre de rachat</p></div>
+  </div>
+</div></section>
+
+<section id="methode" style="padding-top:20px"><div class="wrap">
+  <span class="mono reveal">03 / Méthode</span>
+  <h2 class="reveal">Du signal à la signature.</h2>
+  <div class="proc reveal">
+    <div><b>01</b><h4>Brief</h4><p>Visio ou café : critères, financement, délais.</p></div>
+    <div><b>02</b><h4>Scan</h4><p>Annonces, notaires, agences, successions, terrain.</p></div>
+    <div><b>03</b><h4>Filtre</h4><p>Pré-visites filmées, devis travaux, DPE vérifié.</p></div>
+    <div><b>04</b><h4>Négo</h4><p>Offre argumentée par les ventes réelles du quartier.</p></div>
+    <div><b>05</b><h4>Clés</h4><p>Compromis, notaire, et suivi jusqu'à l'emménagement.</p></div>
+  </div>
+</div></section>
+</main>
+<footer><div class="wrap"><span>Cotentin Chasse Immo — Cherbourg-en-Cotentin</span><span class="mono" style="color:var(--muted)">Maquette de proposition — chiffres d'exemple</span></div></footer>
+
+<script>
+const S={projet:'rp',type:'maison',secteurs:['cherbourg'],delai:'3'};
+document.querySelectorAll('.chips').forEach(c=>{const k=c.dataset.k,multi=c.classList.contains('multi');
+  c.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{
+    if(multi){b.classList.toggle('on');S[k]=[...c.querySelectorAll('.on')].map(x=>x.dataset.v);}
+    else{c.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));S[k]=b.dataset.v;}
+    calc();});});
+const budget=document.getElementById('budget');budget.oninput=calc;
+const eur=n=>Math.round(n).toLocaleString('fr-FR')+' €';
+function calc(){
+  const b=+budget.value;document.getElementById('bv').textContent=(S.projet==='vente'?'Valeur estimée ~ ':'')+eur(b);
+  const rare=(S.secteurs.includes('saire')||S.secteurs.includes('isles')||S.secteurs.includes('hague')?1.4:1)*(S.type==='maison'&&b<180000?1.3:1)*(S.secteurs.length>2?.8:1);
+  let sem=Math.round(5*rare*(S.delai==='1'?.8:1));
+  const h=S.projet==='vente'?0:S.projet==='inv'?Math.max(b*.05,6900):Math.max(b*.03,4900);
+  document.getElementById('o-delai').textContent=S.projet==='vente'?'72 h':sem+'–'+(sem+3)+' sem.';
+  document.getElementById('o-hono').textContent=S.projet==='vente'?'0 € (rachat direct)':eur(h)+' TTC';
+  document.getElementById('o-nego').textContent=S.projet==='vente'?'Prix ferme, sans condition':'−5 à −10 %';
+  document.getElementById('o-visites').textContent=S.projet==='vente'?'1 seule visite':'3 à 4';
+  const m=Math.min(95,30+(rare-1)*60+(S.secteurs.length*4));document.getElementById('o-meter').style.width=m+'%';
+  document.getElementById('o-msg').textContent={rp:'Profil famille : priorité aux écoles et au calme. Je surveille aussi les successions via mon réseau de notaires.',inv:'Profil investisseur : je cible les biens à fort rendement près de la gare et des grands employeurs.',sec:'Profil côte : biens rares, souvent vendus de bouche à oreille. Il faut être prêt à décider vite.',vente:'Vous vendez : visite sous 48 h, proposition écrite sous 72 h, signature chez votre notaire.'}[S.projet];
+}
+calc();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>

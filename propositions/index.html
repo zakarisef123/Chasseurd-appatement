@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3 propositions de design — Cotentin Chasse Immo</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 Inter,system-ui,sans-serif;background:#f4f2ee;color:#16212b}
+.wrap{width:min(1200px,92%);margin:0 auto;padding:70px 0}
+h1{font-family:Fraunces,serif;font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.05;margin:.2em 0 .3em}
+.lead{color:#5d6a74;font-size:1.15rem;max-width:720px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:50px}
+@media(max-width:960px){.grid{grid-template-columns:1fr}}
+a.card{display:flex;flex-direction:column;text-decoration:none;color:inherit;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.06);transition:transform .25s,box-shadow .25s}
+a.card:hover{transform:translateY(-6px);box-shadow:0 20px 50px rgba(0,0,0,.12)}
+.shot{height:230px;padding:22px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden}
+.a .shot{background:#f3eee4;color:#1c1b17}.a .shot b{font-family:Fraunces,serif;font-weight:300;font-size:2.4rem;line-height:1}.a .shot b i{color:#b5532c}
+.b .shot{background:#07131d;color:#e8f0f5}.b .shot b{font-size:2rem;font-weight:700;letter-spacing:-.03em;line-height:1.05}.b .shot b span{color:#4fe3c1}
+.b .shot::before{content:"";position:absolute;right:-50px;top:-50px;width:220px;height:220px;border-radius:50%;border:1px solid rgba(79,227,193,.4);background:conic-gradient(rgba(79,227,193,.4),transparent 25%);animation:spin 5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.c .shot{background:linear-gradient(to top,rgba(11,40,50,.9),rgba(11,40,50,.3)),url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=60') center/cover,#123b4a;color:#fff}.c .shot b{font-family:Fraunces,serif;font-size:2.3rem;font-weight:400;line-height:1}.c .shot b i{color:#e9a23b}
+.body{padding:26px;display:flex;flex-direction:column;flex:1}
+.tag{font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#1f7a7a}
+h2{font-family:Fraunces,serif;font-size:1.6rem;margin:.2em 0 .5em}
+ul{padding-left:1.1em;color:#4a5762;margin:0 0 1.2em}li{margin-bottom:.35em}
+.for{font-size:.9rem;background:#f4f2ee;border-radius:10px;padding:12px 14px;margin-top:auto}
+.go{margin-top:16px;font-weight:600;color:#1f7a7a}
+.foot{margin-top:50px;color:#5d6a74;font-size:.95rem}
+</style>
+</head>
+<body><div class="wrap">
+<span class="tag">Cotentin Chasse Immo — choix du design</span>
+<h1>3 directions pour le nouveau site</h1>
+<p class="lead">Chaque proposition est une page d'accueil cliquable avec sa propre idée originale. Ouvrez-les sur ordinateur <b>et</b> sur téléphone, puis dites-moi laquelle vous préférez — ou ce que vous voulez mélanger. Le style choisi sera ensuite appliqué à tout le site multipage (une page par service).</p>
+<div class="grid">
+  <a class="card a" href="carnet/"><div class="shot"><b>On ne cherche pas.<br>On <i>chasse.</i></b></div><div class="body"><span class="tag">Proposition A</span><h2>Le Carnet de Chasse</h2>
+    <ul><li>Style magazine haut de gamme, papier & encre</li><li><b>Une vraie chasse racontée jour par jour</b> (J+1 → J+75) en carnet défilant</li><li>Services en index typographique : la photo suit la souris</li><li>Carte du Cotentin interactive, secteur par secteur</li><li>Formulaire façon page de carnet</li></ul>
+    <p class="for"><b>Pour qui ?</b> Une image d'expert artisan, chaleureuse et premium. Idéal pour les acheteurs de résidence principale et secondaire.</p><span class="go">Voir la proposition A →</span></div></a>
+  <a class="card b" href="radar/"><div class="shot"><b>Votre futur bien est <span>déjà sur notre radar.</span></b></div><div class="body"><span class="tag">Proposition B</span><h2>Le Radar</h2>
+    <ul><li>Univers tech et moderne, sombre et lumineux</li><li><b>Radar animé qui balaie le Cotentin</b> et fait apparaître des biens</li><li><b>Configurateur de chasse</b> : délai, honoraires et stratégie calculés en direct</li><li>Fil d'activité en temps réel, services en grille « bento »</li></ul>
+    <p class="for"><b>Pour qui ?</b> Une image innovante et efficace, qui marque les esprits. Idéal pour les investisseurs et les jeunes actifs mutés.</p><span class="go">Voir la proposition B →</span></div></a>
+  <a class="card c" href="cote/"><div class="shot"><b>Entre terre<br>& <i>mer.</i></b></div><div class="body"><span class="tag">Proposition C</span><h2>Entre Terre & Mer</h2>
+    <ul><li>Immersif, plein écran, très photographique</li><li>Identité côtière : phare, granite, couleurs de la Manche</li><li><b>Services qui défilent à l'horizontale</b> pendant le scroll</li><li><b>Quiz « Quel Cotentin êtes-vous ? »</b> qui recommande un secteur</li></ul>
+    <p class="for"><b>Pour qui ?</b> Une image émotionnelle, ancrée dans le territoire. Idéal pour séduire ceux qui viennent d'ailleurs (Paris, étranger).</p><span class="go">Voir la proposition C →</span></div></a>
+</div>
+<p class="foot">Les textes, chiffres et photos sont des exemples, à remplacer par ceux du client. Les formulaires de ces maquettes ne sont pas encore reliés au CRM. Le site actuel reste en ligne sur <a href="/">la page d'accueil</a>.</p>
+</div></body></html>
