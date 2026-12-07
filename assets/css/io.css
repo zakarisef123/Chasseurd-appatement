@@ -390,3 +390,11 @@ img.av{object-fit:cover;object-position:50% 20%}
 .badge.ex{background:var(--acc)}
 .mpin.x,.lg.x{background:var(--acc)!important}
 .mclu{background:var(--ink)}
+
+/* écrans tactiles : 16px minimum dans les champs pour éviter le zoom automatique iOS */
+@media (hover:none) and (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}}
+/* menu mobile/tablette : le panneau part du bas de l'en-tête (l'en-tête a un backdrop-filter qui sert de bloc conteneur) */
+@media(max-width:1240px){.menu{position:absolute;inset:auto;top:100%;left:0;right:0;height:calc(100vh - 72px);height:calc(100dvh - 72px)}}
+@media(max-width:560px){.search .tabs{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}.search .tabs button{white-space:normal;padding:.5em .3em;font-size:.84rem;line-height:1.2}}
+.foot .logo .mk{background:var(--acc)}
+@media(max-width:1240px){.menu>li>a.btn{color:#fff;background:var(--acc);border-radius:10px;border-bottom:0;text-align:center;justify-content:center;font-weight:600}body:has(.menu.open) .mbar,body:has(.menu.open) .fab{display:none}}

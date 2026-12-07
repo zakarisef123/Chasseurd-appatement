@@ -106,3 +106,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .i{width:1.05em;height:1.05em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.16em;flex:none;display:inline-block}
 #nav .i{width:18px;height:18px;opacity:.9}
 .page-head h1 .i{width:24px;height:24px;color:var(--sea);vertical-align:-.1em;margin-right:4px}
+
+/* écrans tactiles : 16px minimum dans les champs pour éviter le zoom automatique iOS */
+@media (hover:none) and (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}}
+@media(max-width:800px){.side.open{box-shadow:0 0 0 100vmax rgba(38,48,59,.45)}}

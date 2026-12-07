@@ -1299,7 +1299,8 @@ function start() {
   if (MODE === 'server') { const sp = document.createElement('span'); sp.id = 'sync'; sp.className = 'muted'; sp.style.fontSize = '.82rem'; $('.top').insertBefore(sp, $('#quick-add')); setSync('✓'); }
   addEventListener('hashchange', route);
   $('#quick-add').onclick = quickAdd;
-  $('#menu-btn').onclick = () => $('.side').classList.toggle('open');
+  $('#menu-btn').onclick = e => { e.stopPropagation(); $('.side').classList.toggle('open'); };
+  document.addEventListener('click', e => { const sd = $('.side'); if (sd.classList.contains('open') && !sd.contains(e.target)) sd.classList.remove('open'); });
   $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) closeModal(); });
   addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
   addEventListener('storage', e => { if (e.key === 'cci_inbox') { updateCounts(); if (current === 'inbox') route(); } });
