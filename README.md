@@ -1,7 +1,7 @@
 # Ismaïl Oujdi Immobilier — site + CRM
 
 Site multipage et CRM intégré (`/crm/`) d'Ismaïl Oujdi, conseiller immobilier indépendant (mandataire, réseau Les Porteclés) à Cherbourg-en-Cotentin et dans le Nord-Cotentin.
-Aucune dépendance : HTML/CSS/JS, un générateur Python pour les pages et un petit serveur Node (facultatif).
+HTML/CSS/JS sans framework, un générateur Python pour les pages, une fonction Netlify (`netlify/functions/api.mjs`, stockage Netlify Blobs) pour le CRM en ligne, et un serveur Node équivalent (`server.js`) pour un hébergement classique.
 
 ## Le site (une URL par service)
 
@@ -9,6 +9,7 @@ Aucune dépendance : HTML/CSS/JS, un générateur Python pour les pages et un pe
 |---|---|
 | `/` | Accueil : recherche, biens à vendre, présentation, services, méthode, ventes récentes, secteurs |
 | `/acheter/` | Biens à vendre : filtres, carte, favoris, fiche en volet, demande de visite avec créneau |
+| `/carte/` | Carte interactive du Nord-Cotentin : tous les biens (à vendre / vendus), limites des 151 communes, prix moyens au m², vue plan / satellite |
 | `/annonce/?id=…` | Fiche bien complète : galerie, DPE, honoraires, calcul de mensualité |
 | `/estimation/` | Estimation en ligne en 4 étapes (fourchette indicative + demande d'avis de valeur) |
 | `/vendre/` | Vendre avec Ismaïl : méthode, mandat, accompagnement |
@@ -49,19 +50,22 @@ régénère toutes les pages, `sitemap.xml` et `robots.txt`. Styles : `assets/cs
 
 ## Mise en ligne
 
-**Avec serveur** (données partagées entre téléphone et ordinateur, annonces publiées instantanément) :
-```bash
-ADMIN_PASSWORD="un-mot-de-passe-long" node server.js
-```
-Variables : `ADMIN_PASSWORD` (obligatoire), `PORT` (3000), `DATA_DIR` (`./data`, à placer sur un disque persistant, sauvegarde automatique quotidienne).
+**Netlify (actuel)** : le site est statique, le CRM passe par la fonction `netlify/functions/api.mjs` (données dans Netlify Blobs).
+1. Netlify → *Site configuration → Environment variables* : ajouter `ADMIN_PASSWORD` (portée *Functions*, marquée secrète), puis redéployer.
+2. Le CRM s'ouvre sur `/crm/` avec ce mot de passe, identique sur téléphone et ordinateur (installable comme une application). Le mot de passe peut ensuite être changé dans *Réglages*.
+3. Sauvegarde automatique quotidienne (60 jours) ; les annonces publiées dans le CRM apparaissent immédiatement sur le site ; les formulaires du site arrivent dans « Demandes web ».
 
-**Sans serveur (Netlify, actuel)** : les données du CRM restent dans le navigateur (pensez à « Télécharger une sauvegarde ») ; les annonces se publient en exportant `annonces.json` depuis le CRM ; les formulaires arrivent dans l'onglet « Forms » de Netlify.
+Tant que `ADMIN_PASSWORD` n'est pas défini, le CRM fonctionne en **mode local** (données dans le navigateur) et le site lit `annonces.json`.
 
-Au premier lancement, le CRM contient des **données de démonstration** (les 6 biens actuels + clients fictifs) : bouton « Vider la démo » sur le tableau de bord.
+**Autre hébergement** : `ADMIN_PASSWORD="…" node server.js` (variables `PORT`, `DATA_DIR`).
+
+**Annonces** : `annonces.json` contient les 13 biens repris de la page Les Porteclés (photos dans `assets/biens/<id>/`). Le CRM les importe automatiquement (bouton « Synchroniser depuis le site » sur la page Annonces).
+
+**Carte** : fonds Esri (plan topographique et satellite, sans clé d'API), Leaflet et MarkerCluster embarqués dans `assets/vendor/leaflet/`, limites communales IGN simplifiées dans `assets/data/cotentin-communes.geojson`.
 
 ## À compléter / vérifier
 - Vérifier avec Les Porteclés / Immobilier Email : droit à un site personnel, mentions obligatoires, logo, diffusion des annonces.
 - Mentions légales : SIRET, carte professionnelle du mandant, garantie financière, RCP, médiateur.
 - Barème d'honoraires réel, prix au m² de l'estimateur, taux de reversion (70 % par défaut) : **valeurs d'exemple**.
-- Photos, surfaces, DPE et descriptions réelles des 6 biens ; avis clients réels.
+- Biens, photos et textes repris des annonces Les Porteclés : vérifier l'accord du réseau ; avis clients réels.
 - Faire relire les modèles de documents (mandat, avenant, offre, bon de visite).

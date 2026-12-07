@@ -34,13 +34,14 @@ async function fetchAnnonces(){
 }
 function norm(a){
   const txt=(a.titre+' '+a.description+' '+(a.atouts||'')).toLowerCase(),st=String(a.statut||'À vendre');
-  const sold=/vendu|compromis|acte/i.test(st),ex=/exclu/i.test(st)||a.exclusivite==='Oui';
+  const sold=/vendu|compromis|acte/i.test(st),soldLabel=/vendu/i.test(st)?'Vendu':'Compromis',ex=/exclu/i.test(st)||a.exclusivite==='Oui';
   const tags=[];
   if(num(a.terrain)>0||/jardin/.test(txt))tags.push('jardin');if(/garage|stationnement|parking/.test(txt))tags.push('garage');
   if(/vue mer|aperçu mer|vue sur la mer|plage|bord de mer/.test(txt))tags.push('mer');
   if(/immeuble|rapport|invest|locati|lou[ée]/.test(txt)||a.type==='Immeuble')tags.push('invest');
   if(num(a.chambres)>=3)tags.push('3ch');if(/plain-pied|plain pied/.test(txt))tags.push('pp');
-  return {...a,prix:num(a.prix),surface:num(a.surface),pieces:num(a.pieces),chambres:num(a.chambres),terrain:num(a.terrain),photos:(a.photos||[]).filter(Boolean),sold,ex,tags,
+  const lieu=a.quartier&&a.quartier!==a.commune?a.quartier+(a.cp?' ('+a.cp+')':''):a.commune+(a.cp&&a.commune!=='Cherbourg-en-Cotentin'?'':a.cp?' ('+a.cp+')':'');
+  return {...a,lieu,prix:num(a.prix),surface:num(a.surface),pieces:num(a.pieces),chambres:num(a.chambres),terrain:num(a.terrain),photos:(a.photos||[]).filter(Boolean).length?(a.photos||[]).filter(Boolean):['/assets/img/photos-a-venir.svg'],nophoto:!(a.photos||[]).filter(Boolean).length,sold,soldLabel,ex,tags,
     badge:sold?['sold',st]:ex?['ex','Exclusivité']:/offre/i.test(st)?['off',st]:/nouveau/i.test(st)?['new','Nouveauté']:null};
 }
 const DPE={A:'#009c6d',B:'#52b153',C:'#a5cc4f',D:'#e3c81c',E:'#f0b33b',F:'#eb8235',G:'#d7221f'};
@@ -50,7 +51,7 @@ function card(a){
   return `<article class="pc reveal${a.sold?' is-sold':''}" data-id="${esc(a.id)}" tabindex="0">
   <div class="im" style="background-image:url('${esc(a.photos[0]||'')}')">${a.badge?`<span class="badge ${a.badge[0]}">${esc(a.badge[1])}</span>`:''}
   <button class="heart${favs.has(String(a.id))?' on':''}" data-heart="${esc(a.id)}" aria-label="Ajouter aux favoris">${favs.has(String(a.id))?'♥':'♡'}</button></div>
-  <div class="bd"><div class="pr">${eur(a.prix)}<small>${m2}</small></div><h3>${esc(a.titre)}</h3><div class="mt">${esc(a.commune)}</div>
+  <div class="bd"><div class="pr">${eur(a.prix)}<small>${m2}</small></div><h3>${esc(a.titre)}</h3><div class="mt">${esc(a.lieu)}</div>
   <div class="ft">${a.surface?`<span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/></svg> ${a.surface} m²</span>`:''}${a.pieces?`<span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4h3a2 2 0 0 1 2 2v14M2 20h3M13 20h9M10 12v.01"/><path d="M13 4.56v16.18a1 1 0 0 1-1.24.97L5 20V5.56a2 2 0 0 1 1.51-1.94l4-1A2 2 0 0 1 13 4.56Z"/></svg> ${a.pieces} p.</span>`:''}${a.chambres?`<span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/></svg> ${a.chambres} ch.</span>`:''}${a.dpe?`<span style="margin-left:auto"><span class="dpe-m" style="background:${DPE[a.dpe]||'#999'}">${esc(a.dpe)}</span></span>`:''}</div></div></article>`;
 }
 function bindCards(root,list,onOpen){
@@ -87,32 +88,52 @@ function cap(s){return s.replace(/(^|[\s-])\S/g,m=>m.toUpperCase())}
 /* ---------- coordonnées approximatives des communes (pour la carte) ---------- */
 const COORDS={'cherbourg-en-cotentin':[49.633,-1.622],'cherbourg':[49.639,-1.616],'cherbourg-octeville':[49.632,-1.635],'tourlaville':[49.637,-1.57],'équeurdreville-hainneville':[49.646,-1.66],'la glacerie':[49.607,-1.583],'querqueville':[49.665,-1.7],
 'le vast':[49.617,-1.364],'montebourg':[49.488,-1.379],'le rozel':[49.48,-1.84],'valognes':[49.509,-1.47],'les pieux':[49.513,-1.806],'bricquebec-en-cotentin':[49.47,-1.633],'barfleur':[49.671,-1.264],'saint-vaast-la-hougue':[49.588,-1.268],
-'la hague':[49.665,-1.84],'saint-pierre-église':[49.668,-1.402],'quettehou':[49.594,-1.302],'flamanville':[49.53,-1.866],'bretteville':[49.653,-1.523],'martinvast':[49.598,-1.67],'tollevast':[49.583,-1.632],'sideville':[49.596,-1.695],'brix':[49.546,-1.58],'siouville-hague':[49.56,-1.84],'saint-sauveur-le-vicomte':[49.387,-1.531],'barneville-carteret':[49.383,-1.75]};
+'la hague':[49.665,-1.84],'saint-pierre-église':[49.668,-1.402],'quettehou':[49.594,-1.302],'flamanville':[49.53,-1.866],'bretteville':[49.653,-1.523],'martinvast':[49.598,-1.67],'tollevast':[49.583,-1.632],'sideville':[49.596,-1.695],'brix':[49.546,-1.58],'siouville-hague':[49.56,-1.84],'saint-sauveur-le-vicomte':[49.387,-1.531],'surtainville':[49.457,-1.817],'le rozel':[49.48,-1.84],'barneville-carteret':[49.383,-1.75]};
 const CP={'50100':[49.638,-1.619],'50130':[49.626,-1.652],'50120':[49.646,-1.666],'50110':[49.637,-1.57],'50470':[49.607,-1.583],'50460':[49.665,-1.7]};
 function coordsOf(a,i){
   if(a.lat&&a.lng)return [+a.lat,+a.lng];
-  const cp=(String(a.titre||'')+' '+String(a.commune||'')+' '+String(a.id||'')).match(/\b(50\d{3})\b/);
+  const cp=String(a.cp||'').match(/(50\d{3})/)||(String(a.titre||'')+' '+String(a.commune||'')+' '+String(a.id||'')).match(/\b(50\d{3})\b/);
   const k=String(a.commune||'').toLowerCase().replace(/\s*\(.*\)/,'').trim();
   const c=(cp&&CP[cp[1]])||COORDS[k]||COORDS[Object.keys(COORDS).find(x=>k.includes(x))]||COORDS.cherbourg;
-  const j=((i*37)%11-5)/900;return [c[0]+j,c[1]+j*1.6];
+  const h=[...String(a.id||i)].reduce((s,ch)=>(s*31+ch.charCodeAt(0))>>>0,7),ang=(h%360)*Math.PI/180,r=.004+((h>>>9)%6)*.0016;
+  return [c[0]+r*Math.sin(ang),c[1]+r*1.5*Math.cos(ang)];
 }
 const kPrice=a=>!a.prix?'—':a.prix>=1e6?(a.prix/1e6).toFixed(1).replace('.',',')+' M€':Math.round(a.prix/1000)+' k€';
+const ESRI=n=>`https://server.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/{z}/{y}/{x}`;
 const TILES={
-  plan:()=>window.L.tileLayer('https://{s}.basemap.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',maxZoom:19,subdomains:'abcd'}),
-  sat:()=>window.L.layerGroup([window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Imagerie © Esri',maxZoom:19}),
-    window.L.tileLayer('https://{s}.basemap.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19})])
+  plan:()=>window.L.tileLayer(ESRI('World_Topo_Map'),{attribution:'Fond © Esri, OpenStreetMap, IGN',maxZoom:19}),
+  sat:()=>window.L.layerGroup([window.L.tileLayer(ESRI('World_Imagery'),{attribution:'Imagerie © Esri, Maxar, IGN',maxZoom:19}),
+    window.L.tileLayer(ESRI('Reference/World_Boundaries_and_Places'),{maxZoom:19})])
 };
-/* zone d'intervention : Nord-Cotentin (tracé indicatif) */
-const ZONE=[[49.728,-1.958],[49.712,-1.78],[49.69,-1.62],[49.70,-1.45],[49.70,-1.255],[49.62,-1.22],[49.52,-1.24],[49.42,-1.30],[49.36,-1.42],[49.36,-1.62],[49.38,-1.80],[49.47,-1.88],[49.56,-1.88],[49.66,-1.97]];
-function pinHtml(a,id){const cls=a.sold?'s':a.ex?'x':'a';return `<span class="mpin ${cls}" data-pin="${esc(id)}">${a.sold?'Vendu':kPrice(a)}</span>`}
+/* zone d'intervention : vraies limites communales du Nord-Cotentin (IGN, arrondissement de Cherbourg) */
+const ZONE_BOUNDS=[[49.30,-1.96],[49.73,-1.22]];
+const GEO=()=>GEO.p||(GEO.p=fetch('/assets/data/cotentin-communes.geojson').then(r=>r.ok?r.json():null).catch(()=>null));
+const nk=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]+/g,' ').trim();
+const PM=(()=>{const o={};Object.entries((window.IO_CONF||{}).prixM2||{}).forEach(([k,v])=>o[nk(k)]=v);return o})();
+const pmLo=Math.min(...Object.values(PM)),pmHi=Math.max(...Object.values(PM));
+function pmColor(v){const t=pmHi>pmLo?(v-pmLo)/(pmHi-pmLo):.5,a=[243,231,211],b=[122,74,24];return `rgb(${a.map((x,i)=>Math.round(x+(b[i]-x)*t)).join(',')})`}
+function communesLayer(L,gj,o={}){
+  const count={};(o.list||[]).forEach(a=>{const k=nk(a.commune);count[k]=(count[k]||0)+1});
+  const st=f=>{const v=PM[nk(f.properties.nom)];return{color:'#0f6b72',weight:o.mini?.6:.8,opacity:o.mini?.4:.5,fillColor:o.prix&&v?pmColor(v):'#0f6b72',fillOpacity:o.prix&&v?.55:(count[nk(f.properties.nom)]?.10:.03)}};
+  const lay=L.geoJSON(gj,{style:st,interactive:!o.mini,onEachFeature:(f,l)=>{if(o.mini)return;
+    const n=f.properties.nom,v=PM[nk(n)],c=count[nk(n)]||0;
+    l.bindTooltip(`<b>${esc(n)}</b>${v?`<span>${v.toLocaleString('fr-FR')} €/m² (indicatif)</span>`:''}${c?`<span>${c} bien${c>1?'s':''}</span>`:''}`,{sticky:true,className:'com-tip',direction:'top',offset:[0,-8]});
+    l.on('mouseover',()=>l.setStyle({weight:2.5,opacity:1,fillOpacity:Math.max(.18,st(f).fillOpacity)}));l.on('mouseout',()=>lay.resetStyle(l));
+    l.on('click',e=>{if(e.originalEvent&&e.originalEvent.target.closest('.mpin'))return;l._map.fitBounds(l.getBounds(),{padding:[40,40],maxZoom:13})})}});
+  lay.setPrix=on=>{o.prix=on;lay.setStyle(st)};
+  return lay;
+}
+function pinHtml(a,id){const cls=a.sold?'s':a.ex?'x':'a';return `<span class="mpin ${cls}" data-pin="${esc(id)}">${a.sold?a.soldLabel:kPrice(a)}</span>`}
 function popHtml(a){
   const m2=a.prix&&a.surface?Math.round(a.prix/a.surface).toLocaleString('fr-FR')+' €/m²':'';
   const ft=[a.surface?a.surface+' m²':'',a.pieces?a.pieces+' pièces':'',a.chambres?a.chambres+' ch.':''].filter(Boolean).join(' · ');
   return `<div class="mpop"><div class="ph" style="background-image:url('${esc(a.photos[0]||'')}')">${a.badge?`<span class="badge ${a.badge[0]}">${esc(a.badge[1])}</span>`:''}</div>
-  <div class="bd"><div class="pr">${a.sold?'Vendu':eur(a.prix)}${m2&&!a.sold?`<small>${m2}</small>`:''}</div><b>${esc(a.titre)}</b><div class="mt">${esc(a.commune)}${ft?' · '+esc(ft):''}</div>
+  <div class="bd"><div class="pr">${a.sold?(a.soldLabel==='Vendu'?'Vendu':'Sous compromis'):eur(a.prix)}${m2&&!a.sold?`<small>${m2}</small>`:''}</div><b>${esc(a.titre)}</b><div class="mt">${esc(a.lieu)}${ft?' · '+esc(ft):''}</div>
   <div class="ac"><a class="btn sm" href="${ficheUrl(a)}">Voir le bien</a>${a.sold?'':`<a class="btn ghost sm" href="/acheter/?bien=${encodeURIComponent(a.id)}">Visiter</a>`}</div></div></div>`;
 }
 
+const clusterGroup=L=>L.markerClusterGroup?L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:42,spiderfyOnMaxZoom:true,spiderfyDistanceMultiplier:1.6,
+  iconCreateFunction:c=>L.divIcon({className:'',iconSize:[0,0],html:`<span class="mclu">${c.getChildCount()}<small>biens</small></span>`})}):L.layerGroup();
 /* ---------- page Carte ---------- */
 const mapApp=$('#map-app');
 if(mapApp)(async()=>{
@@ -121,29 +142,29 @@ if(mapApp)(async()=>{
   let statut=params.get('statut')||'dispo';if(params.get('type'))el.type.value=params.get('type');
   $$('#mp-statut button').forEach(b=>b.classList.toggle('on',b.dataset.v===statut));
   if(!L){$('#bigmap').innerHTML='<div class="empty" style="margin:20px">La carte n\'a pas pu se charger. <a href="/acheter/">Voir la liste des biens</a></div>'}
-  let map=null,base=null,markers={},prixLayer=null,zoneLayer=null,pts={};
+  let map=null,base=null,markers={},prixLayer=null,zoneLayer=null,pts={},group=null;
   list.forEach((a,i)=>pts[a.id]=coordsOf(a,i));
   if(L){
     map=L.map('bigmap',{zoomControl:false,scrollWheelZoom:true,minZoom:8}).setView([49.58,-1.55],10);
     L.control.zoom({position:'topleft'}).addTo(map);
-    base=TILES.plan().addTo(map);
-    zoneLayer=L.polygon(ZONE,{color:'#0f6b72',weight:1.5,dashArray:'6 6',fillColor:'#0f6b72',fillOpacity:.05,interactive:false});
+    base=TILES.plan().addTo(map);group=clusterGroup(L).addTo(map);
+    zoneLayer=L.layerGroup();GEO().then(gj=>{if(!gj)return;const c=communesLayer(L,gj,{list,prix:el.prix.checked});zoneLayer.addLayer(c);zoneLayer.com=c;c.bringToBack()});
     const pm=(window.IO_CONF||{}).prixM2||{},vals=Object.values(pm);const lo=Math.min(...vals),hi=Math.max(...vals);
     prixLayer=L.layerGroup(Object.entries(pm).map(([c,v])=>{const k=c.toLowerCase();const p=COORDS[k]||COORDS[Object.keys(COORDS).find(x=>x.includes(k)||k.includes(x))];if(!p)return null;
       const t=hi>lo?(v-lo)/(hi-lo):.5;
       return L.marker(p,{interactive:false,zIndexOffset:-1000,icon:L.divIcon({className:'',iconSize:[0,0],html:`<span class="m2chip" style="--t:${t.toFixed(2)}"><b>${Math.round(v).toLocaleString('fr-FR')} €/m²</b>${esc(c.replace('Cherbourg-en-Cotentin','Cherbourg'))}</span>`})})}).filter(Boolean));
     if(el.zone.checked)zoneLayer.addTo(map);
     el.zone.addEventListener('change',()=>el.zone.checked?zoneLayer.addTo(map):zoneLayer.remove());
-    el.prix.addEventListener('change',()=>el.prix.checked?prixLayer.addTo(map):prixLayer.remove());
+    el.prix.addEventListener('change',()=>{el.prix.checked?prixLayer.addTo(map):prixLayer.remove();if(zoneLayer.com)zoneLayer.com.setPrix(el.prix.checked)});
     $$('[data-layer]').forEach(b=>b.addEventListener('click',()=>{$$('[data-layer]').forEach(x=>x.classList.toggle('on',x===b));base.remove();base=TILES[b.dataset.layer]().addTo(map);base.bringToBack&&base.bringToBack()}));
   }
   function rows(){const t=el.type.value,mx=num(el.max.value)||Infinity;
     return list.filter(a=>(statut==='tous'||(statut==='vendus'?a.sold:!a.sold))&&(!t||a.type===t)&&(!a.prix||a.prix<=mx)).sort((a,b)=>(a.sold-b.sold)||(b.prix-a.prix));}
   function item(a){const ft=[a.surface?a.surface+' m²':'',a.pieces?a.pieces+' p.':''].filter(Boolean).join(' · ');
     return `<article class="mp-item${a.sold?' is-sold':''}" data-id="${esc(a.id)}" tabindex="0"><div class="th" style="background-image:url('${esc(a.photos[0]||'')}')"></div>
-    <div class="bd"><div class="pr">${a.sold?'Vendu':eur(a.prix)}</div><b>${esc(a.titre)}</b><span class="mt">${esc(a.commune)}${ft?' · '+esc(ft):''}</span>${a.badge&&!a.sold?`<span class="badge ${a.badge[0]}">${esc(a.badge[1])}</span>`:''}</div></article>`}
+    <div class="bd"><div class="pr">${a.sold?(a.soldLabel==='Vendu'?'Vendu':'Sous compromis'):eur(a.prix)}</div><b>${esc(a.titre)}</b><span class="mt">${esc(a.lieu)}${ft?' · '+esc(ft):''}</span>${a.badge&&!a.sold?`<span class="badge ${a.badge[0]}">${esc(a.badge[1])}</span>`:''}</div></article>`}
   function hl(id,on){const c=$(`.mp-item[data-id="${CSS.escape(String(id))}"]`,el.list);if(c)c.classList.toggle('hl',!!on);const p=$(`[data-pin="${CSS.escape(String(id))}"]`);if(p)p.classList.toggle('hl',!!on);if(markers[id])markers[id].setZIndexOffset(on?1000:0)}
-  function focus(a){if(!map)return location.href=ficheUrl(a);const m=markers[a.id];map.flyTo(pts[a.id],Math.max(map.getZoom(),13),{duration:.8});if(m)setTimeout(()=>m.openPopup(),650);
+  function focus(a){if(!map)return location.href=ficheUrl(a);const m=markers[a.id];if(m&&group.zoomToShowLayer){group.zoomToShowLayer(m,()=>{map.panTo(pts[a.id]);m.openPopup()})}else{map.flyTo(pts[a.id],Math.max(map.getZoom(),13),{duration:.8});if(m)setTimeout(()=>m.openPopup(),650)}
     if(innerWidth<=900)$('#bigmap').scrollIntoView({behavior:'smooth',block:'center'})}
   let fitPts=[];
   function draw(fit){
@@ -151,15 +172,15 @@ if(mapApp)(async()=>{
     el.list.innerHTML=r.length?r.map(item).join(''):'<div class="empty">Aucun bien ne correspond à ces critères pour le moment.</div>';
     $$('.mp-item',el.list).forEach(x=>{const a=r.find(y=>String(y.id)===x.dataset.id);x.addEventListener('mouseenter',()=>hl(a.id,1));x.addEventListener('mouseleave',()=>hl(a.id,0));x.addEventListener('click',()=>focus(a));x.addEventListener('keydown',e=>{if(e.key==='Enter')focus(a)})});
     if(!map)return;
-    Object.values(markers).forEach(m=>m.remove());markers={};fitPts=[];
-    r.forEach(a=>{const m=L.marker(pts[a.id],{icon:L.divIcon({className:'',iconSize:[0,0],html:pinHtml(a,a.id)}),riseOnHover:true,keyboard:true,title:a.titre}).addTo(map)
+    group.clearLayers();markers={};fitPts=[];
+    r.forEach(a=>{const m=L.marker(pts[a.id],{icon:L.divIcon({className:'',iconSize:[0,0],html:pinHtml(a,a.id)}),riseOnHover:true,keyboard:true,title:a.titre}).addTo(group)
       .bindPopup(popHtml(a),{className:'mp-popup',maxWidth:280,minWidth:260,offset:[0,-34],autoPanPadding:[30,30]});
       m.on('mouseover',()=>hl(a.id,1));m.on('mouseout',()=>hl(a.id,0));m.on('popupopen',()=>{const c=$(`.mp-item[data-id="${CSS.escape(String(a.id))}"]`,el.list);if(c&&innerWidth>900)c.scrollIntoView({block:'nearest',behavior:'smooth'})});
       markers[a.id]=m;fitPts.push(pts[a.id])});
     if(fit!==false)fitAll();
     const u=new URLSearchParams();if(statut!=='dispo')u.set('statut',statut);if(el.type.value)u.set('type',el.type.value);history.replaceState(null,'',location.pathname+(u.toString()?'?'+u:''));
   }
-  function fitAll(){if(!map)return;fitPts.length?map.fitBounds(fitPts,{padding:[60,60],maxZoom:12}):map.fitBounds(ZONE,{padding:[20,20]})}
+  function fitAll(){if(!map)return;fitPts.length?map.fitBounds(fitPts,{padding:[60,60],maxZoom:12}):map.fitBounds(ZONE_BOUNDS,{padding:[20,20]})}
   $$('#mp-statut button').forEach(b=>b.addEventListener('click',()=>{statut=b.dataset.v;$$('#mp-statut button').forEach(x=>x.classList.toggle('on',x===b));draw()}));
   [el.type,el.max].forEach(x=>x.addEventListener('change',()=>draw()));
   $('#mp-fit').addEventListener('click',fitAll);
@@ -172,7 +193,7 @@ $$('[data-minimap]').forEach(async box=>{
   const L=window.L;if(!L){box.closest('section')?.remove();return}
   const list=(await fetchAnnonces()).filter(a=>!a.sold);
   const map=L.map(box,{zoomControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,touchZoom:false,attributionControl:true}).setView([49.58,-1.55],10);
-  TILES.plan().addTo(map);L.polygon(ZONE,{color:'#0f6b72',weight:1.5,dashArray:'6 6',fillOpacity:.05,interactive:false}).addTo(map);
+  TILES.plan().addTo(map);GEO().then(gj=>{if(gj)communesLayer(L,gj,{mini:1,list}).addTo(map).bringToBack()});
   const p=[];list.forEach((a,i)=>{const c=coordsOf(a,i);p.push(c);L.marker(c,{icon:L.divIcon({className:'',iconSize:[0,0],html:pinHtml(a,'mini-'+a.id)})}).addTo(map).on('click',()=>location.href='/carte/?bien='+encodeURIComponent(a.id))});
   if(p.length)map.fitBounds(p,{padding:[50,50],maxZoom:11});
   const n=$('[data-minimap-count]');if(n)n.textContent=list.length;
@@ -185,10 +206,10 @@ if(app)(async()=>{
   const f={q:$('#f-q'),type:$('#f-type'),max:$('#f-max'),sort:$('#f-sort'),chips:$('#f-chips'),count:$('#r-count'),grid:$('#r-grid'),favs:$('#f-favs')};
   if(params.get('q'))f.q.value=params.get('q');if(params.get('type'))f.type.value=params.get('type');if(params.get('max'))f.max.value=params.get('max');
   if(params.get('favs'))f.favs.classList.add('on');if(params.get('tag')){const c=$(`[data-tag="${params.get('tag')}"]`,f.chips);if(c)c.classList.add('on')}
-  let map=null,markers={};
+  let map=null,markers={},agroup=null;
   function rows(){
     const q=f.q.value.trim().toLowerCase(),t=f.type.value,mx=num(f.max.value)||Infinity,tags=$$('.on[data-tag]',f.chips).map(b=>b.dataset.tag),onlyFav=f.favs.classList.contains('on');
-    let r=list.filter(a=>(!q||(a.commune+' '+a.titre+' '+a.ref).toLowerCase().includes(q))&&(!t||a.type===t)&&(!a.prix||a.prix<=mx)&&(!onlyFav||favs.has(String(a.id)))&&tags.every(g=>g==='dispo'?!a.sold:a.tags.includes(g)));
+    let r=list.filter(a=>(!q||(a.commune+' '+a.lieu+' '+a.titre+' '+a.ref).toLowerCase().includes(q))&&(!t||a.type===t)&&(!a.prix||a.prix<=mx)&&(!onlyFav||favs.has(String(a.id)))&&tags.every(g=>g==='dispo'?!a.sold:a.tags.includes(g)));
     const s=f.sort.value;r.sort((a,b)=>(a.sold-b.sold)||(s==='asc'?a.prix-b.prix:s==='desc'?b.prix-a.prix:s==='m2'?(a.prix/(a.surface||1))-(b.prix/(b.surface||1)):String(b.datePublication).localeCompare(String(a.datePublication))));
     return r;
   }
@@ -197,9 +218,9 @@ if(app)(async()=>{
     f.grid.innerHTML=r.length?r.map(card).join(''):'<div class="empty">Aucun bien ne correspond pour l\'instant.<br><b>Créez une alerte</b> ci-dessous ou <a href="/recherche-sur-mesure/">confiez-moi votre recherche</a> : je cherche aussi hors annonces.</div>';
     bindCards(f.grid,r,openDrawer);
     $$('.pc',f.grid).forEach(el=>{el.addEventListener('mouseenter',()=>hl(el.dataset.id,1));el.addEventListener('mouseleave',()=>hl(el.dataset.id,0))});
-    if(map){Object.values(markers).forEach(m=>m.remove());markers={};const pts=[];
+    if(map){agroup.clearLayers();markers={};const pts=[];
       r.forEach((a,i)=>{const c=coordsOf(a,i);pts.push(c);const k=a.prix>=1e6?(a.prix/1e6).toFixed(1).replace('.',',')+' M€':Math.round(a.prix/1000)+' k€';
-        const m=window.L.marker(c,{icon:window.L.divIcon({className:'',html:pinHtml(a,a.id),iconSize:[0,0]})}).addTo(map);
+        const m=window.L.marker(c,{icon:window.L.divIcon({className:'',html:pinHtml(a,a.id),iconSize:[0,0]})}).addTo(agroup);
         m.on('click',()=>openDrawer(a));m.on('mouseover',()=>hl(a.id,1));m.on('mouseout',()=>hl(a.id,0));markers[a.id]=m});
       if(pts.length)map.fitBounds(pts,{padding:[50,50],maxZoom:12})}
     const u=new URLSearchParams();if(f.q.value)u.set('q',f.q.value);if(f.type.value)u.set('type',f.type.value);if(f.max.value)u.set('max',f.max.value);history.replaceState(null,'',location.pathname+(u.toString()?'?'+u:''));
@@ -210,7 +231,7 @@ if(app)(async()=>{
   f.favs.addEventListener('click',()=>{f.favs.classList.toggle('on');draw()});
   f.grid.addEventListener('favchange',()=>{if(f.favs.classList.contains('on'))draw()});
   if(window.L){map=window.L.map('map',{scrollWheelZoom:false,zoomControl:true}).setView([49.6,-1.6],10);
-    window.L.tileLayer('https://{s}.basemap.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',maxZoom:18}).addTo(map);}
+    TILES.plan().addTo(map);agroup=clusterGroup(window.L).addTo(map);}
   else $('.mapbox').innerHTML='<div class="empty" style="margin:20px">Carte indisponible hors connexion.</div>';
   const mt=$('#map-toggle');if(mt)mt.addEventListener('click',()=>{const o=$('.mapbox').classList.toggle('open');mt.textContent=o?'Voir la liste':'Voir la carte';if(o&&map)setTimeout(()=>map.invalidateSize(),50)});
   draw();
@@ -228,7 +249,7 @@ function feesHTML(a){
 }
 function dpeHTML(a){
   if(!a.dpe)return '';
-  return `<div class="dpe" aria-label="Classe énergie ${esc(a.dpe)}">${'ABCDEFG'.split('').map((l,i)=>`<span class="${l===a.dpe?'on':''}" style="background:${DPE[l]};width:${34+i*9}%">${l}${l===a.dpe?' — votre bien':''}</span>`).join('')}</div>${a.ges?`<p class="small muted">GES : classe ${esc(a.ges)}</p>`:''}`;
+  return `<div class="dpe" aria-label="Classe énergie ${esc(a.dpe)}">${'ABCDEFG'.split('').map((l,i)=>`<span class="${l===a.dpe?'on':''}" style="background:${DPE[l]};width:${34+i*9}%">${l}${l===a.dpe?' — votre bien':''}</span>`).join('')}</div>${a.consoEnergie||a.ges||a.emissionsGES?`<p class="small muted">${a.consoEnergie?`Consommation : ${esc(a.consoEnergie)} kWh/m²/an (énergie primaire)`:''}${a.emissionsGES?` · Émissions : ${esc(a.emissionsGES)} kg CO₂/m²/an`:''}${a.ges?` · GES : classe ${esc(a.ges)}`:''}</p>`:''}${a.depensesEnergie?`<p class="small muted">Montant estimé des dépenses annuelles d'énergie pour un usage standard : ${esc(a.depensesEnergie)}.</p>`:''}`;
 }
 function visitForm(a,compact){
   return `<form class="form" data-lead data-visit>
@@ -249,14 +270,14 @@ function openDrawer(a){
   $('.ref',drawer).textContent='Réf. '+(a.ref||a.id);
   const ph=a.photos.length?a.photos:[''];
   $('.db',drawer).innerHTML=`<div class="gal${ph.length<3?' one':''}">${ph.slice(0,3).map((p,i)=>`<div data-lb="${i}" style="background-image:url('${esc(p)}')"></div>`).join('')}</div>
-  <div class="dc">${a.badge?`<span class="pill">${esc(a.badge[1])}</span>`:''}<h2 style="margin:.4em 0 .1em;font-size:1.6rem">${esc(a.titre)}</h2><p class="muted" style="margin:0">${esc(a.commune)}</p>
+  <div class="dc">${a.badge?`<span class="pill">${esc(a.badge[1])}</span>`:''}<h2 style="margin:.4em 0 .1em;font-size:1.6rem">${esc(a.titre)}</h2><p class="muted" style="margin:0">${esc(a.lieu)}</p>
   <div style="font-size:1.9rem;font-weight:700;letter-spacing:-.03em;margin:8px 0">${eur(a.prix)}</div>
   <div class="facts">${a.surface?`<div><small>Surface</small><b>${a.surface} m²</b></div>`:''}${a.pieces?`<div><small>Pièces</small><b>${a.pieces}</b></div>`:''}${a.chambres?`<div><small>Chambres</small><b>${a.chambres}</b></div>`:''}${a.terrain?`<div><small>Terrain</small><b>${a.terrain.toLocaleString('fr-FR')} m²</b></div>`:''}</div>
   <p class="desc">${esc(String(a.description||'').split('\n\n').slice(0,2).join('\n\n'))}</p>
   <p><a class="btn ghost sm" href="${ficheUrl(a)}">Voir la fiche complète →</a></p>
   <h3>Honoraires</h3>${feesHTML(a)}${a.dpe?'<h3 style="margin-top:18px">Performance énergétique</h3>'+dpeHTML(a):''}
   <h3 style="margin-top:18px" id="d-visit">${a.sold?'Être alerté':'Visiter ce bien'}</h3>${visitForm(a,true)}</div>`;
-  $('.df',drawer).innerHTML=`<div class="agent-mini"><span class="av">IO</span><div><b>Ismaïl Oujdi</b><br><small>Votre conseiller</small></div></div><a class="btn ghost" href="${esc(CONF.telHref||'#')}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Appeler</a><button class="btn acc" data-gov>${a.sold?'Être alerté':'Réserver une visite'}</button>`;
+  $('.df',drawer).innerHTML=`<div class="agent-mini"><img class="av" src="/assets/img/ismail-oujdi-avatar.webp" alt="" width="42" height="42"><div><b>Ismaïl Oujdi</b><br><small>Votre conseiller</small></div></div><a class="btn ghost" href="${esc(CONF.telHref||'#')}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Appeler</a><button class="btn acc" data-gov>${a.sold?'Être alerté':'Réserver une visite'}</button>`;
   $('[data-gov]',drawer).onclick=()=>$('#d-visit',drawer).scrollIntoView({behavior:'smooth'});
   $('[data-share]',drawer).onclick=()=>share(a);
   segs(drawer);bindLead($('form',drawer));bindLightbox($('.db',drawer),ph);
@@ -273,15 +294,15 @@ const det=$('#annonce-detail');
 if(det)(async()=>{
   const list=await fetchAnnonces(),a=list.find(x=>String(x.id)===params.get('id'));
   if(!a){det.innerHTML='<div class="empty" style="margin:40px 0">Ce bien n\'est plus en ligne. <a href="/acheter/">Voir les biens disponibles</a></div>';return}
-  document.title=a.titre+' — '+a.commune+' | Ismaïl Oujdi Immobilier';
-  const md=$('meta[name=description]');if(md)md.content=`${a.titre} à ${a.commune} : ${eur(a.prix)}, ${a.surface} m², ${a.pieces} pièces.`;
+  document.title=a.titre+' — '+a.lieu+' | Ismaïl Oujdi Immobilier';
+  const md=$('meta[name=description]');if(md)md.content=`${a.titre} à ${a.lieu} : ${eur(a.prix)}, ${a.surface} m², ${a.pieces} pièces.`;
   const ph=a.photos.length?a.photos:[''];
-  det.innerHTML=`<div class="crumbs"><a href="/">Accueil</a> › <a href="/acheter/">Acheter</a> › ${esc(a.commune)}</div>
+  det.innerHTML=`<div class="crumbs"><a href="/">Accueil</a> › <a href="/acheter/">Acheter</a> › ${esc(a.lieu)}</div>
   <div class="gal${ph.length<3?' one':''}">${ph.slice(0,3).map((p,i)=>`<div data-lb="${i}" style="background-image:url('${esc(p)}')"></div>`).join('')}</div>
   ${ph.length>3?`<p class="small muted" style="margin-top:6px">${ph.length} photos — cliquez pour agrandir</p>`:''}
   <div class="detail"><div>
-    ${a.badge?`<span class="pill">${esc(a.badge[1])}</span>`:''}<h1 style="font-size:clamp(1.7rem,3.6vw,2.5rem);margin:.4em 0 .15em">${esc(a.titre)}</h1><p class="muted">${esc(a.commune)} · Réf. ${esc(a.ref)}</p>
-    <div class="facts">${[['Surface',a.surface&&a.surface+' m²'],['Pièces',a.pieces],['Chambres',a.chambres],['Terrain',a.terrain&&a.terrain.toLocaleString('fr-FR')+' m²'],['Année',a.annee],['Chauffage',a.chauffage],['Étage',a.etage],['Copropriété',a.lots&&a.lots+' lots']].filter(x=>x[1]).map(x=>`<div><small>${x[0]}</small><b>${esc(x[1])}</b></div>`).join('')}</div>
+    ${a.badge?`<span class="pill">${esc(a.badge[1])}</span>`:''}<h1 style="font-size:clamp(1.7rem,3.6vw,2.5rem);margin:.4em 0 .15em">${esc(a.titre)}</h1><p class="muted">${esc(a.lieu)} · Réf. ${esc(a.ref)}</p>
+    <div class="facts">${[['Surface',a.surface&&a.surface+' m²'],['Pièces',a.pieces],['Chambres',a.chambres],['Terrain',a.terrain&&a.terrain.toLocaleString('fr-FR')+' m²'],['Salle(s) de bains',a.sdb],["Salle(s) d'eau",a.salleEau],['WC',a.wc],['Garage',a.garages],['Stationnement',a.parkings&&a.parkings+' place(s)'],['Cuisine',a.cuisine],['État',a.etat],['Environnement',a.environnement],['Année',a.annee],['Chauffage',a.chauffage],['Étage',a.etage],['Copropriété',a.lots&&a.lots+' lots'],['Taxe foncière',a.taxeFonciere],['Disponibilité',a.disponibilite]].filter(x=>x[1]).map(x=>`<div><small>${x[0]}</small><b>${esc(x[1])}</b></div>`).join('')}</div>
     <h2 style="font-size:1.4rem">Description</h2><p class="desc">${esc(a.description)}</p>
     ${a.charges?`<p class="small muted">Bien en copropriété${a.lots?' de '+esc(a.lots)+' lots':''} — charges annuelles : ${eur(num(a.charges))}.</p>`:''}
     ${a.dpe?`<h2 style="font-size:1.4rem;margin-top:28px">Diagnostic de performance énergétique</h2>${dpeHTML(a)}`:''}
@@ -293,7 +314,7 @@ if(det)(async()=>{
       <p style="margin:0">Mensualité estimée : <b style="font-size:1.6rem;color:var(--brand)" id="c-out"></b></p><p class="small muted" style="margin:4px 0 0">Frais de notaire estimés (~8 % dans l'ancien) : ${eur(a.prix*.08)}. Simulation indicative.</p></div>
   </div><aside><div class="card shadow">
     <div style="font-size:2rem;font-weight:700;letter-spacing:-.03em">${eur(a.prix)}</div>${feesHTML(a)}
-    <div class="agent-mini" style="margin:18px 0"><span class="av">IO</span><div><b>Ismaïl Oujdi</b><br><small>Conseiller immobilier · Cotentin</small></div></div>
+    <div class="agent-mini" style="margin:18px 0"><img class="av" src="/assets/img/ismail-oujdi-avatar.webp" alt="" width="42" height="42"><div><b>Ismaïl Oujdi</b><br><small>Conseiller immobilier · Cotentin</small></div></div>
     <div style="display:flex;gap:8px;margin-bottom:16px"><a class="btn ghost sm" style="flex:1" href="${esc(CONF.telHref||'#')}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Appeler</a><button class="btn ghost sm" style="flex:1" data-share>↗ Partager</button><button class="btn ghost sm" data-heart="${esc(a.id)}" aria-label="Favori">${favs.has(String(a.id))?'♥':'♡'}</button></div>
     ${visitForm(a,false)}</div></aside></div>`;
   segs(det);bindLead($('form',det));bindLightbox(det,ph);

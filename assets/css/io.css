@@ -368,3 +368,18 @@ h1{letter-spacing:-.02em}h3,h4{letter-spacing:-.01em}
 .minimap{height:420px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);box-shadow:var(--sh);position:relative;background:#e6ecef}
 .minimap .leaflet-marker-icon{cursor:pointer}
 @media(max-width:900px){.minimap-wrap{grid-template-columns:1fr}.minimap{height:320px}}
+
+/* portrait du conseiller */
+.portrait .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.portrait .ph{background:#d9e4e6}
+img.av{object-fit:cover;object-position:50% 20%}
+/* regroupement des biens sur la carte */
+.mclu{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:50px;height:50px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-content:center;text-align:center;font:600 16px/1 var(--f);box-shadow:0 0 0 6px rgba(15,107,114,.22),0 8px 18px rgba(19,35,58,.25);cursor:pointer}
+.mclu small{display:block;font-size:9.5px;font-weight:500;opacity:.85;margin-top:2px;text-transform:uppercase;letter-spacing:.06em}
+.leaflet-marker-icon.leaflet-interactive:has(.mclu):hover .mclu{background:var(--acc)}
+/* infobulle commune (carte) */
+.leaflet-tooltip.com-tip{background:#fff;border:1px solid rgba(15,107,114,.25);border-radius:8px;padding:6px 10px;font:500 12px/1.35 var(--f);color:var(--ink2);box-shadow:0 4px 14px rgba(19,35,58,.15)}
+.leaflet-tooltip.com-tip b{display:block;font-size:13px;color:var(--ink)}
+.leaflet-tooltip.com-tip span{display:block}
+.leaflet-tooltip.com-tip:before{border-top-color:#fff}
+.leaflet-interactive{cursor:pointer}

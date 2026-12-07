@@ -78,6 +78,7 @@ function leadFlood(ip) {
 const clip = (v, n = 2000) => String(v ?? '').slice(0, n);
 
 /* ---------- annonces publiques ---------- */
+const EXTRA = ['quartier', 'cp', 'chambres', 'sdb', 'salleEau', 'wc', 'garages', 'parkings', 'cuisine', 'etat', 'environnement', 'taxeFonciere', 'disponibilite', 'consoEnergie', 'emissionsGES', 'depensesEnergie', 'refReseau', 'urlReseau', 'lat', 'lng', 'chauffage', 'annee'];
 function publicAnnonces() {
   const db = readJSON(DB_FILE, null);
   if (!db || !Array.isArray(db.biens)) return [];
@@ -86,7 +87,8 @@ function publicAnnonces() {
     surface: b.surface || '', pieces: b.pieces || '', chambres: b.chambres || '', terrain: b.terrain || '', dpe: b.dpe || '', ges: b.ges || '',
     prix: b.prixVente || '', honoraires: b.honorairesAnnonce || '', statut: b.statutAnnonce || 'À vendre', description: b.annonceDescription || '',
     atouts: b.pointsForts || '', photos: String(b.photos || '').split(/\n+/).map(s => s.trim()).filter(Boolean), exclusivite: b.exclusiviteAnnonce || '',
-    datePublication: b.datePublication || '', annee: b.annee || '', chauffage: b.chauffage || '', etage: b.etage || '', charges: b.chargesCopro || '', lots: b.lotsCopro || ''
+    datePublication: b.datePublication || '', annee: b.annee || '', chauffage: b.chauffage || '', etage: b.etage || '', charges: b.chargesCopro || '', lots: b.lotsCopro || '',
+    ...Object.fromEntries(EXTRA.filter(k => b[k] !== undefined && b[k] !== '').map(k => [k, b[k]]))
   })).sort((a, b) => (b.datePublication || '').localeCompare(a.datePublication || ''));
 }
 

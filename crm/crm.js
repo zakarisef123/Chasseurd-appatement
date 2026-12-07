@@ -317,8 +317,13 @@ const ENT = {
       { k: 'titre', l: 'Intitulé', full: true, ph: 'ex. Maison 6 pièces avec jardin — Tourlaville' },
       { k: 'etape', l: 'Étape', t: 'select', o: BIEN_STAGES }, { k: 'type', l: 'Type', t: 'select', o: TYPES_BIEN.slice(0, -1) },
       { k: 'adresse', l: 'Adresse' }, { k: 'commune', l: 'Commune', list: COMMUNES },
+      { k: 'quartier', l: 'Quartier / commune déléguée' }, { k: 'cp', l: 'Code postal' },
       { k: 'surface', l: 'Surface habitable (m²)', t: 'number' }, { k: 'pieces', l: 'Pièces', t: 'number' },
+      { k: 'chambres', l: 'Chambres', t: 'number' }, { k: 'salleEau', l: 'Salles d\'eau / de bains' },
       { k: 'terrain', l: 'Terrain (m²)', t: 'number' }, { k: 'dpe', l: 'DPE', t: 'select', o: DPE },
+      { k: 'consoEnergie', l: 'Consommation (kWh/m²/an)' }, { k: 'chauffage', l: 'Chauffage' },
+      { k: 'garages', l: 'Garage(s)' }, { k: 'taxeFonciere', l: 'Taxe foncière' },
+      { k: 'refReseau', l: 'Réf. réseau (Porteclés)' }, { k: 'urlReseau', l: 'Annonce sur le site du réseau', full: true },
       { k: 'prix', l: 'Prix de vente FAI (€)', t: 'number' }, { k: 'vendeurId', l: 'Vendeur', ...ref('contacts') },
       { k: 'mandatId', l: 'Mandat', ...ref('mandats') }, { k: 'cles', l: 'Clés', t: 'select', o: ['', 'Au bureau', 'Chez le vendeur', 'Boîte à clés'] },
       { k: 'pointsForts', l: 'Points forts', t: 'textarea' }, { k: 'pointsFaibles', l: 'Points de vigilance', t: 'textarea' },
@@ -790,7 +795,7 @@ function renderDashboard(v) {
   const bar = (val, obj) => `<div class="bar" style="margin-top:6px"><i style="width:${Math.min(100, obj ? val / obj * 100 : 0)}%"></i></div>`;
   v.innerHTML = `<div class="page-head"><div><h1>${hello}${s.nom ? ' ' + esc(s.nom.split(' ')[0]) : ''} </h1><p>${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })} · ${inbox().length ? `<a href="#inbox"><b>${inbox().length} nouvelle(s) demande(s) web</b></a>` : 'aucune nouvelle demande web'}</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-q="prospects">+ Propriétaire</button><button class="btn" data-q="estimations">+ Estimation</button><button class="btn" data-q="visites">+ Visite</button><button class="btn primary" data-q="offres">+ Offre</button></div></div>
-  ${s.demo ? `<div class="panel" style="background:var(--amber-l);border-color:#f0d9a8;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span>Le CRM contient des <b>données de démonstration</b> (vos 6 biens actuels + clients fictifs). Videz-les avant de saisir vos vrais clients.</span><button class="btn" id="clear-demo">Vider la démo</button></div>` : ''}
+  ${s.demo ? `<div class="panel" style="background:var(--amber-l);border-color:#f0d9a8;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span>Le CRM contient des <b>données de démonstration</b> (vos biens actuels + clients fictifs). « Vider la démo » supprime les clients fictifs et garde vos biens.</span><button class="btn" id="clear-demo">Vider la démo</button></div>` : ''}
   <div class="grid g4">
     <div class="panel kpi"><div class="lbl">Mandats actifs</div><div class="val">${mActifs.length}</div><div class="sub">${exclu} exclusif(s) · ${eur(portefeuilleHono)} d'honoraires en portefeuille</div></div>
     <div class="panel kpi"><div class="lbl">Mandats signés ce mois</div><div class="val">${mandatsMois} <small style="font-size:.9rem;color:var(--muted)">/ ${s.objectifMandats}</small></div>${bar(mandatsMois, s.objectifMandats)}<div class="sub">Estimations en cours : ${estimOuvertes.length} · transformation ${pct(tauxTransfo)}</div></div>
@@ -812,7 +817,7 @@ function renderDashboard(v) {
   $$('[data-done]', v).forEach(cb => cb.onchange = () => { byId('taches', cb.dataset.done).fait = 'Fait'; save(); toast('Tâche terminée'); renderDashboard(v); });
   $$('[data-open]', v).forEach(x => x.onclick = () => { const [c, id] = x.dataset.open.split(':'); openForm(c, byId(c, id)); });
   $$('[data-q]', v).forEach(b => b.onclick = () => openForm(b.dataset.q));
-  const cd = $('#clear-demo', v); if (cd) cd.onclick = () => { if (confirm('Supprimer toutes les données de démonstration ? Vos réglages sont conservés.')) { const st = db.settings; db = emptyDb(); db.settings = { ...st, demo: false }; save(); route(); } };
+  const cd = $('#clear-demo', v); if (cd) cd.onclick = () => { if (confirm('Supprimer toutes les données de démonstration ? Vos réglages sont conservés.')) { const st = db.settings; db = emptyDb(); db.settings = { ...st, demo: false }; save(); importSiteAnnonces(true).then(() => toast('Démo vidée : vos biens sont conservés')); } };
 }
 function caChart() {
   const months = []; const d0 = new Date(); d0.setDate(1);
@@ -878,23 +883,24 @@ function renderSettings(v) {
     <h2 class="mt">Honoraires, commissions et objectifs</h2><p class="muted small">Vérifiez la part de reversion et le barème avec votre contrat réseau : les valeurs par défaut sont des exemples.</p><form class="form" id="hf">${H.map(([k, l]) => `<label>${l}<input type="number" step="any" name="${k}" value="${esc(s[k])}"></label>`).join('')}</form>
     <div class="form-actions"><span></span><button class="btn primary" id="s-save">Enregistrer</button></div></div>
     <div>
-      <div class="panel" style="margin-bottom:18px"><h2>Mode de fonctionnement</h2>${MODE === 'server' ? '<p><b>Mode serveur</b> : données partagées entre vos appareils, sauvegarde automatique quotidienne sur le serveur, annonces publiées en direct.</p><button class="btn" id="logout">Se déconnecter</button>' : '<p><b>Mode local</b> : données enregistrées dans ce navigateur uniquement. Pour travailler sur plusieurs appareils et publier les annonces en direct, lancez le serveur (voir README).</p>'}</div>
+      <div class="panel" style="margin-bottom:18px"><h2>Mode de fonctionnement</h2>${MODE === 'server' ? '<p><b>Mode serveur</b> : données partagées entre vos appareils, sauvegarde automatique quotidienne sur le serveur, annonces publiées en direct.</p><button class="btn" id="logout">Se déconnecter</button></div><div class="panel" style="margin-bottom:18px"><h2>Mot de passe</h2><p class="muted">Changer le mot de passe déconnecte vos autres appareils.</p><form class="form" id="pwf" style="grid-template-columns:1fr"><label>Mot de passe actuel<input type="password" name="current" autocomplete="current-password" required></label><label>Nouveau mot de passe (8 caractères min.)<input type="password" name="next" minlength="8" autocomplete="new-password" required></label></form><div class="form-actions"><span></span><button class="btn primary" id="pw-save">Changer le mot de passe</button></div>' : '<p><b>Mode local</b> : données enregistrées dans ce navigateur uniquement. Pour travailler sur plusieurs appareils et publier les annonces en direct, lancez le serveur (voir README).</p>'}</div>
       ${MODE === 'local' ? `<div class="panel"><h2>Code d'accès</h2><p class="muted">Protège l'ouverture du CRM sur cet appareil. Ce n'est pas un chiffrement : pour plusieurs utilisateurs ou appareils, passez à une base en ligne sécurisée.</p>
         <div class="toolbar"><input type="password" id="pin" placeholder="${s.pin ? 'Nouveau code' : 'Définir un code'}" inputmode="numeric"><button class="btn" id="pin-save">${s.pin ? 'Changer' : 'Activer'}</button>${s.pin ? '<button class="btn danger" id="pin-off">Désactiver</button>' : ''}</div></div>` : ''}
-      <div class="panel mt"><h2>Sauvegardes</h2><p class="muted">${MODE === 'server' ? 'Le serveur garde une copie par jour (60 jours) dans data/backups. Vous pouvez aussi' : 'Les données sont enregistrées dans ce navigateur.'} Exportez une sauvegarde régulièrement (ex. chaque vendredi) et conservez-la en lieu sûr.</p>
+      <div class="panel mt"><h2>Sauvegardes</h2><p class="muted">${MODE === 'server' ? 'Une copie est gardée automatiquement chaque jour (60 jours). Vous pouvez aussi' : 'Les données sont enregistrées dans ce navigateur.'} Exportez une sauvegarde régulièrement (ex. chaque vendredi) et conservez-la en lieu sûr.</p>
         <div class="toolbar"><button class="btn primary" id="exp">Télécharger une sauvegarde (.json)</button><label class="btn">Restaurer…<input type="file" id="imp" accept=".json" hidden></label></div>
         <p class="muted">Dernière sauvegarde : ${s.lastBackup ? new Date(s.lastBackup).toLocaleString('fr-FR') : 'jamais'}</p></div>
       <div class="panel mt"><h2>Exports CSV (Excel)</h2><div class="toolbar">${Object.keys(ENT).map(k => `<button class="btn sm" data-csv="${k}">${ENT[k].title}</button>`).join('')}</div></div>
       <div class="panel mt"><h2>Zone sensible</h2><div class="toolbar"><button class="btn" id="demo">Recharger les données de démo</button><button class="btn danger" id="wipe">Tout effacer</button></div></div>
     </div></div>`;
   $('#s-save', v).onclick = () => { Object.assign(s, formData($('#sf', v))); const h = formData($('#hf', v)); for (const k in h) s[k] = num(h[k]); save(); toast('Réglages enregistrés'); };
+  const pw = $('#pw-save', v); if (pw) pw.onclick = async () => { const f = formData($('#pwf', v)); if ((f.next || '').length < 8) return toast('8 caractères minimum'); const r = await fetch('/api/password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(f) }); const j = await r.json().catch(() => ({})); if (!r.ok) return toast(j.error || 'Erreur'); $('#pwf', v).reset(); toast('Mot de passe changé'); };
   const lo = $('#logout', v); if (lo) lo.onclick = async () => { await fetch('/api/logout', { method: 'POST' }); location.reload(); };
   if ($('#pin-save', v)) $('#pin-save', v).onclick = async () => { const p = $('#pin', v).value.trim(); if (p.length < 4) return toast('4 caractères minimum'); s.pin = await hash(p); sessionStorage.setItem('cci_unlocked', '1'); save(); toast('Code activé'); renderSettings(v); };
   const po = $('#pin-off', v); if (po) po.onclick = () => { s.pin = ''; save(); toast('Code désactivé'); renderSettings(v); };
   $('#exp', v).onclick = () => { s.lastBackup = new Date().toISOString(); save(); download(`crm-sauvegarde-${today()}.json`, JSON.stringify({ crm: db, inbox: inbox() }, null, 1), 'application/json'); renderSettings(v); };
   $('#imp', v).onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const d = JSON.parse(t); if (!d.crm || !d.crm.contacts) throw 0; if (!confirm('Remplacer toutes les données actuelles par cette sauvegarde ?')) return; db = d.crm; if (d.inbox) localStorage.setItem('cci_inbox', JSON.stringify(d.inbox)); save(); toast('Sauvegarde restaurée'); route(); } catch (_) { alert('Fichier de sauvegarde invalide.'); } }); };
   $$('[data-csv]', v).forEach(b => b.onclick = () => exportCSV(b.dataset.csv));
-  $('#demo', v).onclick = () => { if (confirm('Remplacer les données par la démo ?')) { const st = db.settings; db = emptyDb(); db.settings = st; seedDemo(); save(); toast('Démo rechargée'); go('dashboard'); } };
+  $('#demo', v).onclick = () => { if (confirm('Remplacer les données par la démo ?')) { const st = db.settings; db = emptyDb(); db.settings = st; seedDemo(); save(); toast('Démo rechargée'); go('dashboard'); importSiteAnnonces(true); pendingImport = false; } };
   $('#wipe', v).onclick = () => { if (prompt('Tapez EFFACER pour tout supprimer') === 'EFFACER') { const st = db.settings; db = emptyDb(); db.settings = { ...st, demo: false }; save(); toast('Données effacées'); go('dashboard'); } };
 }
 async function hash(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('cci:' + s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
@@ -1087,7 +1093,7 @@ function renderAnnonces(v) {
   const list = all.filter(b => st.f === 'all' || (st.f === 'on' ? b.publie === 'Oui' : b.publie !== 'Oui'));
   v.innerHTML = `<div class="page-head"><div><h1>Annonces</h1><p>${all.filter(b => b.publie === 'Oui').length} en ligne · ${all.filter(b => b.publie !== 'Oui').length} brouillon(s)</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg">${[['all', 'Toutes'], ['on', 'En ligne'], ['off', 'Brouillons']].map(([k, l]) => `<button data-af="${k}" class="${st.f === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-    <a class="btn" href="../acheter/" target="_blank">Voir la page du site</a>${MODE === 'local' ? '<button class="btn" id="exp-ann">Exporter annonces.json</button>' : ''}<button class="btn primary" id="new-ann">+ Nouvelle annonce</button></div></div>
+    <a class="btn" href="../acheter/" target="_blank">Voir la page du site</a><button class="btn" id="imp-ann">Synchroniser depuis le site</button>${MODE === 'local' ? '<button class="btn" id="exp-ann">Exporter annonces.json</button>' : ''}<button class="btn primary" id="new-ann">+ Nouvelle annonce</button></div></div>
     ${MODE === 'local' ? '<div class="panel" style="margin-bottom:18px;background:var(--amber-l);border-color:#f0d9a8"><b>Mode local :</b> pour mettre les annonces en ligne, cliquez sur « Exporter annonces.json » et déposez le fichier à la racine du site (à côté de index.html). Avec le serveur (<code>node server.js</code>), la publication est instantanée.</div>' : ''}
     <div class="grid g3">${list.map(b => { const ph = photosOf(b)[0]; return `<div class="panel" style="padding:0;overflow:hidden;cursor:pointer" data-b="${b.id}">
       <div style="aspect-ratio:16/10;background:#e3e8ed ${ph ? `url('${esc(ph)}') center/cover` : ''};position:relative">${b.publie === 'Oui' ? '<span class="pill green" style="position:absolute;top:10px;left:10px">En ligne</span>' : '<span class="pill" style="position:absolute;top:10px;left:10px;background:#fff">Brouillon</span>'}<span class="pill navy" style="position:absolute;top:10px;right:10px">${esc(b.statutAnnonce || 'À vendre')}</span></div>
@@ -1100,9 +1106,10 @@ function renderAnnonces(v) {
     db.biens.push(b); save(); openForm('biens', b); setTimeout(() => $('.tabs-in button[data-t="0"]')?.click(), 0); toast('Complétez la fiche puis l\'onglet Annonce');
   };
   const ex = $('#exp-ann', v); if (ex) ex.onclick = exportAnnoncesJSON;
+  const ia = $('#imp-ann', v); if (ia) ia.onclick = () => importSiteAnnonces(false);
 }
 function exportAnnoncesJSON() {
-  const out = db.biens.filter(b => b.publie === 'Oui').map(b => ({ id: b.id, ref: b.ref || '', titre: b.annonceTitre || b.titre || '', type: b.type || '', commune: b.commune || '', surface: b.surface || '', pieces: b.pieces || '', chambres: b.chambres || '', terrain: b.terrain || '', dpe: b.dpe || '', ges: b.ges || '', prix: b.prixVente || '', honoraires: b.honorairesAnnonce || '', statut: b.statutAnnonce || 'À vendre', description: b.annonceDescription || '', atouts: b.pointsForts || '', photos: photosOf(b), exclusivite: b.exclusiviteAnnonce || '', datePublication: b.datePublication || '', annee: b.annee || '', chauffage: b.chauffage || '', etage: b.etage || '', charges: b.chargesCopro || '', lots: b.lotsCopro || '' }));
+  const out = db.biens.filter(b => b.publie === 'Oui').map(b => ({ id: b.id, ref: b.ref || '', titre: b.annonceTitre || b.titre || '', type: b.type || '', commune: b.commune || '', surface: b.surface || '', pieces: b.pieces || '', chambres: b.chambres || '', terrain: b.terrain || '', dpe: b.dpe || '', ges: b.ges || '', prix: b.prixVente || '', honoraires: b.honorairesAnnonce || '', statut: b.statutAnnonce || 'À vendre', description: b.annonceDescription || '', atouts: b.pointsForts || '', photos: photosOf(b), exclusivite: b.exclusiviteAnnonce || '', datePublication: b.datePublication || '', annee: b.annee || '', chauffage: b.chauffage || '', etage: b.etage || '', charges: b.chargesCopro || '', lots: b.lotsCopro || '', ...pickExtra(b) }));
   download('annonces.json', JSON.stringify(out, null, 1), 'application/json'); toast(out.length + ' annonce(s) exportée(s)');
 }
 
@@ -1184,7 +1191,30 @@ function quickAdd() {
 }
 
 /* ---------- Démo ---------- */
+/* ---------- Annonces du site ↔ portefeuille ---------- */
+const EXTRA_KEYS = ['quartier', 'cp', 'chambres', 'sdb', 'salleEau', 'wc', 'garages', 'parkings', 'cuisine', 'etat', 'environnement', 'taxeFonciere', 'disponibilite', 'consoEnergie', 'emissionsGES', 'depensesEnergie', 'refReseau', 'urlReseau', 'lat', 'lng', 'chauffage', 'annee'];
+const pickExtra = b => Object.fromEntries(EXTRA_KEYS.filter(k => b[k] !== undefined && b[k] !== '').map(k => [k, b[k]]));
+const etapeOfStatut = s => /vendu/i.test(s || '') ? 'Vendu' : /compromis|acte/i.test(s || '') ? 'Compromis' : 'En vente';
+function annonceToBien(a, b) {
+  const isNew = !b; b = b || { id: a.id, created: new Date().toISOString() };
+  Object.assign(b, { ref: b.ref || a.ref, annonceTitre: a.titre, titre: `${a.titre} — ${a.quartier || a.commune}`, type: a.type, commune: a.commune, surface: a.surface || '', pieces: a.pieces || '', terrain: a.terrain || '',
+    dpe: a.dpe || '', ges: a.ges || '', prix: num(a.prix), prixVente: num(a.prix), statutAnnonce: a.statut || 'À vendre', exclusiviteAnnonce: a.exclusivite || '', honorairesAnnonce: a.honoraires || b.honorairesAnnonce || '',
+    annonceDescription: a.description || '', photos: (a.photos || []).join('\n'), publie: 'Oui', datePublication: b.datePublication || a.datePublication || today() }, pickExtra(a));
+  if (isNew) b.etape = etapeOfStatut(a.statut);
+  return b;
+}
+async function importSiteAnnonces(silent) {
+  try {
+    const r = await fetch('/annonces.json', { cache: 'no-store' }); if (!r.ok) throw 0;
+    const list = await r.json(); let added = 0;
+    list.forEach(a => { const ex = byId('biens', a.id); if (ex) annonceToBien(a, ex); else { db.biens.push(annonceToBien(a)); added++; } });
+    save(); if (!silent) toast(`${list.length} annonce(s) synchronisée(s), ${added} nouveau(x) bien(s)`); route(); return list.length;
+  } catch (_) { if (!silent) toast('Fichier annonces.json introuvable'); return 0; }
+}
+let pendingImport = false;
+
 function seedDemo() {
+  pendingImport = true;
   const d = n => addDays(today(), n), now = new Date().toISOString();
   const C = o => { const r = { id: uid(), created: now, rgpd: 'Oui', ...o }; db.contacts.push(r); return r; };
   /* Contacts fictifs (démo) */
@@ -1274,6 +1304,7 @@ function start() {
   addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
   addEventListener('storage', e => { if (e.key === 'cci_inbox') { updateCounts(); if (current === 'inbox') route(); } });
 }
+function afterStart() { if (pendingImport) { pendingImport = false; importSiteAnnonces(true); } }
 async function boot() {
   let status = null;
   try { const r = await fetch('/api/status', { cache: 'no-store' }); if (r.ok && (r.headers.get('content-type') || '').includes('json')) status = await r.json(); } catch (_) {}
@@ -1286,17 +1317,17 @@ async function boot() {
       $('#lock-form').onsubmit = async e => { e.preventDefault();
         const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('#lock-pin').value }) });
         if (!r.ok) { $('#lock-err').textContent = (await r.json().catch(() => ({}))).error || 'Erreur'; return; }
-        $('#lock').hidden = true; $('#app').hidden = false; await loadServer(); start();
+        $('#lock').hidden = true; $('#app').hidden = false; await loadServer(); start(); afterStart();
       };
       return;
     }
-    await loadServer(); start(); setInterval(refreshInbox, 60000); return;
+    await loadServer(); start(); afterStart(); setInterval(refreshInbox, 60000); return;
   }
   loadLocal();
   if (db.settings.pin && !sessionStorage.getItem('cci_unlocked')) {
     $('#lock').hidden = false; $('#app').hidden = true;
-    $('#lock-form').onsubmit = async e => { e.preventDefault(); if (await hash($('#lock-pin').value) === db.settings.pin) { sessionStorage.setItem('cci_unlocked', '1'); $('#lock').hidden = true; $('#app').hidden = false; start(); } else $('#lock-err').textContent = 'Code incorrect'; };
-  } else start();
+    $('#lock-form').onsubmit = async e => { e.preventDefault(); if (await hash($('#lock-pin').value) === db.settings.pin) { sessionStorage.setItem('cci_unlocked', '1'); $('#lock').hidden = true; $('#app').hidden = false; start(); afterStart(); } else $('#lock-err').textContent = 'Code incorrect'; };
+  } else { start(); afterStart(); }
 }
 boot();
 })();

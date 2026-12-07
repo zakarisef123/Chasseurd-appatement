@@ -1,4 +1,4 @@
-<!--{"title":"Carte des biens à vendre dans le Nord-Cotentin | Ismaïl Oujdi","desc":"Carte interactive de tous les biens à vendre et vendus par Ismaïl Oujdi à Cherbourg-en-Cotentin et dans le Nord-Cotentin : prix, photos, prix moyens au m² par commune.","nav":"acheter","head":"<link rel=\"stylesheet\" href=\"/assets/vendor/leaflet/leaflet.css\"><script src=\"/assets/vendor/leaflet/leaflet.js\" defer></script>"}-->
+<!--{"title":"Carte des biens à vendre dans le Nord-Cotentin | Ismaïl Oujdi","desc":"Carte interactive de tous les biens à vendre et vendus par Ismaïl Oujdi à Cherbourg-en-Cotentin et dans le Nord-Cotentin : prix, photos, prix moyens au m² par commune.","nav":"acheter","head":"<link rel=\"stylesheet\" href=\"/assets/vendor/leaflet/leaflet.css\"><script src=\"/assets/vendor/leaflet/leaflet.js\" defer></script><link rel=\"stylesheet\" href=\"/assets/vendor/leaflet/cluster/MarkerCluster.css\"><script src=\"/assets/vendor/leaflet/cluster/leaflet.markercluster.js\" defer></script>"}-->
 <div id="map-app" class="mapapp">
   <aside class="mp-side">
     <div class="mp-head">
@@ -13,7 +13,7 @@
         <select id="mp-max" aria-label="Budget maximum"><option value="">Budget : sans limite</option><option value="150000">≤ 150 000 €</option><option value="200000">≤ 200 000 €</option><option value="250000">≤ 250 000 €</option><option value="300000">≤ 300 000 €</option><option value="400000">≤ 400 000 €</option></select>
       </div>
       <label class="mp-tg"><input type="checkbox" id="mp-prix"><span></span>Prix moyens au m² par commune <small>indicatif</small></label>
-      <label class="mp-tg"><input type="checkbox" id="mp-zone" checked><span></span>Ma zone d'intervention</label>
+      <label class="mp-tg"><input type="checkbox" id="mp-zone" checked><span></span>Communes du secteur</label>
     </div>
     <div class="mp-count" id="mp-count"></div>
     <div class="mp-list" id="mp-list"></div>

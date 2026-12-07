@@ -2,7 +2,14 @@
   "name": "cotentin-chasse-immo",
   "version": "1.0.0",
   "private": true,
-  "description": "Site vitrine + CRM pour chasseur immobilier / marchand de biens (Cherbourg-en-Cotentin)",
-  "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=18" }
+  "description": "Site + CRM d'Ismaïl Oujdi, conseiller immobilier (Cherbourg-en-Cotentin)",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^10.0.0"
+  }
 }
