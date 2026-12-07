@@ -1,0 +1,57 @@
+<!--{"title":"Estimation immobilière gratuite à Cherbourg-en-Cotentin et dans le Cotentin | Ismaïl Oujdi","desc":"Estimez votre maison ou appartement dans le Cotentin : fourchette indicative en 1 minute, puis avis de valeur écrit, gratuit et sans engagement, sous 48 h.","nav":"vendre"}-->
+<section class="phero" style="padding:0">
+  <div class="wrap est-wrap">
+    <div>
+      <div class="crumbs"><a href="/">Accueil</a> › <a href="/vendre/">Vendre</a> › Estimation</div>
+      <span class="pill">Gratuit · Sans engagement</span>
+      <h1 style="margin-top:.4em">Combien vaut <span style="color:var(--brand)">votre bien</span> aujourd'hui ?</h1>
+      <p class="lead">Obtenez une première fourchette en 1 minute. Ensuite, je viens voir votre bien et vous remets un <b>avis de valeur écrit sous 48 h</b>, appuyé sur les ventes réelles de votre quartier.</p>
+      <ul class="checks" style="margin-top:20px"><li>Analyse des ventes comparables (données publiques DVF et ventes du réseau)</li><li>Prise en compte de l'état, de l'exposition, des travaux et du DPE</li><li>Conseils concrets pour vendre au meilleur prix</li><li>Aucune obligation de signer un mandat ensuite</li></ul>
+      <div class="hero-trust" style="color:var(--muted)"><div><b style="color:var(--ink)">1 min</b>fourchette en ligne</div><div><b style="color:var(--ink)">48 h</b>avis de valeur écrit</div><div><b style="color:var(--ink)">0 €</b>sans engagement</div></div>
+    </div>
+    <div class="est" id="estimator">
+      <div class="prog"><i></i><i></i><i></i><i></i></div>
+      <div class="step"><h3>Quel type de bien ?</h3><p class="muted small">Étape 1 sur 4</p>
+        <div class="opts" data-group="e-type"><button type="button" class="opt on" data-v="Maison"><i>🏡</i><b>Maison</b></button><button type="button" class="opt" data-v="Appartement"><i>🏢</i><b>Appartement</b></button><button type="button" class="opt" data-v="Immeuble"><i>🏘️</i><b>Immeuble</b></button><button type="button" class="opt" data-v="Terrain"><i>🌿</i><b>Terrain</b></button></div></div>
+      <div class="step"><h3>Où se situe-t-il ?</h3><p class="muted small">Étape 2 sur 4</p>
+        <div class="form"><label>Commune<select id="e-ville"></select></label><label>Adresse (facultatif)<input placeholder="N° et rue" id="e-adr"></label></div></div>
+      <div class="step"><h3>Ses caractéristiques</h3><p class="muted small">Étape 3 sur 4</p>
+        <div class="field-row"><label>Surface habitable <b id="e-sv">100 m²</b></label><input type="range" id="e-surf" min="15" max="350" value="100"></div>
+        <div class="field-row"><label>État général</label><div class="chips" data-group="e-etat"><button type="button" class="chip" data-v=".85">À rénover</button><button type="button" class="chip on" data-v="1">Correct</button><button type="button" class="chip" data-v="1.1">Rénové</button><button type="button" class="chip" data-v="1.18">Récent / neuf</button></div></div>
+        <div class="field-row"><label>Atouts</label><div class="chips" data-group="e-plus" data-multi><button type="button" class="chip" data-v=".04">Jardin</button><button type="button" class="chip" data-v=".03">Garage</button><button type="button" class="chip" data-v=".07">Vue mer</button><button type="button" class="chip" data-v=".02">Terrasse / balcon</button><button type="button" class="chip" data-v=".02">Plain-pied</button></div></div></div>
+      <div class="step"><div style="text-align:center">
+        <h3>Votre estimation indicative</h3>
+        <div class="range-out" id="e-range">—</div><small class="muted" id="e-m2"></small>
+        <div class="gauge"><span></span></div><div class="glab"><span>Bas</span><span>Médian</span><span>Haut</span></div></div>
+        <div class="note">⚠️ Fourchette statistique calculée à partir de prix au m² moyens. Seul l'avis de valeur après visite tient compte de votre bien réel.</div>
+        <form class="form" data-lead>
+          <input type="hidden" name="type" value="vendeur"><input type="hidden" name="type_bien"><input type="hidden" name="commune_bien"><input type="hidden" name="surface"><input type="hidden" name="message"><p hidden><input name="bot-field"></p>
+          <div class="two"><input name="prenom" required placeholder="Prénom" autocomplete="given-name"><input name="telephone" type="tel" required placeholder="Téléphone" autocomplete="tel"></div>
+          <input name="email" type="email" placeholder="E-mail (pour recevoir l'avis écrit)" autocomplete="email">
+          <button class="btn acc block" type="submit">Recevoir mon avis de valeur précis</button>
+          <p class="consent">Gratuit et sans engagement. Vos données servent uniquement à traiter votre demande.</p>
+          <div class="form-ok">Merci ! Je vous rappelle sous 24 h pour convenir d'une visite.</div>
+        </form></div>
+      <div class="stepnav"><button type="button" class="btn ghost" id="e-prev">← Retour</button><button type="button" class="btn" id="e-next">Continuer →</button></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sh"><div><span class="eyebrow">En ligne ou après visite ?</span><h2>Deux niveaux d'estimation</h2></div></div>
+    <div class="vs">
+      <div class="card"><h3>Fourchette en ligne</h3><p class="muted">Immédiate, utile pour se situer.</p><ul class="checks"><li>Résultat en 1 minute</li><li>Basée sur les prix moyens du secteur</li><li class="x">Ne voit ni l'état réel, ni l'exposition, ni les travaux</li><li class="x">Marge d'erreur importante</li></ul></div>
+      <div class="card hl"><span class="tag">Recommandé</span><h3>Avis de valeur après visite</h3><p class="muted">Gratuit, écrit, argumenté.</p><ul class="checks"><li>Visite de votre bien par votre conseiller</li><li>Comparaison avec les ventes récentes du quartier</li><li>Prix de mise en vente conseillé et stratégie</li><li>Remis sous 48 h, sans engagement</li></ul><a class="btn acc" href="/contact/?sujet=estimation">Demander une visite d'estimation</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec-alt">
+  <div class="wrap split">
+    <div class="img reveal" style="background-image:url('https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1200&q=70')"></div>
+    <div class="reveal"><span class="eyebrow">Ce qui fait le prix</span><h2>Les critères que j'analyse</h2>
+      <ul class="checks"><li><b>L'emplacement précis</b> : rue, quartier, écoles, commerces, accès à la RN13 et au port</li><li><b>Les ventes comparables</b> des 24 derniers mois dans un rayon proche</li><li><b>L'état et les travaux</b> : toiture, isolation, menuiseries, chauffage</li><li><b>Le DPE</b> : depuis la loi Climat, une étiquette F ou G pèse sur le prix et sur la location</li><li><b>Les atouts rares</b> : vue mer, jardin sans vis-à-vis, garage, plain-pied</li></ul>
+      <a class="btn" href="/vendre/">Découvrir ma méthode de vente</a></div>
+  </div>
+</section>

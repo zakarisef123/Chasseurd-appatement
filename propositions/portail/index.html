@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proposition D — Le Portail</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f7f9;--ink:#101828;--muted:#667085;--line:#e4e7ec;--brand:#0e6b5c;--brand-l:#e7f4f1;--accent:#f97316;--white:#fff;--r:14px}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:inherit}button{font:inherit;cursor:pointer}
+.wrap{width:min(1320px,94%);margin:0 auto}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
+.nav{display:flex;align-items:center;gap:28px;height:66px}
+.logo{font-weight:800;font-size:1.1rem;text-decoration:none;display:flex;align-items:center;gap:8px;margin-right:auto}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--brand);display:grid;place-items:center;color:#fff;font-style:normal;font-size:.8rem}
+.nav a.l{text-decoration:none;color:var(--muted);font-weight:600}.nav a.l:hover,.nav a.l.on{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:#fff;padding:.7em 1.1em;border-radius:10px;font-weight:600;text-decoration:none;transition:.15s}
+.btn:hover{border-color:#c4cad3}
+.btn.p{background:var(--brand);border-color:var(--brand);color:#fff}.btn.p:hover{background:#0a5548}
+.btn.o{background:var(--accent);border-color:var(--accent);color:#fff}
+@media(max-width:860px){.nav a.l{display:none}}
+/* hero recherche */
+.hero{background:linear-gradient(180deg,#fff, var(--bg));padding:42px 0 26px}
+.hero h1{font-size:clamp(1.8rem,3.6vw,2.7rem);letter-spacing:-.03em;margin:0 0 6px;line-height:1.1}
+.hero p{color:var(--muted);margin:0 0 22px}
+.searchbox{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 30px rgba(16,24,40,.07);padding:8px}
+.stabs{display:flex;gap:4px;padding:4px 4px 10px}
+.stabs button{border:0;background:none;padding:.55em 1em;border-radius:9px;font-weight:600;color:var(--muted)}
+.stabs button.on{background:var(--brand-l);color:var(--brand)}
+.sfields{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:8px}
+.sf{border:1px solid var(--line);border-radius:12px;padding:8px 14px;display:flex;flex-direction:column}
+.sf label{font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.sf input,.sf select{border:0;font:inherit;font-weight:600;padding:2px 0;background:none;outline:0}
+.sfields .btn.p{padding:0 26px;border-radius:12px;font-size:1rem}
+@media(max-width:860px){.sfields{grid-template-columns:1fr 1fr}.sf:first-child{grid-column:1/-1}.sfields .btn{grid-column:1/-1;padding:14px}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:.45em .95em;font-weight:600;font-size:.88rem;color:var(--muted)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* résultats */
+.results{display:grid;grid-template-columns:1fr 470px;gap:20px;padding:10px 0 60px;align-items:start}
+.rhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+.rhead b{font-size:1.05rem}.rhead select{font:inherit;border:1px solid var(--line);border-radius:9px;padding:.45em .7em;background:#fff}
+.list{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:box-shadow .2s,transform .2s;position:relative}
+.card:hover,.card.hl{box-shadow:0 14px 30px rgba(16,24,40,.1);transform:translateY(-2px)}
+.card .ph{aspect-ratio:16/10;background:#dfe3e8 center/cover;position:relative}
+.badge{position:absolute;top:10px;left:10px;background:#fff;border-radius:7px;padding:3px 9px;font-size:.74rem;font-weight:700}
+.badge.ex{background:var(--brand);color:#fff}.badge.sold{background:var(--ink);color:#fff}.badge.new{background:var(--accent);color:#fff}
+.fav{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:1.05rem;display:grid;place-items:center}
+.fav.on{color:#e11d48}
+.card .bd{padding:14px 16px}
+.card .pr{font-size:1.25rem;font-weight:800;letter-spacing:-.02em}
+.card .pr small{font-size:.72rem;color:var(--muted);font-weight:600}
+.card .tt{font-weight:600;margin:2px 0}.card .mt{color:var(--muted);font-size:.88rem}
+.card .facts{display:flex;gap:12px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+.card .facts b{color:var(--ink)}
+.dpe-mini{margin-left:auto;font-weight:800;color:#fff;border-radius:5px;padding:0 7px}
+.mapbox{position:sticky;top:80px;background:#cfe3e6;border-radius:var(--r);overflow:hidden;height:calc(100vh - 100px);border:1px solid var(--line)}
+.mapbox svg{width:100%;height:100%}
+.mapbox .land{fill:#f3f1ea;stroke:#b8c9c6;stroke-width:1.5}
+.mapbox .road{stroke:#fff;stroke-width:3;fill:none}
+.mapbox .town{font:600 10px "Plus Jakarta Sans";fill:#8a9a9a}
+.mp{cursor:pointer}
+.mp rect{fill:#fff;stroke:var(--ink);stroke-width:1;rx:9;transition:.15s}.mp text{font:800 11px "Plus Jakarta Sans";fill:var(--ink)}
+.mp.hl rect,.mp:hover rect{fill:var(--ink)}.mp.hl text,.mp:hover text{fill:#fff}
+.mapnote{position:absolute;left:12px;bottom:12px;background:#fff;border-radius:9px;padding:6px 10px;font-size:.78rem;color:var(--muted)}
+.maptools{position:absolute;right:12px;top:12px;display:flex;gap:6px}
+.empty{grid-column:1/-1;background:#fff;border:1px dashed var(--line);border-radius:var(--r);padding:40px;text-align:center;color:var(--muted)}
+.toggle{display:none}
+@media(max-width:1100px){.results{grid-template-columns:1fr}.mapbox{display:none;height:70vh;position:relative;top:0}.mapbox.show{display:block}.toggle{display:flex;position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:30;background:var(--ink);color:#fff;border:0;border-radius:99px;padding:.8em 1.4em;font-weight:700;box-shadow:0 10px 25px rgba(0,0,0,.25)}}
+@media(max-width:640px){.list{grid-template-columns:1fr}}
+/* tiroir fiche */
+.scrim{position:fixed;inset:0;background:rgba(16,24,40,.45);opacity:0;visibility:hidden;transition:.25s;z-index:60}
+.scrim.on{opacity:1;visibility:visible}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(620px,100%);background:#fff;z-index:61;transform:translateX(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1);overflow-y:auto}
+.drawer.on{transform:none}
+.dg{position:relative;aspect-ratio:16/10;background:#dfe3e8 center/cover}
+.dg .nav2{position:absolute;inset:auto 12px 12px auto;display:flex;gap:6px}
+.dg .nav2 button{width:38px;height:38px;border-radius:50%;border:0;background:#fff;font-weight:800}
+.dg .cnt{position:absolute;left:12px;bottom:12px;background:rgba(16,24,40,.75);color:#fff;border-radius:8px;padding:3px 9px;font-size:.8rem}
+.close{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;font-size:1.1rem;z-index:2}
+.dbody{padding:24px 26px 120px}
+.dbody h2{margin:6px 0 4px;font-size:1.5rem;letter-spacing:-.02em;line-height:1.2}
+.kf{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}
+.kf div{background:var(--bg);border-radius:10px;padding:10px;text-align:center}.kf b{display:block;font-size:1.05rem}.kf span{font-size:.75rem;color:var(--muted)}
+.honos{background:var(--brand-l);border-radius:12px;padding:14px 16px;font-size:.88rem;display:grid;grid-template-columns:1fr auto;gap:4px 12px}
+.honos b{text-align:right}
+.dpe{display:flex;gap:3px;margin:8px 0 18px}.dpe span{flex:1;text-align:center;color:#fff;font-weight:800;padding:5px 0;border-radius:4px;opacity:.3}.dpe span.on{opacity:1;transform:scaleY(1.25)}
+.cA{background:#009c6d}.cB{background:#52b153}.cC{background:#a5cc4f}.cD{background:#f3e43c;color:#333!important}.cE{background:#f0b33b}.cF{background:#eb8235}.cG{background:#d7221f}
+.slots{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.slot{flex:none;border:1px solid var(--line);border-radius:10px;padding:8px 12px;text-align:center;background:#fff}
+.slot small{display:block;color:var(--muted);font-size:.72rem}.slot.on{border-color:var(--brand);background:var(--brand-l);color:var(--brand)}
+.dfoot{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:14px 26px;display:flex;gap:10px;align-items:center}
+.agent{display:flex;gap:12px;align-items:center;margin-right:auto}
+.av{width:44px;height:44px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800}
+.agent small{display:block;color:var(--muted);font-size:.78rem}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,120px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;z-index:90;transition:.3s;font-weight:600}
+.toast.on{transform:translate(-50%,0)}
+.alert{background:var(--ink);color:#fff;border-radius:var(--r);padding:20px 22px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:20px}
+.alert input{font:inherit;border:0;border-radius:9px;padding:.65em .9em;min-width:220px}
+.proto{position:fixed;left:16px;bottom:16px;z-index:200;background:var(--ink);color:#fff;font-size:.8rem;padding:8px 14px;border-radius:99px;text-decoration:none;font-weight:600}
+@media(max-width:1100px){.proto{bottom:auto;top:76px}}
+</style>
+</head>
+<body>
+<a class="proto" href="../">← Propositions · D « Le Portail »</a>
+<header><div class="wrap nav">
+  <a class="logo" href="#"><i>IO</i>Ismaïl Oujdi Immobilier</a>
+  <a class="l on" href="#">Acheter</a><a class="l" href="#">Vendre</a><a class="l" href="#">Estimer</a><a class="l" href="#">Chasse sur mesure</a><a class="l" href="#">Mon conseiller</a>
+  <a class="btn" href="#" id="favs-btn">♡ <span id="favcount">0</span></a><a class="btn p" href="#">Estimer mon bien</a>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <h1>Les biens à vendre dans le Cotentin, en direct de votre conseiller.</h1>
+  <p>Recherche instantanée, fiche complète en un clic, visite réservée en 30 secondes.</p>
+  <div class="searchbox">
+    <div class="stabs"><button class="on">Acheter</button><button>Faire chercher pour moi</button><button>Estimer / vendre</button></div>
+    <div class="sfields">
+      <div class="sf"><label>Où ?</label><input id="q" placeholder="Cherbourg, Le Vast, Montebourg…" list="villes"><datalist id="villes"></datalist></div>
+      <div class="sf"><label>Type</label><select id="type"><option value="">Tous les biens</option><option>Maison</option><option>Appartement</option><option>Immeuble</option><option>Terrain</option></select></div>
+      <div class="sf"><label>Budget max</label><select id="max"><option value="">Sans limite</option><option>150000</option><option>200000</option><option>250000</option><option>300000</option><option>400000</option></select></div>
+      <button class="btn p" id="go">Rechercher</button>
+    </div>
+  </div>
+  <div class="chips" id="chips">
+    <button class="chip" data-f="jardin">🌿 Jardin</button><button class="chip" data-f="garage">🚗 Garage</button><button class="chip" data-f="vue">🌊 Vue mer</button><button class="chip" data-f="invest">📈 Idéal investisseur</button><button class="chip" data-f="3ch">🛏 3 ch. et +</button><button class="chip" data-f="dispo">✓ Disponibles</button>
+  </div>
+</div></section>
+
+<div class="wrap results">
+  <div>
+    <div class="rhead"><b id="count"></b><select id="sort"><option value="new">Plus récents</option><option value="asc">Prix croissant</option><option value="desc">Prix décroissant</option><option value="m2">Prix au m²</option></select></div>
+    <div class="list" id="list"></div>
+    <div class="alert"><div><b>Rien ne vous correspond encore ?</b><br><span style="opacity:.75">Recevez les nouveaux biens avant tout le monde — souvent avant leur publication.</span></div><form onsubmit="event.preventDefault();toast('Alerte créée ✓');this.reset()" style="display:flex;gap:8px;flex-wrap:wrap"><input type="email" required placeholder="votre@email.fr"><button class="btn o">Créer mon alerte</button></form></div>
+  </div>
+  <div class="mapbox" id="mapbox">
+    <svg viewBox="0 0 400 480" id="map"><path class="land" d="M38 92 L62 70 L96 64 L132 76 L168 70 L200 66 L234 72 L262 60 L298 56 L330 52 L362 66 L366 96 L348 122 L338 160 L330 196 L318 236 L306 282 L298 330 L292 380 L286 470 L130 470 L114 420 L100 372 L88 332 L78 292 L66 252 L58 214 L50 176 L54 140 L40 116 Z"/>
+      <path class="road" d="M200 70 L230 150 L250 210 L262 300 L270 470"/><path class="road" d="M200 70 L120 130 L70 220"/>
+      <text class="town" x="205" y="92">Cherbourg</text><text class="town" x="256" y="226">Valognes</text><text class="town" x="76" y="236">Les Pieux</text><text class="town" x="276" y="330">Montebourg</text><text class="town" x="54" y="112">La Hague</text>
+      <g id="pins"></g></svg>
+    <div class="maptools"><button class="btn" onclick="toast('Dessinez votre zone sur la carte (à venir)')">✎ Dessiner ma zone</button></div>
+    <div class="mapnote">Survolez une annonce pour la situer</div>
+  </div>
+</div>
+<button class="toggle" id="toggle">🗺 Voir la carte</button>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+<div class="toast" id="toast"></div>
+
+<script>
+const U=id=>`https://images.unsplash.com/${id}?auto=format&fit=crop&w=1100&q=70`;
+const P=['photo-1568605114967-8130f3a36994','photo-1600585154340-be6161a56a0c','photo-1570129477492-45c003edd2be','photo-1560518883-ce09059eeffa','photo-1512917774080-9991f1c4c750','photo-1484154218962-a197022b5858','photo-1502672260266-1c1ef2d93688'];
+const L=[
+ {id:1,t:'Ensemble immobilier à fort potentiel',type:'Maison',ville:'Le Vast',cp:'50630',prix:343000,honos:13000,m2:120,p:5,ch:3,terrain:1800,dpe:'C',st:'',tags:['jardin','garage','invest','3ch','dispo'],x:300,y:120,ph:[2,5,6],d:'Maison principale rénovée et isolée, T2 indépendant louable immédiatement, seconde maison à finir et maisonnette à rénover. Grand jardin, cour, 5 stationnements.'},
+ {id:2,t:'Maison familiale avec jardin',type:'Maison',ville:'Montebourg',cp:'50310',prix:210000,honos:9000,m2:110,p:5,ch:3,terrain:700,dpe:'D',st:'',tags:['jardin','3ch','dispo','garage'],x:268,y:316,ph:[3,5],d:'Maison de bourg lumineuse, 3 chambres, jardin clos, proche commerces et écoles.'},
+ {id:3,t:'Maison 4 pièces au calme',type:'Maison',ville:'Cherbourg',cp:'50100',prix:235000,honos:10000,m2:95,p:4,ch:3,terrain:400,dpe:'D',st:'acte',tags:['jardin','3ch'],x:212,y:80,ph:[0,6],d:'Maison de ville rénovée, séjour traversant, 3 chambres, petit jardin.'},
+ {id:4,t:'Maison 4 pièces — quartier recherché',type:'Maison',ville:'Cherbourg',cp:'50120',prix:195700,honos:8700,m2:88,p:4,ch:3,terrain:300,dpe:'E',st:'vendu',tags:['jardin','3ch'],x:186,y:84,ph:[3],d:'Vendue en 3 semaines.'},
+ {id:5,t:'Grande maison 6 pièces',type:'Maison',ville:'Cherbourg-en-Cotentin',cp:'50130',prix:280000,honos:11000,m2:145,p:6,ch:4,terrain:900,dpe:'C',st:'ex',tags:['jardin','garage','3ch','dispo','vue'],x:170,y:96,ph:[1,5,6],d:'Belle maison familiale de 145 m², 4 chambres, garage double, aperçu mer depuis l\'étage.'},
+ {id:6,t:'Immeuble de rapport 4 lots',type:'Immeuble',ville:'Le Rozel',cp:'50270',prix:325000,honos:13000,m2:210,p:8,ch:4,terrain:250,dpe:'D',st:'ex',tags:['invest','dispo','vue'],x:66,y:262,ph:[4,6],d:'Immeuble entièrement loué, proche plage, rentabilité brute intéressante.'},
+ {id:7,t:'Appartement T2 centre',type:'Appartement',ville:'Cherbourg',cp:'50100',prix:119000,honos:6000,m2:44,p:2,ch:1,terrain:0,dpe:'D',st:'new',tags:['invest','dispo'],x:204,y:74,ph:[6,5],d:'T2 rénové, 2e étage, proche port et gare. Idéal premier achat ou investissement.'}
+];
+L.forEach(l=>{l.photos=l.ph.map(i=>U(P[i]))});
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const eur=n=>n.toLocaleString('fr-FR')+' €';
+let favs=new Set(JSON.parse(localStorage.getItem('io_favs')||'[]')),flt=new Set();
+$('#villes').innerHTML=[...new Set(L.map(l=>l.ville))].map(v=>`<option value="${v}">`).join('');
+const stBadge=l=>({ex:'<span class="badge ex">Exclusivité</span>',vendu:'<span class="badge sold">Vendu</span>',acte:'<span class="badge sold">Acte en cours</span>',new:'<span class="badge new">Nouveauté</span>'}[l.st]||'');
+const dpeC=d=>({A:'#009c6d',B:'#52b153',C:'#a5cc4f',D:'#e3c81c',E:'#f0b33b',F:'#eb8235',G:'#d7221f'}[d]);
+function rows(){
+  const q=$('#q').value.trim().toLowerCase(),ty=$('#type').value,mx=+$('#max').value||Infinity;
+  let r=L.filter(l=>(!q||(l.ville+' '+l.cp).toLowerCase().includes(q))&&(!ty||l.type===ty)&&l.prix<=mx&&[...flt].every(f=>f==='dispo'?!['vendu','acte'].includes(l.st):l.tags.includes(f)));
+  const s=$('#sort').value;r.sort((a,b)=>s==='asc'?a.prix-b.prix:s==='desc'?b.prix-a.prix:s==='m2'?a.prix/a.m2-b.prix/b.m2:b.id-a.id);return r;
+}
+function draw(){
+  const r=rows();$('#count').textContent=r.length+' bien'+(r.length>1?'s':'')+' disponible'+(r.length>1?'s':'');
+  $('#list').innerHTML=r.map(l=>`<article class="card" data-id="${l.id}"><div class="ph" style="background-image:url('${l.photos[0]}')">${stBadge(l)}<button class="fav ${favs.has(l.id)?'on':''}" data-fav="${l.id}" aria-label="Favori">${favs.has(l.id)?'♥':'♡'}</button></div>
+   <div class="bd"><div class="pr">${eur(l.prix)} <small>honoraires inclus</small></div><div class="tt">${l.t}</div><div class="mt">${l.ville} (${l.cp})</div>
+   <div class="facts"><span><b>${l.m2}</b> m²</span><span><b>${l.p}</b> p.</span><span><b>${l.ch}</b> ch.</span><span class="dpe-mini" style="background:${dpeC(l.dpe)}">${l.dpe}</span></div></div></article>`).join('')||'<div class="empty">Aucun bien ne correspond. Élargissez vos critères ou créez une alerte ci-dessous.</div>';
+  $('#pins').innerHTML=r.map(l=>{const k=Math.round(l.prix/1000)+'k';const w=k.length*8+14;return `<g class="mp" data-id="${l.id}" transform="translate(${l.x-w/2},${l.y-11})"><rect width="${w}" height="22" rx="11"/><text x="${w/2}" y="15" text-anchor="middle">${k}</text></g>`}).join('');
+  $$('.card').forEach(c=>{c.onclick=e=>{if(e.target.closest('[data-fav]'))return;open(+c.dataset.id)};c.onmouseenter=()=>hl(c.dataset.id);c.onmouseleave=()=>hl(null)});
+  $$('.mp').forEach(m=>{m.onclick=()=>open(+m.dataset.id);m.onmouseenter=()=>hl(m.dataset.id);m.onmouseleave=()=>hl(null)});
+  $$('[data-fav]').forEach(b=>b.onclick=()=>{const id=+b.dataset.fav;favs.has(id)?favs.delete(id):favs.add(id);localStorage.setItem('io_favs',JSON.stringify([...favs]));$('#favcount').textContent=favs.size;toast(favs.has(id)?'Ajouté à vos favoris ♥':'Retiré des favoris');draw()});
+}
+function hl(id){$$('.card,.mp').forEach(x=>x.classList.toggle('hl',x.dataset.id==id))}
+let gi=0,cur=null;
+function open(id){
+  const l=L.find(x=>x.id===id);cur=l;gi=0;
+  const days=[...Array(6)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i+1);return d});
+  $('#drawer').innerHTML=`<button class="close" onclick="closeD()" aria-label="Fermer">✕</button>
+  <div class="dg" id="dg" style="background-image:url('${l.photos[0]}')"><span class="cnt" id="gc">1 / ${l.photos.length}</span><div class="nav2"><button onclick="gal(-1)">‹</button><button onclick="gal(1)">›</button></div></div>
+  <div class="dbody">${stBadge(l).replace('badge','badge" style="position:static;display:inline-block')}
+   <h2>${l.t}</h2><div style="color:var(--muted)">${l.ville} (${l.cp}) · Réf. B${43600+l.id}</div>
+   <div style="font-size:1.8rem;font-weight:800;letter-spacing:-.03em;margin-top:8px">${eur(l.prix)}</div>
+   <div class="kf"><div><b>${l.m2} m²</b><span>habitables</span></div><div><b>${l.p}</b><span>pièces</span></div><div><b>${l.ch}</b><span>chambres</span></div><div><b>${l.terrain?l.terrain+' m²':'—'}</b><span>terrain</span></div></div>
+   <p>${l.d}</p>
+   <h3>Prix en toute transparence</h3><div class="honos"><span>Prix hors honoraires</span><b>${eur(l.prix-l.honos)}</b><span>Honoraires à la charge de l'acquéreur</span><b>${eur(l.honos)} (${(l.honos/(l.prix-l.honos)*100).toFixed(2).replace('.',',')} %)</b><span>Prix au m²</span><b>${eur(Math.round(l.prix/l.m2))}</b></div>
+   <h3 style="margin-top:20px">Performance énergétique</h3><div class="dpe">${'ABCDEFG'.split('').map(x=>`<span class="c${x} ${x===l.dpe?'on':''}">${x}</span>`).join('')}</div>
+   <h3>Réserver une visite</h3><div class="slots">${days.map((d,i)=>`<button class="slot ${i?'':'on'}" onclick="$$('.slot').forEach(s=>s.classList.remove('on'));this.classList.add('on')"><small>${d.toLocaleDateString('fr-FR',{weekday:'short'})}</small><b>${d.getDate()}</b><small>${['10:00','14:30','17:00'][i%3]}</small></button>`).join('')}</div>
+   <p style="font-size:.8rem;color:var(--muted);margin-top:16px">Les informations sur les risques auxquels ce bien est exposé sont disponibles sur georisques.gouv.fr. Barème d'honoraires consultable.</p>
+  </div>
+  <div class="dfoot"><div class="agent"><div class="av">IO</div><div><b>Ismaïl Oujdi</b><small>Votre conseiller · répond en ~1 h</small></div></div><button class="btn" onclick="toast('Fiche PDF téléchargée')">PDF</button><button class="btn p" onclick="toast('Visite demandée ✓ — confirmation par SMS');closeD()">Réserver</button></div>`;
+  $('#drawer').classList.add('on');$('#scrim').classList.add('on');document.body.style.overflow='hidden';
+}
+function gal(d){gi=(gi+d+cur.photos.length)%cur.photos.length;$('#dg').style.backgroundImage=`url('${cur.photos[gi]}')`;$('#gc').textContent=(gi+1)+' / '+cur.photos.length}
+function closeD(){$('#drawer').classList.remove('on');$('#scrim').classList.remove('on');document.body.style.overflow=''}
+$('#scrim').onclick=closeD;addEventListener('keydown',e=>{if(e.key==='Escape')closeD()});
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)}
+['q','type','max','sort'].forEach(i=>$('#'+i).addEventListener('input',draw));$('#go').onclick=draw;
+$$('#chips .chip').forEach(c=>c.onclick=()=>{c.classList.toggle('on');flt.has(c.dataset.f)?flt.delete(c.dataset.f):flt.add(c.dataset.f);draw()});
+$$('.stabs button').forEach(b=>b.onclick=()=>{$$('.stabs button').forEach(x=>x.classList.toggle('on',x===b));if(b.textContent!=='Acheter')toast('→ ouvrirait le parcours « '+b.textContent+' »')});
+$('#toggle').onclick=()=>{const m=$('#mapbox').classList.toggle('show');$('#toggle').textContent=m?'☰ Voir la liste':'🗺 Voir la carte';if(m)$('#mapbox').scrollIntoView({behavior:'smooth'})};
+$('#favcount').textContent=favs.size;draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!--{"title":"Contact et rendez-vous — Ismaïl Oujdi, conseiller immobilier à Cherbourg-en-Cotentin","desc":"Prenez rendez-vous avec Ismaïl Oujdi : estimation, vente, achat, recherche sur mesure ou investissement dans le Cotentin. Téléphone, WhatsApp ou formulaire.","nav":""}-->
+<section class="phero" style="padding:0"><div class="wrap" style="grid-template-columns:1fr">
+  <div><div class="crumbs"><a href="/">Accueil</a> › Contact</div><span class="eyebrow">Contact</span><h1>Prenons rendez-vous.</h1>
+  <p class="lead">Choisissez un créneau : je vous rappelle pour le confirmer. Vous préférez parler tout de suite ? Appelez-moi ou écrivez-moi sur WhatsApp.</p></div>
+</div></section>
+<section><div class="wrap split" style="align-items:start">
+  <form class="card shadow form" data-lead>
+    <p hidden><input name="bot-field"></p>
+    <label>Votre projet<select name="type" id="c-type">
+      <option value="vendeur">Vendre / faire estimer mon bien</option><option value="acheteur">Acheter un bien</option><option value="acheteur">Faire chercher un bien pour moi</option><option value="investisseur">Investir</option><option value="vendeur">Vente rapide</option><option value="autre">Autre question / laisser un avis</option></select></label>
+    <div><b style="font-size:.92rem">Créneau souhaité</b><div data-rdv style="margin-top:8px"></div></div>
+    <div class="two"><input name="prenom" required placeholder="Prénom" autocomplete="given-name"><input name="nom" placeholder="Nom" autocomplete="family-name"></div>
+    <div class="two"><input name="telephone" type="tel" required placeholder="Téléphone" autocomplete="tel"><input name="email" type="email" placeholder="E-mail" autocomplete="email"></div>
+    <input name="commune_bien" placeholder="Commune concernée (facultatif)">
+    <textarea name="message" placeholder="Quelques mots sur votre projet (facultatif)"></textarea>
+    <button class="btn acc block" type="submit">Demander ce rendez-vous</button>
+    <p class="consent">Vos données servent uniquement à traiter votre demande. <a href="/mentions-legales/">Confidentialité</a></p>
+    <div class="form-ok">Merci ! Je vous rappelle rapidement pour confirmer le rendez-vous.</div>
+  </form>
+  <div>
+    <div class="card" style="margin-bottom:16px"><h3>Me joindre directement</h3>
+      <p style="margin:0 0 8px"><a class="btn block" href="{{telHref}}">📞 {{tel}}</a></p>
+      <p style="margin:0 0 8px"><a class="btn ghost block" href="{{whatsapp}}" target="_blank" rel="noopener">💬 WhatsApp</a></p>
+      <p style="margin:0"><a class="btn ghost block" href="mailto:{{email}}">✉️ {{email}}</a></p></div>
+    <div class="card"><h3>Zone d'intervention</h3><p class="muted">Cherbourg-en-Cotentin (50100) et tout le Nord-Cotentin : La Hague, Les Pieux, Valognes, Val de Saire, Montebourg, Bricquebec…</p>
+      <iframe title="Carte de Cherbourg-en-Cotentin" style="width:100%;height:240px;border:0;border-radius:12px" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=-1.95%2C49.42%2C-1.22%2C49.73&amp;layer=mapnik"></iframe></div>
+  </div>
+</div></section>
+<script>(function(){var s=new URLSearchParams(location.search).get('sujet');if(!s)return;var m={estimation:0,vente:0,'vente-rapide':4,achat:1,recherche:2,investissement:3,avis:5};document.addEventListener('DOMContentLoaded',function(){var el=document.getElementById('c-type');if(el&&m[s]!=null)el.selectedIndex=m[s]})})();</script>

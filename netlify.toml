@@ -3,15 +3,30 @@
   publish = "."
   command = ""
 
+# anciennes adresses → nouvelles pages
+[[redirects]]
+  from = "/annonces.html"
+  to = "/acheter/"
+  status = 301
+[[redirects]]
+  from = "/annonce.html"
+  to = "/annonce/"
+  status = 301
+
+# fichiers serveur et sources non publics
 [[redirects]]
   from = "/server.js"
-  to = "/index.html"
+  to = "/404.html"
   status = 404
   force = true
-
 [[redirects]]
   from = "/package.json"
-  to = "/index.html"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/site-src/*"
+  to = "/404.html"
   status = 404
   force = true
 
@@ -20,7 +35,10 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
     X-Frame-Options = "SAMEORIGIN"
-
+[[headers]]
+  for = "/propositions/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
 [[headers]]
   for = "/*"
   [headers.values]

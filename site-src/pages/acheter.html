@@ -1,0 +1,23 @@
+<!--{"title":"Biens à vendre dans le Cotentin — maisons, appartements, immeubles | Ismaïl Oujdi","desc":"Toutes les maisons, appartements et immeubles à vendre à Cherbourg-en-Cotentin et dans le Nord-Cotentin, sur carte, avec réservation de visite en ligne.","nav":"acheter","head":"<link rel=\"stylesheet\" href=\"https://unpkg.com/leaflet@1.9.4/dist/leaflet.css\" crossorigin><script src=\"https://unpkg.com/leaflet@1.9.4/dist/leaflet.js\" crossorigin defer></script>"}-->
+<div id="search-app">
+  <div class="sbar"><div class="wrap">
+    <input type="search" id="f-q" placeholder="Ville, secteur ou référence…" aria-label="Ville ou référence">
+    <select id="f-type" aria-label="Type"><option value="">Tous types</option><option>Maison</option><option>Appartement</option><option>Immeuble</option><option>Terrain</option></select>
+    <select id="f-max" aria-label="Budget maximum"><option value="">Budget max</option><option value="150000">150 000 €</option><option value="200000">200 000 €</option><option value="250000">250 000 €</option><option value="300000">300 000 €</option><option value="400000">400 000 €</option><option value="600000">600 000 €</option></select>
+    <div class="chips" id="f-chips"><button class="chip" data-tag="dispo">Disponibles</button><button class="chip" data-tag="jardin">Jardin</button><button class="chip" data-tag="garage">Garage</button><button class="chip" data-tag="3ch">3 ch. et +</button><button class="chip" data-tag="mer">Proche mer</button><button class="chip" data-tag="invest">Investissement</button><button class="chip" id="f-favs">♥ Favoris</button></div>
+  </div></div>
+  <div class="wrap results">
+    <div>
+      <div class="rhead"><div><h1 style="font-size:1.6rem;margin:0">Biens à vendre dans le Cotentin</h1><span class="muted" id="r-count">…</span></div>
+        <select id="f-sort" aria-label="Trier"><option value="new">Plus récents</option><option value="asc">Prix croissant</option><option value="desc">Prix décroissant</option><option value="m2">Prix au m²</option></select></div>
+      <div class="cards" id="r-grid"></div>
+      <div class="alert-box">
+        <div><h3 style="margin:0">🔔 Soyez prévenu avant tout le monde</h3><p class="muted" style="margin:0">Recevez les nouveaux biens qui correspondent à votre recherche, souvent avant leur mise en ligne.</p></div>
+        <form data-lead><input type="hidden" name="type" value="acheteur"><input type="hidden" name="message" value="Création d'une alerte e-mail depuis la page Acheter"><p hidden><input name="bot-field"></p>
+          <input type="email" name="email" required placeholder="Votre e-mail" aria-label="E-mail"><button class="btn" type="submit">Créer mon alerte</button><div class="form-ok" style="flex-basis:100%">Alerte créée ✓ — je vous écris dès qu'un bien correspond.</div></form>
+      </div>
+    </div>
+    <div class="mapbox"><div id="map" role="region" aria-label="Carte des biens"></div></div>
+  </div>
+  <button class="btn dark maptoggle" id="map-toggle">🗺 Voir la carte</button>
+</div>

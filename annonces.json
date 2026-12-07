@@ -1,4 +1,105 @@
 [
- {"id":"exemple-1","ref":"CCI-101","titre":"Maison rénovée 4 chambres avec jardin — Tourlaville","type":"Maison","commune":"Tourlaville","surface":128,"pieces":6,"chambres":4,"terrain":540,"dpe":"C","ges":"B","prix":289000,"honoraires":"Vente directe, sans frais d'agence","statut":"Exclusivité","description":"EXCLUSIVITÉ — À Tourlaville, belle maison de 128 m² offrant 6 pièces dont 4 chambres, sur un terrain de 540 m².\n\nEntièrement rénovée en 2024 : isolation, menuiseries, cuisine équipée, deux salles d'eau. Jardin clos sans vis-à-vis, garage.\n\nConstruction : 1978 · Chauffage : Pompe à chaleur.\n\nAnnonce d'exemple — à remplacer par les annonces publiées depuis le CRM.","photos":["https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=70","https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=1400&q=70","https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1400&q=70"],"datePublication":"2026-12-01","annee":1978,"chauffage":"Pompe à chaleur"},
- {"id":"exemple-2","ref":"CCI-102","titre":"T2 rénové et meublé, idéal investissement — Cherbourg centre","type":"Appartement","commune":"Cherbourg-Octeville","surface":44,"pieces":2,"chambres":1,"dpe":"D","ges":"C","prix":119000,"honoraires":"Vente directe, sans frais d'agence","statut":"Sous compromis","description":"À Cherbourg-Octeville, bel appartement de 44 m² offrant 2 pièces dont 1 chambre.\n\nIdéal investisseur : vendu meublé, à 5 minutes à pied du port et des commerces. Rénovation complète, double vitrage.\n\nBien en copropriété de 8 lots, charges annuelles : 640 €. Pas de procédure en cours.\n\nAnnonce d'exemple — à remplacer par les annonces publiées depuis le CRM.","photos":["https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1400&q=70","https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=1400&q=70"],"datePublication":"2026-11-10","etage":"2e sur 3","charges":640,"lots":8,"chauffage":"Électrique"}
+ {
+  "id": "io-levast",
+  "ref": "IO-101",
+  "titre": "Maison 5 pièces — Le Vast",
+  "type": "Maison",
+  "commune": "Le Vast",
+  "pieces": 5,
+  "prix": 343000,
+  "statut": "À vendre",
+  "photos": [
+   "https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=1400&q=70",
+   "https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=1400&q=70",
+   "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1400&q=70"
+  ],
+  "datePublication": "2026-11-28",
+  "description": "Au Vast, dans le Val de Saire, maison de 5 pièces.\n\nAnnonce reprise de la page conseiller actuelle : photos, surfaces et descriptif complet à compléter depuis le CRM.",
+  "honoraires": "Prix honoraires d'agence inclus (H.A.I.) — détail des honoraires sur demande et selon le barème."
+ },
+ {
+  "id": "io-montebourg",
+  "ref": "IO-102",
+  "titre": "Maison — Montebourg",
+  "type": "Maison",
+  "commune": "Montebourg",
+  "prix": 210000,
+  "statut": "À vendre",
+  "photos": [
+   "https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1400&q=70",
+   "https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=1400&q=70"
+  ],
+  "datePublication": "2026-11-20",
+  "description": "À Montebourg, maison proche des commerces et des écoles.\n\nAnnonce reprise de la page conseiller actuelle : photos, surfaces et descriptif complet à compléter depuis le CRM.",
+  "honoraires": "Prix honoraires d'agence inclus (H.A.I.) — détail des honoraires sur demande et selon le barème."
+ },
+ {
+  "id": "io-cherbourg-50130",
+  "ref": "IO-103",
+  "titre": "Maison 6 pièces — Cherbourg-en-Cotentin",
+  "type": "Maison",
+  "commune": "Cherbourg-en-Cotentin",
+  "pieces": 6,
+  "prix": 280000,
+  "statut": "Exclusivité",
+  "exclusivite": "Oui",
+  "photos": [
+   "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=70",
+   "https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=1400&q=70",
+   "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1400&q=70"
+  ],
+  "datePublication": "2026-11-15",
+  "description": "EXCLUSIVITÉ — À Cherbourg-en-Cotentin (50130), maison de 6 pièces.\n\nAnnonce reprise de la page conseiller actuelle : photos, surfaces et descriptif complet à compléter depuis le CRM.",
+  "honoraires": "Prix honoraires d'agence inclus (H.A.I.) — détail des honoraires sur demande et selon le barème."
+ },
+ {
+  "id": "io-lerozel",
+  "ref": "IO-104",
+  "titre": "Immeuble — Le Rozel",
+  "type": "Immeuble",
+  "commune": "Le Rozel",
+  "pieces": 4,
+  "prix": 325000,
+  "statut": "Exclusivité",
+  "exclusivite": "Oui",
+  "photos": [
+   "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1400&q=70",
+   "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1400&q=70"
+  ],
+  "datePublication": "2026-11-05",
+  "description": "EXCLUSIVITÉ — Au Rozel, sur la côte ouest, immeuble de 4 pièces : idéal investissement locatif.\n\nAnnonce reprise de la page conseiller actuelle : photos, surfaces et descriptif complet à compléter depuis le CRM.",
+  "honoraires": "Prix honoraires d'agence inclus (H.A.I.) — détail des honoraires sur demande et selon le barème."
+ },
+ {
+  "id": "io-cherbourg-50100",
+  "ref": "IO-105",
+  "titre": "Maison — Cherbourg",
+  "type": "Maison",
+  "commune": "Cherbourg",
+  "prix": 235000,
+  "statut": "Sous compromis",
+  "photos": [
+   "https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&fit=crop&w=1400&q=70",
+   "https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=1400&q=70"
+  ],
+  "datePublication": "2026-10-12",
+  "description": "À Cherbourg (50100), maison. Acte en cours.\n\nAnnonce reprise de la page conseiller actuelle : photos, surfaces et descriptif complet à compléter depuis le CRM.",
+  "honoraires": "Prix honoraires d'agence inclus (H.A.I.) — détail des honoraires sur demande et selon le barème."
+ },
+ {
+  "id": "io-cherbourg-50120",
+  "ref": "IO-106",
+  "titre": "Maison 4 pièces — Cherbourg",
+  "type": "Maison",
+  "commune": "Cherbourg",
+  "pieces": 4,
+  "prix": 195700,
+  "statut": "Vendu",
+  "photos": [
+   "https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=1400&q=70"
+  ],
+  "datePublication": "2026-09-01",
+  "description": "À Cherbourg (50120), maison de 4 pièces. Vendue.\n\nAnnonce reprise de la page conseiller actuelle : photos, surfaces et descriptif complet à compléter depuis le CRM.",
+  "honoraires": "Prix honoraires d'agence inclus (H.A.I.) — détail des honoraires sur demande et selon le barème."
+ }
 ]

@@ -741,7 +741,7 @@ function genDescription(b) {
 function portalText(b) {
   return `${b.annonceTitre || LABEL.biens(b)}\n\n${b.annonceDescription || genDescription(b)}\n\n— Surface : ${b.surface || '?'} m² | Pièces : ${b.pieces || '?'} | Chambres : ${b.chambres || '?'}${b.terrain ? ' | Terrain : ' + b.terrain + ' m²' : ''}\n— DPE : ${b.dpe || '?'} | GES : ${b.ges || '?'}\n— Prix : ${eur(b.prixVente || b.prix)}`;
 }
-function siteUrl(b) { return new URL('../annonce.html?id=' + encodeURIComponent(b.id), location.href).href; }
+function siteUrl(b) { return new URL('../annonce/?id=' + encodeURIComponent(b.id), location.href).href; }
 function renderAnnonceTab(el, b) {
   if (!b.ref) b.ref = nextRef();
   const d = { publie: 'Non', statutAnnonce: 'À vendre', datePublication: today(), honorairesAnnonce: 'Honoraires à la charge du vendeur', exclusiviteAnnonce: 'Non', prixVente: b.prix, annonceTitre: b.titre, photos: b.photo || '', ...b };
@@ -782,7 +782,7 @@ function renderAnnonces(v) {
   const list = all.filter(b => st.f === 'all' || (st.f === 'on' ? b.publie === 'Oui' : b.publie !== 'Oui'));
   v.innerHTML = `<div class="page-head"><div><h1>📣 Annonces</h1><p>${all.filter(b => b.publie === 'Oui').length} en ligne · ${all.filter(b => b.publie !== 'Oui').length} brouillon(s)</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg">${[['all', 'Toutes'], ['on', 'En ligne'], ['off', 'Brouillons']].map(([k, l]) => `<button data-af="${k}" class="${st.f === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-    <a class="btn" href="../annonces.html" target="_blank">Voir la page du site</a>${MODE === 'local' ? '<button class="btn" id="exp-ann">Exporter annonces.json</button>' : ''}<button class="btn primary" id="new-ann">+ Nouvelle annonce</button></div></div>
+    <a class="btn" href="../acheter/" target="_blank">Voir la page du site</a>${MODE === 'local' ? '<button class="btn" id="exp-ann">Exporter annonces.json</button>' : ''}<button class="btn primary" id="new-ann">+ Nouvelle annonce</button></div></div>
     ${MODE === 'local' ? '<div class="panel" style="margin-bottom:18px;background:var(--amber-l);border-color:#f0d9a8"><b>Mode local :</b> pour mettre les annonces en ligne, cliquez sur « Exporter annonces.json » et déposez le fichier à la racine du site (à côté de index.html). Avec le serveur (<code>node server.js</code>), la publication est instantanée.</div>' : ''}
     <div class="grid g3">${list.map(b => { const ph = photosOf(b)[0]; return `<div class="panel" style="padding:0;overflow:hidden;cursor:pointer" data-b="${b.id}">
       <div style="aspect-ratio:16/10;background:#e3e8ed ${ph ? `url('${esc(ph)}') center/cover` : ''};position:relative">${b.publie === 'Oui' ? '<span class="pill green" style="position:absolute;top:10px;left:10px">En ligne</span>' : '<span class="pill" style="position:absolute;top:10px;left:10px;background:#fff">Brouillon</span>'}<span class="pill navy" style="position:absolute;top:10px;right:10px">${esc(b.statutAnnonce || 'À vendre')}</span></div>
