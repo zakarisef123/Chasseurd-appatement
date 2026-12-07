@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CRM — Cotentin Chasse Immo</title>
+<meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="crm.css">
+</head>
+<body>
+<div id="lock" class="lock" hidden>
+  <form id="lock-form" class="lock-box">
+    <h2>Espace pro</h2>
+    <p>Entrez votre code d'accès</p>
+    <input id="lock-pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Code" autofocus>
+    <button class="btn primary">Déverrouiller</button>
+    <p class="err" id="lock-err"></p>
+  </form>
+</div>
+
+<div class="app" id="app">
+  <aside class="side">
+    <div class="logo"><span class="dot"></span>Cotentin<b>CRM</b></div>
+    <nav id="nav"></nav>
+    <div class="side-foot"><a href="../" target="_blank">↗ Voir le site</a></div>
+  </aside>
+  <main>
+    <header class="top">
+      <button class="icon-btn menu" id="menu-btn" aria-label="Menu">☰</button>
+      <input id="global-search" type="search" placeholder="Rechercher un contact, un bien, un mandat…">
+      <div id="search-results" class="search-results" hidden></div>
+      <button class="btn primary" id="quick-add">+ Nouveau</button>
+    </header>
+    <div id="view" class="view"></div>
+  </main>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-box">
+    <header><h3 id="modal-title"></h3><button class="icon-btn" data-close>✕</button></header>
+    <div id="modal-body" class="modal-body"></div>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+<script src="crm.js"></script>
+</body>
+</html>
