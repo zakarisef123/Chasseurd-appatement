@@ -14,28 +14,40 @@ const pct = n => (isFinite(n) ? n.toFixed(1).replace('.', ',') : '0') + ' %';
 const fdate = d => d ? new Date(d + 'T00:00').toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
 const daysBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
 
-/* ---------- Référentiels ---------- */
-const CONTACT_TYPES = ['Acheteur', 'Investisseur', 'Vendeur', 'Notaire', 'Agence', 'Artisan', 'Courtier', 'Gestionnaire locatif', 'Diagnostiqueur', 'Autre'];
-const LEAD_STATUTS = ['Nouveau', 'À qualifier', 'RDV fixé', 'Mandat signé', 'Client', 'Perdu', 'Partenaire'];
-const SOURCES = ['Site web', 'Téléphone', 'Recommandation', 'Google', 'Facebook / Instagram', 'LinkedIn', 'Leboncoin', 'Notaire', 'Salon / événement', 'Autre'];
-const PROJETS = ['Résidence principale', 'Investissement locatif', 'Résidence secondaire', 'Achat-revente (marchand)'];
-const TYPES_BIEN = ['Maison', 'Appartement', 'Immeuble de rapport', 'Terrain', 'Local commercial', 'Indifférent'];
-const MANDAT_STATUTS = ['Prospect', 'Actif', 'Offre en cours', 'Compromis', 'Acte signé', 'Expiré', 'Annulé'];
-const BIEN_STAGES = ['Repéré', 'Contacté', 'Visité', 'Proposé au client', 'Offre', 'Compromis', 'Acte signé', 'Écarté'];
-const BIEN_SOURCES = ['Off-market', 'Leboncoin', 'SeLoger', 'Bien\'ici', 'Agence', 'Notaire', 'Particulier', 'Enchères', 'Prospection terrain', 'Autre'];
+/* ---------- Référentiels (métier : conseiller immobilier mandataire) ---------- */
+const CONTACT_TYPES = ['Vendeur', 'Acquéreur', 'Investisseur', 'Propriétaire (prospect)', 'Notaire', 'Courtier', 'Diagnostiqueur', 'Artisan', 'Confrère / réseau', 'Autre'];
+const LEAD_STATUTS = ['Nouveau', 'À qualifier', 'RDV fixé', 'En cours', 'Client', 'Perdu', 'Partenaire'];
+const SOURCES = ['Site web', 'Porteclés', 'Téléphone', 'Recommandation', 'Pige (particulier)', 'Boîtage / terrain', 'Google', 'Facebook / Instagram', 'Leboncoin', 'SeLoger / Bien\'ici', 'Notaire', 'Ancien client', 'Autre'];
+const PROJETS = ['Résidence principale', 'Investissement locatif', 'Résidence secondaire', 'Primo-accession', 'Mutation professionnelle'];
+const TYPES_BIEN = ['Maison', 'Appartement', 'Immeuble', 'Terrain', 'Local commercial', 'Indifférent'];
+const PROSPECT_STATUTS = ['À appeler', 'Appelé — à rappeler', 'RDV estimation', 'Pas vendeur', 'Déjà vendu / agence', 'Transformé'];
+const ESTIM_STATUTS = ['À planifier', 'RDV fixé', 'Avis remis', 'Relance', 'Mandat signé', 'Perdu'];
+const MANDAT_TYPES = ['Exclusif', 'Simple', 'Semi-exclusif'];
+const MANDAT_STATUTS = ['En cours', 'Sous offre', 'Compromis', 'Vendu', 'Expiré', 'Retiré'];
+const BIEN_STAGES = ['Estimation', 'Mandat à signer', 'En vente', 'Sous offre', 'Compromis', 'Vendu', 'Retiré'];
+const RECH_STATUTS = ['Active', 'En pause', 'Achat réalisé', 'Abandonnée'];
+const VISITE_STATUTS = ['Planifiée', 'Effectuée', 'Annulée'];
+const VISITE_AVIS = ['', 'Coup de cœur', 'Intéressé', 'À revoir (contre-visite)', 'Pas intéressé'];
+const OFFRE_STATUTS = ['Reçue', 'Transmise au vendeur', 'Contre-offre', 'Acceptée', 'Refusée', 'Retirée'];
+const VENTE_STATUTS = ['Compromis à signer', 'Compromis signé', 'Délai de rétractation', 'Conditions suspensives', 'Acte à signer', 'Acte signé', 'Annulée'];
+const FINANCEMENTS = ['', 'Comptant', 'Accord de principe bancaire', 'Prêt à obtenir', 'Vente préalable à réaliser', 'Non vérifié'];
 const DPE = ['', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'Non soumis'];
 const OP_STATUTS = ['Étude', 'Offre', 'Compromis', 'Acquis', 'Travaux', 'En vente', 'Sous compromis revente', 'Vendu', 'Abandonné'];
-const TASK_TYPES = ['Appel', 'Visite', 'RDV client', 'Relance', 'Signature', 'Travaux', 'Administratif'];
-const INTER_TYPES = ['Appel', 'E-mail', 'SMS', 'RDV', 'Visite', 'Note'];
+const TASK_TYPES = ['Appel', 'Visite', 'Estimation', 'RDV vendeur', 'RDV acquéreur', 'Relance', 'Compte-rendu vendeur', 'Signature', 'Administratif'];
+const INTER_TYPES = ['Appel', 'E-mail', 'SMS', 'WhatsApp', 'RDV', 'Visite', 'Note'];
 const FACT_STATUTS = ['Brouillon', 'Envoyée', 'Payée', 'Annulée'];
-const COMMUNES = ['Cherbourg-Octeville', 'Tourlaville', 'Équeurdreville-Hainneville', 'La Glacerie', 'Querqueville', 'La Hague', 'Les Pieux', 'Flamanville', 'Valognes', 'Bricquebec-en-Cotentin', 'Barneville-Carteret', 'Saint-Vaast-la-Hougue', 'Barfleur', 'Quettehou', 'Saint-Pierre-Église', 'Montebourg', 'Martinvast', 'Tollevast'];
+const DOCS_VENTE = ['Titre de propriété', 'Pièce d\'identité vendeur(s)', 'DPE', 'Diagnostics complets (DDT)', 'État des risques (ERP)', 'Taxe foncière', 'Plans / Carrez', 'Règlement de copro + 3 PV d\'AG', 'Pré-état daté / état daté', 'Assainissement', 'Attestation de financement acquéreur', 'Offre de prêt'];
+const COMMUNES = ['Cherbourg-en-Cotentin', 'Cherbourg-Octeville', 'Tourlaville', 'Équeurdreville-Hainneville', 'La Glacerie', 'Querqueville', 'La Hague', 'Les Pieux', 'Flamanville', 'Le Rozel', 'Valognes', 'Bricquebec-en-Cotentin', 'Barneville-Carteret', 'Saint-Vaast-la-Hougue', 'Barfleur', 'Quettehou', 'Saint-Pierre-Église', 'Le Vast', 'Montebourg', 'Martinvast', 'Tollevast'];
 
 /* ---------- Stockage ---------- */
 let db;
+const COLS = ['contacts', 'prospects', 'estimations', 'mandats', 'biens', 'recherches', 'visites', 'offres', 'ventes', 'operations', 'taches', 'factures', 'interactions'];
 function emptyDb() {
-  return { contacts: [], mandats: [], biens: [], operations: [], taches: [], factures: [], interactions: [],
-    settings: { societe: 'Cotentin Chasse Immo', nom: '', adresse: 'Cherbourg-en-Cotentin (50100)', tel: '', email: '', siret: '', carteT: '', rcp: '', garantie: '',
-      pctRP: 3, minRP: 4900, pctInvest: 5, minInvest: 6900, dureeMandat: 3, tauxNotaireMdB: 3, pin: '' } };
+  const d = { v: 2 }; COLS.forEach(c => d[c] = []);
+  d.settings = { societe: 'Ismaïl Oujdi Immobilier', nom: 'Ismaïl Oujdi', adresse: 'Cherbourg-en-Cotentin (50100)', tel: '06 21 13 68 32', email: 'ismail.oujdi@immobilier.email',
+    statut: 'Agent commercial indépendant (EI)', rsac: '878 351 204 — RSAC de Cherbourg', reseau: 'SAS Immobilier Email — réseau Les Porteclés', siret: '', carteT: '', rcp: '', garantie: '',
+    pctHono: 5, minHono: 5000, tauxReversion: 70, tvaAgent: 0, dureeMandat: 3, crJours: 15, tauxNotaireMdB: 3, objectifMandats: 3, objectifCA: 60000, pin: '' };
+  return d;
 }
 /* Deux modes : "server" (node server.js : base partagée, annonces publiées en ligne, demandes web en direct)
    et "local" (hébergement statique : données dans ce navigateur). */
@@ -43,8 +55,20 @@ let MODE = 'local', serverInbox = [], saveTimer = null, saving = false, dirty = 
 function normalize() {
   if (!db) { db = emptyDb(); seedDemo(); }
   const base = emptyDb();
+  if (!db.v) migrateV1();
   for (const k in base) if (!db[k]) db[k] = base[k];
   db.settings = { ...base.settings, ...db.settings };
+  if (db.settings.societe === 'Cotentin Chasse Immo') db.settings.societe = base.settings.societe;
+}
+/* Ancienne version (chasseur / marchand) : les mandats de recherche deviennent des recherches acquéreurs, les étapes des biens sont converties. */
+function migrateV1() {
+  db.recherches = (db.mandats || []).map(m => ({ ...m, statut: m.statut === 'Acte signé' ? 'Achat réalisé' : ['Expiré', 'Annulé'].includes(m.statut) ? 'Abandonnée' : 'Active' }));
+  db.mandats = [];
+  const map = { 'Offre': 'Sous offre', 'Compromis': 'Compromis', 'Acte signé': 'Vendu', 'Écarté': 'Retiré' };
+  (db.biens || []).forEach(b => { b.etape = map[b.etape] || 'En vente'; if (b.mandatId) { b.rechercheId = b.mandatId; delete b.mandatId; } });
+  (db.contacts || []).forEach(c => { if (c.type === 'Acheteur') c.type = 'Acquéreur'; if (c.type === 'Agence') c.type = 'Confrère / réseau'; if (c.statut === 'Mandat signé') c.statut = 'En cours'; });
+  (db.taches || []).forEach(t => { if (t.mandatId) { t.rechercheId = t.mandatId; delete t.mandatId; } });
+  db.v = 2;
 }
 function loadLocal() { try { db = JSON.parse(localStorage.getItem(KEY)); } catch (_) { db = null; } const fresh = !db; normalize(); if (fresh) save(); }
 async function loadServer() {
@@ -92,179 +116,362 @@ const byId = (col, id) => db[col].find(r => r.id === id);
 const cName = c => c ? [c.prenom, c.nom].filter(Boolean).join(' ') || c.societe || '(sans nom)' : '';
 const LABEL = {
   contacts: c => cName(c) + (c.societe && (c.prenom || c.nom) ? ' — ' + c.societe : ''),
-  mandats: m => m.titre || ('Mandat ' + cName(byId('contacts', m.contactId))),
+  prospects: p => p.nom || [p.type, p.commune].filter(Boolean).join(' — ') || 'Propriétaire',
+  estimations: e => e.titre || [e.type, e.commune].filter(Boolean).join(' — ') || 'Estimation',
+  mandats: m => (m.numero ? 'N° ' + m.numero + ' — ' : '') + (m.titre || LABEL.biens(byId('biens', m.bienId) || {}) || 'Mandat'),
   biens: b => b.titre || [b.type, b.commune].filter(Boolean).join(' — '),
+  recherches: r => r.titre || ('Recherche ' + cName(byId('contacts', r.contactId))),
+  visites: v => `${fdate(v.date)} — ${LABEL.biens(byId('biens', v.bienId) || {})}`,
+  offres: o => `${eur(o.montant)} — ${LABEL.biens(byId('biens', o.bienId) || {})}`,
+  ventes: v => v.titre || LABEL.biens(byId('biens', v.bienId) || {}) || 'Dossier de vente',
   operations: o => o.titre || 'Opération',
   taches: t => t.titre, factures: f => f.numero, interactions: i => i.resume
 };
 const tone = v => ({
-  'Nouveau': 'amber', 'À qualifier': 'amber', 'RDV fixé': 'blue', 'Mandat signé': 'green', 'Client': 'navy', 'Perdu': 'red', 'Partenaire': 'blue',
-  'Prospect': 'amber', 'Actif': 'green', 'Offre en cours': 'blue', 'Compromis': 'blue', 'Acte signé': 'navy', 'Expiré': 'red', 'Annulé': 'red',
-  'Repéré': '', 'Contacté': 'amber', 'Visité': 'blue', 'Proposé au client': 'blue', 'Offre': 'blue', 'Écarté': 'red',
-  'Étude': 'amber', 'Acquis': 'green', 'Travaux': 'amber', 'En vente': 'blue', 'Sous compromis revente': 'blue', 'Vendu': 'navy', 'Abandonné': 'red',
-  'Brouillon': '', 'Envoyée': 'amber', 'Payée': 'green', 'Annulée': 'red'
+  'Nouveau': 'amber', 'À qualifier': 'amber', 'RDV fixé': 'blue', 'En cours': 'green', 'Client': 'navy', 'Perdu': 'red', 'Partenaire': 'blue',
+  'À appeler': 'amber', 'Appelé — à rappeler': 'blue', 'RDV estimation': 'green', 'Pas vendeur': 'red', 'Déjà vendu / agence': 'red', 'Transformé': 'navy',
+  'À planifier': 'amber', 'Avis remis': 'blue', 'Relance': 'amber', 'Mandat signé': 'green',
+  'Sous offre': 'blue', 'Compromis': 'blue', 'Vendu': 'navy', 'Expiré': 'red', 'Retiré': 'red', 'Estimation': 'amber', 'Mandat à signer': 'amber', 'En vente': 'green',
+  'Exclusif': 'green', 'Simple': '', 'Semi-exclusif': 'blue',
+  'Active': 'green', 'En pause': 'amber', 'Achat réalisé': 'navy', 'Abandonnée': 'red',
+  'Planifiée': 'blue', 'Effectuée': 'green', 'Annulée': 'red', 'Coup de cœur': 'green', 'Intéressé': 'green', 'À revoir (contre-visite)': 'amber', 'Pas intéressé': 'red',
+  'Reçue': 'amber', 'Transmise au vendeur': 'blue', 'Contre-offre': 'amber', 'Acceptée': 'green', 'Refusée': 'red', 'Retirée': 'red',
+  'Compromis à signer': 'amber', 'Compromis signé': 'blue', 'Délai de rétractation': 'amber', 'Conditions suspensives': 'blue', 'Acte à signer': 'green', 'Acte signé': 'navy',
+  'Étude': 'amber', 'Acquis': 'green', 'Travaux': 'amber', 'Sous compromis revente': 'blue', 'Abandonné': 'red',
+  'Brouillon': '', 'Envoyée': 'amber', 'Payée': 'green'
 }[v] ?? '');
 const pill = v => v ? `<span class="pill ${tone(v)}">${esc(v)}</span>` : '';
+const late = d => d && d < today();
 
 /* ---------- Calculs métier ---------- */
+/* Honoraires TTC d'un mandat : montant saisi, sinon barème des réglages (pourcentage du prix FAI, avec minimum). */
 function honoraires(m) {
-  const s = db.settings;
-  const invest = m.projet === 'Investissement locatif' || m.projet === 'Achat-revente (marchand)';
-  const p = m.honoPct !== undefined && m.honoPct !== '' ? num(m.honoPct) : (invest ? s.pctInvest : s.pctRP);
-  const min = m.honoMin !== undefined && m.honoMin !== '' ? num(m.honoMin) : (invest ? s.minInvest : s.minRP);
-  const bien = m.bienId && byId('biens', m.bienId);
-  const base = bien ? num(bien.prixNegocie || bien.prix) : num(m.budgetMax);
-  return Math.max(base * p / 100, min);
+  if (!m) return 0;
+  if (m.honoraires !== undefined && m.honoraires !== '') return num(m.honoraires);
+  const s = db.settings, prix = num(m.prix || (byId('biens', m.bienId) || {}).prix);
+  return prix ? Math.max(prix * num(s.pctHono) / 100, num(s.minHono)) : 0;
 }
-function opCalc(o) {
-  const achat = num(o.prixAchat), revente = num(o.prixReventeReel || o.prixRevente);
-  const notaire = achat * num(o.tauxNotaire === undefined || o.tauxNotaire === '' ? db.settings.tauxNotaireMdB : o.tauxNotaire) / 100;
-  const cout = achat + notaire + num(o.travaux) + num(o.fraisFinanciers) + num(o.autresFrais) + num(o.fraisAgenceAchat);
-  const tva = o.tvaMarge === 'Oui' ? Math.max(0, (revente - achat) / 1.2 * 0.2) : 0;
-  const marge = revente - cout - tva - num(o.fraisAgenceRevente);
-  const mois = o.dateAchat && (o.dateRevente) ? Math.max(1, Math.round(daysBetween(o.dateAchat, o.dateRevente) / 30.4)) : null;
-  return { notaire, cout, tva, marge, roi: cout ? marge / cout * 100 : 0, mois, apport: cout - num(o.emprunt) };
+/* Ce qui revient au conseiller : part des honoraires HT reversée par le réseau (réglage), TVA de l'agent selon son régime. */
+function commission(honoTTC) { const s = db.settings; const ht = num(honoTTC) / 1.2; return ht * num(s.tauxReversion) / 100; }
+function mandatCalc(m) {
+  const prix = num(m.prix), hono = honoraires(m), net = prix - hono;
+  return { prix, hono, net, pctNet: net ? hono / net * 100 : 0, pctPrix: prix ? hono / prix * 100 : 0, com: commission(hono) };
 }
-function matches(m, b) {
-  if (['Écarté', 'Acte signé'].includes(b.etape)) return null;
+function lastCR(m) { const d = db.interactions.filter(i => i.mandatId === m.id && i.type === 'Compte-rendu').map(i => i.date.slice(0, 10)).sort().pop(); return d || m.dateSignature || ''; }
+function crDue(m) { return ['En cours', 'Sous offre'].includes(m.statut) && daysBetween(lastCR(m) || today(), today()) >= num(db.settings.crJours); }
+function venteDates(v) {
+  const retract = v.dateNotifSRU ? addDays(v.dateNotifSRU, 10) : v.dateCompromis ? addDays(v.dateCompromis, 11) : '';
+  return { retract, pret: v.dateLimitePret || (v.dateCompromis ? addDays(v.dateCompromis, 45) : ''), acte: v.dateActe || (v.dateCompromis ? addDays(v.dateCompromis, 90) : '') };
+}
+function matches(r, b) {
+  if (!['En vente', 'Sous offre', 'Mandat à signer'].includes(b.etape)) return null;
   let score = 0; const why = [];
-  const prix = num(b.prixNegocie || b.prix);
-  if (m.budgetMax) { if (prix > num(m.budgetMax) * 1.1) return null; score += 30; why.push('budget'); }
-  if (m.typeBien && m.typeBien !== 'Indifférent') { if (b.type !== m.typeBien) return null; score += 20; why.push('type'); }
-  const secteurs = (m.secteurs || '').toLowerCase().split(/[,;]/).map(s => s.trim()).filter(Boolean);
+  const prix = num(b.prix);
+  if (r.budgetMax) { if (prix > num(r.budgetMax) * 1.08) return null; score += 30; why.push('budget'); }
+  if (r.typeBien && r.typeBien !== 'Indifférent') { if (b.type !== r.typeBien) return null; score += 20; why.push('type'); }
+  const secteurs = (r.secteurs || '').toLowerCase().split(/[,;]/).map(s => s.trim()).filter(Boolean);
   if (secteurs.length) { if (!secteurs.some(s => (b.commune || '').toLowerCase().includes(s) || s.includes((b.commune || '~').toLowerCase()))) return null; score += 25; why.push('secteur'); }
-  if (m.surfaceMin) { if (num(b.surface) < num(m.surfaceMin)) return null; score += 15; why.push('surface'); }
-  if (m.piecesMin) { if (num(b.pieces) < num(m.piecesMin)) return null; score += 10; why.push('pièces'); }
+  if (r.surfaceMin) { if (b.surface && num(b.surface) < num(r.surfaceMin)) return null; score += 15; why.push('surface'); }
+  if (r.piecesMin) { if (b.pieces && num(b.pieces) < num(r.piecesMin)) return null; score += 10; why.push('pièces'); }
   return { score: Math.min(100, score || 50), why };
 }
 
 /* ---------- Schémas ---------- */
 const ref = col => ({ t: 'ref', col });
+const telLink = t => t ? `<a href="tel:${esc(t)}" onclick="event.stopPropagation()">${esc(t)}</a>` : '';
 const ENT = {
   contacts: {
     title: 'Contacts', one: 'contact', icon: '👤',
     fields: [
-      { k: 'type', l: 'Type', t: 'select', o: CONTACT_TYPES },
-      { k: 'statut', l: 'Statut', t: 'select', o: LEAD_STATUTS },
+      { k: 'type', l: 'Type', t: 'select', o: CONTACT_TYPES }, { k: 'statut', l: 'Statut', t: 'select', o: LEAD_STATUTS },
       { k: 'prenom', l: 'Prénom' }, { k: 'nom', l: 'Nom' },
       { k: 'telephone', l: 'Téléphone', t: 'tel' }, { k: 'email', l: 'E-mail', t: 'email' },
       { k: 'societe', l: 'Société / étude' }, { k: 'source', l: 'Source', t: 'select', o: SOURCES },
       { k: 'adresse', l: 'Adresse', full: true },
       { k: 'projet', l: 'Projet', t: 'select', o: ['', ...PROJETS] }, { k: 'budget', l: 'Budget (€)', t: 'number' },
-      { k: 'financement', l: 'Financement', t: 'select', o: ['', 'Comptant', 'Accord de principe', 'Prêt à obtenir', 'Vente préalable à réaliser'] },
-      { k: 'relance', l: 'Prochaine relance', t: 'date' },
+      { k: 'financement', l: 'Financement', t: 'select', o: FINANCEMENTS }, { k: 'relance', l: 'Prochaine relance', t: 'date' },
       { k: 'tags', l: 'Étiquettes (séparées par des virgules)', full: true },
       { k: 'rgpd', l: 'Consentement RGPD', t: 'select', o: ['Oui', 'Non'] }, { k: 'notes', l: 'Notes', t: 'textarea', full: true }
     ],
-    defaults: () => ({ type: 'Acheteur', statut: 'Nouveau', source: 'Téléphone', rgpd: 'Oui' }),
+    defaults: () => ({ type: 'Acquéreur', statut: 'Nouveau', source: 'Téléphone', rgpd: 'Oui' }),
     cols: [
       { l: 'Nom', v: c => `<b>${esc(cName(c))}</b><br><small class="muted">${esc(c.societe || '')}</small>`, s: c => cName(c) },
       { l: 'Type', v: c => esc(c.type), s: c => c.type }, { l: 'Statut', v: c => pill(c.statut), s: c => c.statut },
-      { l: 'Téléphone', v: c => c.telephone ? `<a href="tel:${esc(c.telephone)}" onclick="event.stopPropagation()">${esc(c.telephone)}</a>` : '' },
+      { l: 'Téléphone', v: c => telLink(c.telephone) },
       { l: 'Projet', v: c => esc(c.projet || '') + (c.budget ? `<br><small class="muted">${eur(c.budget)}</small>` : '') },
-      { l: 'Source', v: c => esc(c.source || '') }, { l: 'Relance', v: c => c.relance ? `<span class="${c.relance < today() ? 'late' : ''}">${fdate(c.relance)}</span>` : '', s: c => c.relance || 'z' }
+      { l: 'Source', v: c => esc(c.source || '') }, { l: 'Relance', v: c => c.relance ? `<span class="${late(c.relance) ? 'late' : ''}">${fdate(c.relance)}</span>` : '', s: c => c.relance || 'z' }
     ],
-    filters: [{ k: 'type', o: CONTACT_TYPES }, { k: 'statut', o: LEAD_STATUTS }],
+    filters: [{ k: 'type', o: CONTACT_TYPES }, { k: 'statut', o: LEAD_STATUTS }, { k: 'source', o: SOURCES }],
     tabs: c => [
       { l: 'Historique', r: el => renderTimeline(el, c) },
-      { l: '✉️ E-mails', r: el => renderEmails(el, c) },
-      { l: 'Mandats', r: el => relList(el, 'mandats', db.mandats.filter(m => m.contactId === c.id), { contactId: c.id, projet: c.projet, budgetMax: c.budget }) },
-      { l: 'Biens', r: el => relList(el, 'biens', db.biens.filter(b => b.vendeurId === c.id), { vendeurId: c.id }) },
+      { l: '✉️ Messages', r: el => renderEmails(el, c) },
+      { l: 'Biens vendus / à vendre', r: el => relList(el, 'biens', db.biens.filter(b => b.vendeurId === c.id), { vendeurId: c.id }) },
+      { l: 'Recherches', r: el => relList(el, 'recherches', db.recherches.filter(m => m.contactId === c.id), { contactId: c.id, projet: c.projet || 'Résidence principale', budgetMax: c.budget, titre: 'Recherche ' + cName(c) }) },
+      { l: 'Visites', r: el => relList(el, 'visites', db.visites.filter(v => v.acquereurId === c.id), { acquereurId: c.id }) },
+      { l: 'Offres', r: el => relList(el, 'offres', db.offres.filter(o => o.acquereurId === c.id), { acquereurId: c.id }) },
       { l: 'Tâches', r: el => relList(el, 'taches', db.taches.filter(t => t.contactId === c.id), { contactId: c.id }) }
     ]
   },
-  mandats: {
-    title: 'Mandats de recherche', one: 'mandat', icon: '📋',
+  prospects: {
+    title: 'Prospection', one: 'propriétaire', icon: '📞', sub: 'Piges de particuliers, boîtage, recommandations : les vendeurs à convaincre.',
     fields: [
-      { k: 'titre', l: 'Intitulé', full: true, ph: 'ex. Maison 4 ch. Tourlaville — famille Martin' },
-      { k: 'numero', l: 'N° au registre des mandats' },
-      { k: 'statut', l: 'Statut', t: 'select', o: MANDAT_STATUTS }, { k: 'contactId', l: 'Client mandant', ...ref('contacts') },
-      { k: 'projet', l: 'Projet', t: 'select', o: PROJETS }, { k: 'typeBien', l: 'Type de bien', t: 'select', o: TYPES_BIEN },
-      { k: 'budgetMin', l: 'Budget min (€)', t: 'number' }, { k: 'budgetMax', l: 'Budget max (€)', t: 'number' },
-      { k: 'surfaceMin', l: 'Surface min (m²)', t: 'number' }, { k: 'piecesMin', l: 'Pièces min', t: 'number' },
-      { k: 'secteurs', l: 'Secteurs (séparés par des virgules)', full: true, list: COMMUNES },
-      { k: 'criteres', l: 'Critères indispensables / rédhibitoires', t: 'textarea', full: true },
-      { k: 'dateSignature', l: 'Date de signature', t: 'date' }, { k: 'dateEcheance', l: 'Échéance du mandat', t: 'date' },
-      { k: 'exclusif', l: 'Exclusivité', t: 'select', o: ['Oui', 'Non'] }, { k: 'bienId', l: 'Bien retenu', ...ref('biens') },
-      { k: 'honoPct', l: 'Honoraires % (vide = barème)', t: 'number' }, { k: 'honoMin', l: 'Minimum € (vide = barème)', t: 'number' },
+      { k: 'nom', l: 'Nom du propriétaire' }, { k: 'telephone', l: 'Téléphone', t: 'tel' },
+      { k: 'statut', l: 'Statut', t: 'select', o: PROSPECT_STATUTS }, { k: 'source', l: 'Origine', t: 'select', o: SOURCES },
+      { k: 'type', l: 'Type de bien', t: 'select', o: TYPES_BIEN.slice(0, -1) }, { k: 'commune', l: 'Commune', list: COMMUNES },
+      { k: 'adresse', l: 'Adresse', full: true }, { k: 'prix', l: 'Prix demandé (€)', t: 'number' }, { k: 'surface', l: 'Surface (m²)', t: 'number' },
+      { k: 'lien', l: 'Lien de l\'annonce', t: 'url', full: true }, { k: 'relance', l: 'Prochaine relance', t: 'date' }, { k: 'enLigneDepuis', l: 'Annonce en ligne depuis', t: 'date' },
+      { k: 'notes', l: 'Notes d\'appel', t: 'textarea', full: true }
+    ],
+    defaults: () => ({ statut: 'À appeler', source: 'Pige (particulier)', type: 'Maison', commune: 'Cherbourg-en-Cotentin', relance: today() }),
+    cols: [
+      { l: 'Propriétaire', v: p => `<b>${esc(LABEL.prospects(p))}</b><br><small class="muted">${esc(p.type || '')} · ${esc(p.commune || '')}</small>`, s: p => LABEL.prospects(p) },
+      { l: 'Statut', v: p => pill(p.statut), s: p => PROSPECT_STATUTS.indexOf(p.statut) }, { l: 'Téléphone', v: p => telLink(p.telephone) },
+      { l: 'Prix demandé', v: p => p.prix ? eur(p.prix) : '', c: 'num', s: p => num(p.prix) },
+      { l: 'En ligne depuis', v: p => p.enLigneDepuis ? daysBetween(p.enLigneDepuis, today()) + ' j' : '', c: 'num', s: p => p.enLigneDepuis || 'z' },
+      { l: 'Relance', v: p => p.relance ? `<span class="${late(p.relance) ? 'late' : ''}">${fdate(p.relance)}</span>` : '', s: p => p.relance || 'z' },
+      { l: 'Annonce', v: p => p.lien ? `<a href="${esc(p.lien)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">voir ↗</a>` : '' }
+    ],
+    filters: [{ k: 'statut', o: PROSPECT_STATUTS }, { k: 'source', o: SOURCES }],
+    tabs: p => [{ l: '➜ Transformer', r: el => { el.innerHTML = '<p>Le propriétaire accepte une estimation ? Créez sa fiche vendeur et le rendez-vous d\'estimation en un clic.</p><button class="btn primary" id="p2e">Créer contact + estimation</button>';
+      $('#p2e', el).onclick = () => { const [prenom, ...rest] = String(p.nom || '').split(' '); const c = { id: uid(), created: new Date().toISOString(), type: 'Vendeur', statut: 'RDV fixé', prenom, nom: rest.join(' '), telephone: p.telephone, adresse: [p.adresse, p.commune].filter(Boolean).join(', '), source: p.source, rgpd: 'Oui', notes: p.notes };
+        db.contacts.push(c); const e = { id: uid(), created: new Date().toISOString(), ...ENT.estimations.defaults(), contactId: c.id, type: p.type, commune: p.commune, adresse: p.adresse, surface: p.surface, titre: `${p.type || 'Bien'} — ${p.commune || ''} (${cName(c)})`, notes: p.prix ? 'Prix demandé en direct : ' + eur(p.prix) : '' };
+        db.estimations.push(e); p.statut = 'Transformé'; log(c.id, 'Note', 'Issu de la prospection'); save(); go('estimations'); openForm('estimations', e); }; } }]
+  },
+  estimations: {
+    title: 'Estimations', one: 'estimation', icon: '📐', sub: 'Rendez-vous d\'estimation et avis de valeur : la porte d\'entrée des mandats.',
+    kanban: { key: 'statut', stages: ESTIM_STATUTS },
+    fields: [
+      { k: 'titre', l: 'Intitulé', full: true, ph: 'ex. Maison 5 p. — Tourlaville (famille Durand)' },
+      { k: 'statut', l: 'Statut', t: 'select', o: ESTIM_STATUTS }, { k: 'contactId', l: 'Propriétaire', ...ref('contacts') },
+      { k: 'type', l: 'Type', t: 'select', o: TYPES_BIEN.slice(0, -1) }, { k: 'commune', l: 'Commune', list: COMMUNES },
+      { k: 'adresse', l: 'Adresse', full: true },
+      { k: 'surface', l: 'Surface (m²)', t: 'number' }, { k: 'pieces', l: 'Pièces', t: 'number' }, { k: 'terrain', l: 'Terrain (m²)', t: 'number' }, { k: 'dpe', l: 'DPE', t: 'select', o: DPE },
+      { k: 'etat', l: 'État général', t: 'select', o: ['', 'À rénover', 'Rafraîchissement', 'Bon état', 'Rénové', 'Récent'] }, { k: 'motif', l: 'Motif de vente', t: 'select', o: ['', 'Achat d\'un autre bien', 'Mutation', 'Succession', 'Séparation', 'Retraite', 'Investisseur', 'Autre'] },
+      { k: 'dateRdv', l: 'Date du RDV', t: 'date' }, { k: 'heure', l: 'Heure', t: 'time' },
+      { k: 'prixBas', l: 'Fourchette basse (€)', t: 'number' }, { k: 'prixHaut', l: 'Fourchette haute (€)', t: 'number' },
+      { k: 'prixConseille', l: 'Prix de présentation conseillé (€ FAI)', t: 'number' }, { k: 'prixSouhaite', l: 'Prix souhaité par le vendeur (€)', t: 'number' },
+      { k: 'comparables', l: 'Ventes comparables (DVF, réseau) — une par ligne', t: 'textarea', full: true, ph: 'ex. 12 rue X, Tourlaville — 118 m² — 245 000 € — mars 2026' },
+      { k: 'arguments', l: 'Points forts / points faibles', t: 'textarea', full: true },
+      { k: 'dateRemise', l: 'Avis remis le', t: 'date' }, { k: 'relance', l: 'Relance', t: 'date' },
       { k: 'notes', l: 'Notes', t: 'textarea', full: true }
     ],
-    defaults: () => ({ numero: nextMandat(), statut: 'Actif', projet: 'Résidence principale', typeBien: 'Maison', exclusif: 'Oui', dateSignature: today(), dateEcheance: addDays(today(), db.settings.dureeMandat * 30) }),
+    defaults: () => ({ statut: 'À planifier', type: 'Maison', commune: 'Cherbourg-en-Cotentin' }),
+    live: form => { const o = formData(form), s = num(o.surface); return `<div class="calc">
+      <div><small>Fourchette au m²</small><b>${s && o.prixBas ? eur(o.prixBas / s) + ' – ' + eur(o.prixHaut / s) : '–'}</b></div><div><small>Prix conseillé au m²</small><b>${s && o.prixConseille ? eur(o.prixConseille / s) : '–'}</b></div>
+      <div><small>Écart souhait vendeur</small><b style="color:${num(o.prixSouhaite) > num(o.prixHaut) && o.prixHaut ? 'var(--red)' : 'inherit'}">${o.prixSouhaite && o.prixConseille ? pct((o.prixSouhaite - o.prixConseille) / o.prixConseille * 100) : '–'}</b></div>
+      <div><small>Honoraires au barème</small><b>${o.prixConseille ? eur(honoraires({ prix: o.prixConseille })) : '–'}</b></div><div><small>Votre commission estimée</small><b>${o.prixConseille ? eur(commission(honoraires({ prix: o.prixConseille }))) : '–'}</b></div></div>`; },
     cols: [
-      { l: 'Mandat', v: m => `<b>${esc(LABEL.mandats(m))}</b><br><small class="muted">${m.numero ? 'N° ' + esc(m.numero) + ' · ' : ''}${esc(cName(byId('contacts', m.contactId)))}</small>`, s: m => LABEL.mandats(m) },
-      { l: 'Statut', v: m => pill(m.statut), s: m => m.statut }, { l: 'Projet', v: m => esc(m.projet) + `<br><small class="muted">${esc(m.typeBien || '')}</small>` },
-      { l: 'Budget', v: m => (m.budgetMin ? eur(m.budgetMin) + ' – ' : '≤ ') + eur(m.budgetMax), c: 'num', s: m => num(m.budgetMax) },
-      { l: 'Échéance', v: m => m.dateEcheance ? `<span class="${m.dateEcheance < today() && ['Actif', 'Offre en cours'].includes(m.statut) ? 'late' : ''}">${fdate(m.dateEcheance)}</span>` : '', s: m => m.dateEcheance || 'z' },
-      { l: 'Biens compatibles', v: m => db.biens.filter(b => matches(m, b)).length, c: 'num' },
-      { l: 'Honoraires est.', v: m => eur(honoraires(m)), c: 'num', s: m => honoraires(m) }
+      { l: 'Bien', v: e => `<b>${esc(LABEL.estimations(e))}</b><br><small class="muted">${esc(cName(byId('contacts', e.contactId)))}</small>`, s: e => LABEL.estimations(e) },
+      { l: 'Statut', v: e => pill(e.statut), s: e => ESTIM_STATUTS.indexOf(e.statut) },
+      { l: 'RDV', v: e => e.dateRdv ? fdate(e.dateRdv) + ' ' + esc(e.heure || '') : '', s: e => e.dateRdv || 'z' },
+      { l: 'Fourchette', v: e => e.prixBas ? eur(e.prixBas) + ' – ' + eur(e.prixHaut) : '', c: 'num', s: e => num(e.prixBas) },
+      { l: 'Conseillé', v: e => e.prixConseille ? `<b>${eur(e.prixConseille)}</b>` : '', c: 'num', s: e => num(e.prixConseille) },
+      { l: 'Relance', v: e => e.relance ? `<span class="${late(e.relance) ? 'late' : ''}">${fdate(e.relance)}</span>` : '', s: e => e.relance || 'z' }
     ],
-    filters: [{ k: 'statut', o: MANDAT_STATUTS }, { k: 'projet', o: PROJETS }],
+    kcard: e => `<b>${esc(LABEL.estimations(e))}</b><small>${esc(cName(byId('contacts', e.contactId)))}</small><div class="row"><span>${e.prixConseille ? eur(e.prixConseille) : e.dateRdv ? '📅 ' + fdate(e.dateRdv) : ''}</span><span class="muted">${esc(e.surface ? e.surface + ' m²' : '')}</span></div>`,
+    filters: [{ k: 'statut', o: ESTIM_STATUTS }],
+    tabs: e => [
+      { l: 'Avis de valeur', r: el => docsPanel(el, [['Avis de valeur (à remettre au propriétaire)', () => docAvisValeur(e)]]) },
+      { l: '➜ Mandat', r: el => { el.innerHTML = '<p>Le propriétaire vous confie la vente ? Créez le bien (portefeuille) et le mandat de vente pré-remplis.</p><button class="btn primary" id="e2m">Créer bien + mandat</button>';
+        $('#e2m', el).onclick = () => { const b = { id: uid(), created: new Date().toISOString(), titre: LABEL.estimations(e).replace(/\s*\(.*\)$/, ''), etape: 'Mandat à signer', type: e.type, commune: e.commune, adresse: e.adresse, surface: e.surface, pieces: e.pieces, terrain: e.terrain, dpe: e.dpe, prix: e.prixConseille, vendeurId: e.contactId, estimationId: e.id, pointsForts: e.arguments };
+          db.biens.push(b); const m = { id: uid(), created: new Date().toISOString(), ...ENT.mandats.defaults(), bienId: b.id, vendeurId: e.contactId, prix: e.prixConseille, titre: b.titre };
+          db.mandats.push(m); b.mandatId = m.id; e.statut = 'Mandat signé'; onCreate('mandats', m); save(); go('mandats'); openForm('mandats', m); toast('Bien et mandat créés'); }; } },
+      { l: 'Tâches', r: el => relList(el, 'taches', db.taches.filter(t => t.estimationId === e.id), { estimationId: e.id, contactId: e.contactId, type: 'Estimation', titre: 'Estimation — ' + LABEL.estimations(e) }) }
+    ]
+  },
+  mandats: {
+    title: 'Mandats de vente', one: 'mandat', icon: '📋', sub: 'Registre, échéances, comptes-rendus vendeurs et honoraires.',
+    fields: [
+      { k: 'numero', l: 'N° au registre des mandats' }, { k: 'typeMandat', l: 'Type de mandat', t: 'select', o: MANDAT_TYPES },
+      { k: 'titre', l: 'Intitulé', full: true }, { k: 'statut', l: 'Statut', t: 'select', o: MANDAT_STATUTS },
+      { k: 'vendeurId', l: 'Vendeur (mandant)', ...ref('contacts') }, { k: 'bienId', l: 'Bien', ...ref('biens') },
+      { k: 'prix', l: 'Prix de vente FAI (€)', t: 'number' }, { k: 'honoraires', l: 'Honoraires TTC (€) — vide = barème', t: 'number' },
+      { k: 'charge', l: 'Honoraires à la charge de', t: 'select', o: ['Acquéreur', 'Vendeur'] }, { k: 'dateSignature', l: 'Date de signature', t: 'date' },
+      { k: 'dateEcheance', l: 'Échéance (période irrévocable)', t: 'date' }, { k: 'avenant', l: 'Dernière baisse de prix (avenant)', t: 'date' },
+      { k: 'notes', l: 'Notes (conditions, clés, visites…)', t: 'textarea', full: true }
+    ],
+    defaults: () => ({ numero: nextMandat(), statut: 'En cours', typeMandat: 'Exclusif', charge: 'Acquéreur', dateSignature: today(), dateEcheance: addDays(today(), db.settings.dureeMandat * 30) }),
+    live: form => { const c = mandatCalc(formData(form)); return `<div class="calc">
+      <div><small>Net vendeur</small><b>${eur(c.net)}</b></div><div><small>Honoraires TTC</small><b>${eur(c.hono)}</b></div><div><small>% du net vendeur (mention annonce)</small><b>${pct(c.pctNet)}</b></div>
+      <div><small>% du prix FAI</small><b>${pct(c.pctPrix)}</b></div><div><small>Votre commission estimée (HT)</small><b style="color:var(--sea)">${eur(c.com)}</b></div></div>`; },
+    cols: [
+      { l: 'Mandat', v: m => `<b>${esc(LABEL.mandats(m))}</b><br><small class="muted">${esc(cName(byId('contacts', m.vendeurId)))}</small>`, s: m => parseInt(m.numero, 10) || 0 },
+      { l: 'Type', v: m => pill(m.typeMandat), s: m => m.typeMandat }, { l: 'Statut', v: m => pill(m.statut), s: m => MANDAT_STATUTS.indexOf(m.statut) },
+      { l: 'Prix FAI', v: m => eur(m.prix), c: 'num', s: m => num(m.prix) }, { l: 'Honoraires', v: m => eur(honoraires(m)), c: 'num', s: m => honoraires(m) },
+      { l: 'Visites', v: m => db.visites.filter(x => x.bienId === m.bienId && x.statut === 'Effectuée').length, c: 'num' },
+      { l: 'Dernier CR vendeur', v: m => `<span class="${crDue(m) ? 'late' : ''}">${fdate(lastCR(m)) || '—'}</span>`, s: m => lastCR(m) || '' },
+      { l: 'Échéance', v: m => m.dateEcheance ? `<span class="${late(m.dateEcheance) && m.statut === 'En cours' ? 'late' : ''}">${fdate(m.dateEcheance)}</span>` : '', s: m => m.dateEcheance || 'z' }
+    ],
+    filters: [{ k: 'statut', o: MANDAT_STATUTS }, { k: 'typeMandat', o: MANDAT_TYPES }],
     tabs: m => [
-      { l: 'Biens compatibles', r: el => renderMatching(el, m) },
-      { l: 'Tâches', r: el => relList(el, 'taches', db.taches.filter(t => t.mandatId === m.id), { mandatId: m.id, contactId: m.contactId }) },
-      { l: 'Documents', r: el => docsPanel(el, [['Lettre de mission / mandat de recherche', () => docMandat(m)], ['Facture d\'honoraires', () => factureFromMandat(m)]]) }
+      { l: '📝 Compte-rendu vendeur', r: el => renderCR(el, m) },
+      { l: 'Visites', r: el => relList(el, 'visites', db.visites.filter(v => v.bienId === m.bienId), { bienId: m.bienId }) },
+      { l: 'Offres', r: el => relList(el, 'offres', db.offres.filter(o => o.bienId === m.bienId), { bienId: m.bienId }) },
+      { l: 'Documents', r: el => docsPanel(el, [['Mandat de vente (pré-rempli)', () => docMandat(m)], ['Rapport d\'activité vendeur', () => docRapport(m)], ['Avenant de baisse de prix', () => docAvenant(m)]]) }
     ]
   },
   biens: {
-    title: 'Biens', one: 'bien', icon: '🏠',
+    title: 'Portefeuille de biens', one: 'bien', icon: '🏠', sub: 'Vos biens à la vente, de l\'estimation à l\'acte. Glissez les cartes pour changer d\'étape.',
+    kanban: { key: 'etape', stages: BIEN_STAGES },
     fields: [
-      { k: 'titre', l: 'Intitulé', full: true, ph: 'ex. T3 rénové proche gare' },
+      { k: 'titre', l: 'Intitulé', full: true, ph: 'ex. Maison 6 pièces avec jardin — Tourlaville' },
       { k: 'etape', l: 'Étape', t: 'select', o: BIEN_STAGES }, { k: 'type', l: 'Type', t: 'select', o: TYPES_BIEN.slice(0, -1) },
       { k: 'adresse', l: 'Adresse' }, { k: 'commune', l: 'Commune', list: COMMUNES },
-      { k: 'surface', l: 'Surface (m²)', t: 'number' }, { k: 'pieces', l: 'Pièces', t: 'number' },
+      { k: 'surface', l: 'Surface habitable (m²)', t: 'number' }, { k: 'pieces', l: 'Pièces', t: 'number' },
       { k: 'terrain', l: 'Terrain (m²)', t: 'number' }, { k: 'dpe', l: 'DPE', t: 'select', o: DPE },
-      { k: 'prix', l: 'Prix affiché (€)', t: 'number' }, { k: 'prixNegocie', l: 'Prix négocié (€)', t: 'number' },
-      { k: 'travauxEstimes', l: 'Travaux estimés (€)', t: 'number' }, { k: 'loyerEstime', l: 'Loyer estimé / mois (€)', t: 'number' },
-      { k: 'source', l: 'Source', t: 'select', o: BIEN_SOURCES }, { k: 'lien', l: 'Lien de l\'annonce', t: 'url' },
-      { k: 'vendeurId', l: 'Vendeur / agence', ...ref('contacts') }, { k: 'mandatId', l: 'Proposé pour le mandat', ...ref('mandats') },
-      { k: 'dateVisite', l: 'Date de visite', t: 'date' }, { k: 'proprio', l: 'Situation vendeur', t: 'select', o: ['', 'Succession', 'Divorce', 'Mutation', 'Vente pour achat', 'Investisseur', 'Bien vacant', 'Autre'] },
+      { k: 'prix', l: 'Prix de vente FAI (€)', t: 'number' }, { k: 'vendeurId', l: 'Vendeur', ...ref('contacts') },
+      { k: 'mandatId', l: 'Mandat', ...ref('mandats') }, { k: 'cles', l: 'Clés', t: 'select', o: ['', 'Au bureau', 'Chez le vendeur', 'Boîte à clés'] },
       { k: 'pointsForts', l: 'Points forts', t: 'textarea' }, { k: 'pointsFaibles', l: 'Points de vigilance', t: 'textarea' },
-      { k: 'notes', l: 'Compte-rendu de visite', t: 'textarea', full: true }
+      { k: 'notes', l: 'Notes internes', t: 'textarea', full: true }
     ],
-    defaults: () => ({ etape: 'Repéré', type: 'Maison', source: 'Leboncoin', commune: 'Cherbourg-Octeville' }),
+    defaults: () => ({ etape: 'En vente', type: 'Maison', commune: 'Cherbourg-en-Cotentin' }),
     cols: [
-      { l: 'Bien', v: b => `<b>${esc(LABEL.biens(b))}</b>${b.publie === 'Oui' ? ' <span class="pill green">En ligne</span>' : ''}<br><small class="muted">${esc(b.commune || '')} · ${b.surface || '?'} m² · ${b.pieces || '?'} p.</small>`, s: b => LABEL.biens(b) },
+      { l: 'Bien', v: b => `<b>${esc(LABEL.biens(b))}</b>${b.publie === 'Oui' ? ' <span class="pill green">En ligne</span>' : ''}<br><small class="muted">${esc(b.ref || '')} · ${esc(b.commune || '')} · ${b.surface || '?'} m² · ${b.pieces || '?'} p.</small>`, s: b => LABEL.biens(b) },
       { l: 'Étape', v: b => pill(b.etape), s: b => BIEN_STAGES.indexOf(b.etape) },
-      { l: 'Prix', v: b => eur(b.prix) + (b.prixNegocie ? `<br><small style="color:var(--sea)">${eur(b.prixNegocie)} (${pct((b.prixNegocie - b.prix) / b.prix * 100)})</small>` : ''), c: 'num', s: b => num(b.prix) },
-      { l: '€/m²', v: b => b.surface ? eur(num(b.prixNegocie || b.prix) / b.surface) : '', c: 'num', s: b => num(b.prix) / (num(b.surface) || 1) },
-      { l: 'Rdt brut', v: b => b.loyerEstime ? pct(b.loyerEstime * 12 / (num(b.prixNegocie || b.prix) + num(b.travauxEstimes)) * 100) : '', c: 'num' },
-      { l: 'Source', v: b => esc(b.source || '') }, { l: 'DPE', v: b => esc(b.dpe || '') }
+      { l: 'Prix FAI', v: b => eur(b.prix), c: 'num', s: b => num(b.prix) },
+      { l: '€/m²', v: b => b.surface ? eur(num(b.prix) / b.surface) : '', c: 'num', s: b => num(b.prix) / (num(b.surface) || 1) },
+      { l: 'Visites', v: b => db.visites.filter(v => v.bienId === b.id && v.statut === 'Effectuée').length, c: 'num' },
+      { l: 'Acquéreurs compatibles', v: b => db.recherches.filter(r => r.statut === 'Active' && matches(r, b)).length, c: 'num' },
+      { l: 'Vendeur', v: b => esc(cName(byId('contacts', b.vendeurId))) }
     ],
+    kcard: b => { const ph = photosOf(b)[0]; return `${ph ? `<div style="height:70px;margin:-10px -12px 8px;background:url('${esc(ph)}') center/cover;border-radius:8px 8px 0 0"></div>` : ''}<b>${esc(LABEL.biens(b))}</b><small>${esc(b.commune || '')} · ${b.surface || '?'} m² · DPE ${esc(b.dpe || '?')}</small>
+      <div class="row"><span>${eur(b.prix)}</span><span class="muted">👁 ${db.visites.filter(v => v.bienId === b.id && v.statut === 'Effectuée').length} · 🎯 ${db.recherches.filter(r => r.statut === 'Active' && matches(r, b)).length}</span></div>${b.publie === 'Oui' ? '<small style="color:var(--sea)">● en ligne</small>' : ''}`; },
     filters: [{ k: 'etape', o: BIEN_STAGES }, { k: 'type', o: TYPES_BIEN.slice(0, -1) }],
     tabs: b => [
       { l: '📣 Annonce', r: el => renderAnnonceTab(el, b) },
-      { l: 'Mandats compatibles', r: el => { const list = db.mandats.filter(m => ['Actif', 'Offre en cours', 'Prospect'].includes(m.statut)).map(m => ({ m, r: matches(m, b) })).filter(x => x.r).sort((a, c) => c.r.score - a.r.score);
-        el.innerHTML = list.length ? '<ul class="list">' + list.map(x => `<li><div class="grow"><b>${esc(LABEL.mandats(x.m))}</b><br><small>${esc(cName(byId('contacts', x.m.contactId)))} · budget ${eur(x.m.budgetMax)}</small></div><span class="pill green">${x.r.score} %</span><button class="btn sm" data-open="mandats:${x.m.id}">Ouvrir</button></li>`).join('') + '</ul>' : '<p class="muted">Aucun mandat actif ne correspond à ce bien.</p>'; } },
-      { l: 'Documents', r: el => docsPanel(el, [['Bon de visite', () => docBonVisite(b)], ['Offre d\'achat', () => docOffre(b)], ['Fiche bien (client)', () => docFiche(b)]]) },
-      { l: 'Créer une opération', r: el => { el.innerHTML = '<p>Transformer ce bien en opération d\'achat-revente (marchand de biens) pour suivre travaux, coûts et marge.</p><button class="btn primary" id="mk-op">Créer l\'opération</button>';
-        $('#mk-op', el).onclick = () => { const o = { id: uid(), created: today(), titre: LABEL.biens(b), bienId: b.id, statut: 'Étude', prixAchat: b.prixNegocie || b.prix, travaux: b.travauxEstimes, tvaMarge: 'Non', tauxNotaire: db.settings.tauxNotaireMdB }; db.operations.push(o); save(); go('operations'); openForm('operations', o); }; } }
+      { l: '🎯 Acquéreurs compatibles', r: el => renderBuyersFor(el, b) },
+      { l: 'Visites', r: el => relList(el, 'visites', db.visites.filter(v => v.bienId === b.id), { bienId: b.id }) },
+      { l: 'Offres', r: el => relList(el, 'offres', db.offres.filter(o => o.bienId === b.id), { bienId: b.id }) },
+      { l: 'Documents', r: el => docsPanel(el, [['Fiche vitrine', () => docFiche(b)], ['Bon de visite (vierge)', () => docBonVisite({ bienId: b.id, date: today() })]]) }
     ]
   },
+  recherches: {
+    title: 'Acquéreurs', one: 'recherche', icon: '🎯', sub: 'Les projets d\'achat de vos acquéreurs, rapprochés automatiquement de votre portefeuille.',
+    fields: [
+      { k: 'titre', l: 'Intitulé', full: true, ph: 'ex. Maison 3 ch. Tourlaville — famille Martin' }, { k: 'statut', l: 'Statut', t: 'select', o: RECH_STATUTS },
+      { k: 'contactId', l: 'Acquéreur', ...ref('contacts') }, { k: 'projet', l: 'Projet', t: 'select', o: PROJETS }, { k: 'typeBien', l: 'Type de bien', t: 'select', o: TYPES_BIEN },
+      { k: 'budgetMin', l: 'Budget min (€)', t: 'number' }, { k: 'budgetMax', l: 'Budget max (€ FAI)', t: 'number' },
+      { k: 'surfaceMin', l: 'Surface min (m²)', t: 'number' }, { k: 'piecesMin', l: 'Pièces min', t: 'number' },
+      { k: 'secteurs', l: 'Secteurs (séparés par des virgules)', full: true, list: COMMUNES },
+      { k: 'financement', l: 'Financement', t: 'select', o: FINANCEMENTS }, { k: 'apport', l: 'Apport (€)', t: 'number' },
+      { k: 'criteres', l: 'Critères indispensables / rédhibitoires', t: 'textarea', full: true }, { k: 'notes', l: 'Notes', t: 'textarea', full: true }
+    ],
+    defaults: () => ({ statut: 'Active', projet: 'Résidence principale', typeBien: 'Maison', financement: 'Non vérifié' }),
+    cols: [
+      { l: 'Acquéreur', v: r => `<b>${esc(cName(byId('contacts', r.contactId)) || LABEL.recherches(r))}</b><br><small class="muted">${esc(r.titre || '')}</small>`, s: r => LABEL.recherches(r) },
+      { l: 'Statut', v: r => pill(r.statut), s: r => r.statut }, { l: 'Projet', v: r => esc(r.projet || '') + `<br><small class="muted">${esc(r.typeBien || '')} · ${esc(r.secteurs || 'tous secteurs')}</small>` },
+      { l: 'Budget', v: r => (r.budgetMin ? eur(r.budgetMin) + ' – ' : '≤ ') + eur(r.budgetMax), c: 'num', s: r => num(r.budgetMax) },
+      { l: 'Financement', v: r => esc(r.financement || '') },
+      { l: 'Biens compatibles', v: r => { const n = db.biens.filter(b => matches(r, b)).length; return n ? `<span class="pill green">${n}</span>` : '0'; }, c: 'num', s: r => db.biens.filter(b => matches(r, b)).length },
+      { l: 'Téléphone', v: r => telLink((byId('contacts', r.contactId) || {}).telephone) }
+    ],
+    filters: [{ k: 'statut', o: RECH_STATUTS }, { k: 'projet', o: PROJETS }],
+    tabs: r => [
+      { l: 'Biens compatibles', r: el => renderMatching(el, r) },
+      { l: 'Visites', r: el => relList(el, 'visites', db.visites.filter(v => v.acquereurId === r.contactId), { acquereurId: r.contactId }) },
+      { l: 'Tâches', r: el => relList(el, 'taches', db.taches.filter(t => t.rechercheId === r.id), { rechercheId: r.id, contactId: r.contactId }) }
+    ]
+  },
+  visites: {
+    title: 'Visites', one: 'visite', icon: '👁', sub: 'Planning des visites, retours acquéreurs et bons de visite.',
+    fields: [
+      { k: 'bienId', l: 'Bien', ...ref('biens') }, { k: 'acquereurId', l: 'Visiteur', ...ref('contacts') },
+      { k: 'date', l: 'Date', t: 'date' }, { k: 'heure', l: 'Heure', t: 'time' },
+      { k: 'statut', l: 'Statut', t: 'select', o: VISITE_STATUTS }, { k: 'type', l: 'Type', t: 'select', o: ['1re visite', 'Contre-visite', 'Visite virtuelle'] },
+      { k: 'avis', l: 'Avis du visiteur', t: 'select', o: VISITE_AVIS }, { k: 'bonSigne', l: 'Bon de visite signé', t: 'select', o: ['Non', 'Oui'] },
+      { k: 'retour', l: 'Retour détaillé (sera repris dans le compte-rendu vendeur)', t: 'textarea', full: true },
+      { k: 'prixPercu', l: 'Prix jugé', t: 'select', o: ['', 'Cohérent', 'Un peu élevé', 'Trop élevé', 'Attractif'] }, { k: 'suite', l: 'Suite', t: 'select', o: ['', 'Réfléchit', 'Va faire une offre', 'Contre-visite demandée', 'Abandonne'] }
+    ],
+    defaults: () => ({ statut: 'Planifiée', type: '1re visite', date: today(), bonSigne: 'Non' }),
+    cols: [
+      { l: 'Date', v: v => `<b class="${v.statut === 'Planifiée' && late(v.date) ? 'late' : ''}">${fdate(v.date)}</b> ${esc(v.heure || '')}`, s: v => (v.date || '') + (v.heure || '') },
+      { l: 'Bien', v: v => esc(LABEL.biens(byId('biens', v.bienId) || {})) }, { l: 'Visiteur', v: v => esc(cName(byId('contacts', v.acquereurId))) + '<br>' + telLink((byId('contacts', v.acquereurId) || {}).telephone) },
+      { l: 'Statut', v: v => pill(v.statut), s: v => v.statut }, { l: 'Avis', v: v => pill(v.avis), s: v => v.avis || '' }, { l: 'Bon', v: v => v.bonSigne === 'Oui' ? '✓' : '' }
+    ],
+    filters: [{ k: 'statut', o: VISITE_STATUTS }, { k: 'avis', o: VISITE_AVIS.slice(1) }],
+    tabs: v => [{ l: 'Bon de visite', r: el => docsPanel(el, [['Bon de visite pré-rempli', () => docBonVisite(v)]]) },
+      { l: '➜ Offre', r: el => { el.innerHTML = '<p>Le visiteur fait une proposition ?</p><button class="btn primary" id="v2o">Enregistrer une offre</button>'; $('#v2o', el).onclick = () => openForm('offres', null, { bienId: v.bienId, acquereurId: v.acquereurId }); } }]
+  },
+  offres: {
+    title: 'Offres', one: 'offre', icon: '✍️', sub: 'Offres d\'achat reçues, transmises et négociées.',
+    fields: [
+      { k: 'bienId', l: 'Bien', ...ref('biens') }, { k: 'acquereurId', l: 'Acquéreur', ...ref('contacts') },
+      { k: 'montant', l: 'Montant proposé (€ FAI)', t: 'number' }, { k: 'date', l: 'Date de l\'offre', t: 'date' },
+      { k: 'validite', l: 'Valable jusqu\'au', t: 'date' }, { k: 'statut', l: 'Statut', t: 'select', o: OFFRE_STATUTS },
+      { k: 'financement', l: 'Financement', t: 'select', o: FINANCEMENTS }, { k: 'apport', l: 'Apport (€)', t: 'number' },
+      { k: 'conditions', l: 'Conditions suspensives / remarques', t: 'textarea', full: true }, { k: 'contreOffre', l: 'Contre-offre du vendeur (€)', t: 'number' }
+    ],
+    defaults: () => ({ statut: 'Reçue', date: today(), validite: addDays(today(), 7), financement: 'Prêt à obtenir' }),
+    live: form => { const o = formData(form), b = byId('biens', o.bienId); if (!b) return ''; const ec = (num(o.montant) - num(b.prix)) / num(b.prix) * 100; return `<div class="calc"><div><small>Prix affiché</small><b>${eur(b.prix)}</b></div><div><small>Écart</small><b style="color:${ec < -5 ? 'var(--red)' : 'var(--sea)'}">${pct(ec)}</b></div><div><small>Autres offres sur ce bien</small><b>${db.offres.filter(x => x.bienId === b.id && x.montant !== o.montant).length}</b></div></div>`; },
+    cols: [
+      { l: 'Bien', v: o => `<b>${esc(LABEL.biens(byId('biens', o.bienId) || {}))}</b><br><small class="muted">${esc(cName(byId('contacts', o.acquereurId)))}</small>` },
+      { l: 'Montant', v: o => `<b>${eur(o.montant)}</b>`, c: 'num', s: o => num(o.montant) },
+      { l: 'Écart prix', v: o => { const b = byId('biens', o.bienId); return b && b.prix ? pct((num(o.montant) - num(b.prix)) / num(b.prix) * 100) : ''; }, c: 'num' },
+      { l: 'Statut', v: o => pill(o.statut), s: o => o.statut }, { l: 'Financement', v: o => esc(o.financement || '') },
+      { l: 'Validité', v: o => o.validite ? `<span class="${late(o.validite) && ['Reçue', 'Transmise au vendeur', 'Contre-offre'].includes(o.statut) ? 'late' : ''}">${fdate(o.validite)}</span>` : '', s: o => o.validite || 'z' }
+    ],
+    filters: [{ k: 'statut', o: OFFRE_STATUTS }],
+    tabs: o => [{ l: 'Documents', r: el => docsPanel(el, [['Offre d\'achat pré-remplie', () => docOffre(o)]]) },
+      { l: '➜ Dossier de vente', r: el => { el.innerHTML = '<p>Offre acceptée ? Ouvrez le dossier de vente (compromis → acte) : échéances calculées et checklist des pièces.</p><button class="btn primary" id="o2v">Créer le dossier de vente</button>';
+        $('#o2v', el).onclick = () => { const b = byId('biens', o.bienId) || {}, m = byId('mandats', b.mandatId) || db.mandats.find(x => x.bienId === b.id) || {};
+          const v = { id: uid(), created: new Date().toISOString(), ...ENT.ventes.defaults(), titre: LABEL.biens(b), bienId: b.id, mandatId: m.id, vendeurId: b.vendeurId, acquereurId: o.acquereurId, prix: o.montant, honoraires: m.id ? honoraires({ ...m, prix: o.montant, honoraires: m.honoraires }) : '', dateOffre: o.date };
+          o.statut = 'Acceptée'; if (b.id) b.etape = 'Sous offre'; if (m.id) m.statut = 'Sous offre'; db.ventes.push(v); save(); go('ventes'); openForm('ventes', v); }; } }]
+  },
+  ventes: {
+    title: 'Dossiers de vente', one: 'dossier', icon: '🤝', sub: 'Du compromis à l\'acte : délais légaux, pièces et notaires.',
+    kanban: { key: 'statut', stages: VENTE_STATUTS },
+    fields: [
+      { k: 'titre', l: 'Intitulé', full: true }, { k: 'statut', l: 'Statut', t: 'select', o: VENTE_STATUTS },
+      { k: 'bienId', l: 'Bien', ...ref('biens') }, { k: 'mandatId', l: 'Mandat', ...ref('mandats') },
+      { k: 'vendeurId', l: 'Vendeur', ...ref('contacts') }, { k: 'acquereurId', l: 'Acquéreur', ...ref('contacts') },
+      { k: 'notaireVendeurId', l: 'Notaire du vendeur', ...ref('contacts') }, { k: 'notaireAcqId', l: 'Notaire de l\'acquéreur', ...ref('contacts') },
+      { k: 'prix', l: 'Prix de vente FAI (€)', t: 'number' }, { k: 'honoraires', l: 'Honoraires TTC (€)', t: 'number' },
+      { k: 'dateOffre', l: 'Offre acceptée le', t: 'date' }, { k: 'dateCompromis', l: 'Compromis signé le', t: 'date' },
+      { k: 'dateNotifSRU', l: 'Notification SRU reçue le (acquéreur)', t: 'date' }, { k: 'dateLimitePret', l: 'Date limite condition de prêt', t: 'date' },
+      { k: 'dateActe', l: 'Date prévue de l\'acte', t: 'date' }, { k: 'sequestre', l: 'Dépôt de garantie (€)', t: 'number' },
+      { k: 'docs', l: 'Pièces réunies', t: 'checks', o: DOCS_VENTE, full: true },
+      { k: 'notes', l: 'Notes', t: 'textarea', full: true }
+    ],
+    defaults: () => ({ statut: 'Compromis à signer' }),
+    live: form => { const o = formData(form), d = venteDates(o), n = String(o.docs || '').split('|').filter(Boolean).length;
+      return `<div class="calc"><div><small>Fin de rétractation (10 j)</small><b class="${late(d.retract) ? '' : ''}">${fdate(d.retract) || '–'}</b></div><div><small>Condition de prêt</small><b>${fdate(d.pret) || '–'}</b></div><div><small>Acte</small><b>${fdate(d.acte) || '–'}</b></div>
+      <div><small>Pièces</small><b>${n} / ${DOCS_VENTE.length}</b></div><div><small>Commission estimée (HT)</small><b style="color:var(--sea)">${eur(commission(o.honoraires))}</b></div></div>`; },
+    cols: [
+      { l: 'Dossier', v: v => `<b>${esc(LABEL.ventes(v))}</b><br><small class="muted">${esc(cName(byId('contacts', v.vendeurId)))} → ${esc(cName(byId('contacts', v.acquereurId)))}</small>`, s: v => LABEL.ventes(v) },
+      { l: 'Statut', v: v => pill(v.statut), s: v => VENTE_STATUTS.indexOf(v.statut) }, { l: 'Prix', v: v => eur(v.prix), c: 'num', s: v => num(v.prix) },
+      { l: 'Prochaine échéance', v: v => { const d = venteDates(v), n = [['Rétractation', d.retract], ['Prêt', d.pret], ['Acte', d.acte]].find(x => x[1] && x[1] >= today()); return n ? `${n[0]} : ${fdate(n[1])}` : ''; } },
+      { l: 'Pièces', v: v => String(v.docs || '').split('|').filter(Boolean).length + ' / ' + DOCS_VENTE.length, c: 'num' },
+      { l: 'Commission', v: v => eur(commission(v.honoraires)), c: 'num', s: v => commission(v.honoraires) }
+    ],
+    kcard: v => { const d = venteDates(v); return `<b>${esc(LABEL.ventes(v))}</b><small>${esc(cName(byId('contacts', v.acquereurId)))}</small><div class="row"><span>${eur(v.prix)}</span><span class="muted">acte ${fdate(d.acte) || '?'}</span></div>`; },
+    filters: [{ k: 'statut', o: VENTE_STATUTS }],
+    tabs: v => [{ l: 'Commission', r: el => { el.innerHTML = `<p>Honoraires TTC : <b>${eur(v.honoraires)}</b> — commission estimée : <b>${eur(commission(v.honoraires))} HT</b> (reversion ${db.settings.tauxReversion} % des honoraires HT, à ajuster dans Réglages).</p><button class="btn primary" id="v2f">Créer la facture de commission</button>`;
+      $('#v2f', el).onclick = () => { let f = db.factures.find(x => x.venteId === v.id); if (!f) { f = { id: uid(), created: new Date().toISOString(), ...ENT.factures.defaults(), venteId: v.id, montantTTC: Math.round(commission(v.honoraires) * (1 + num(db.settings.tvaAgent) / 100)), libelle: 'Commission sur vente — ' + LABEL.ventes(v) }; db.factures.push(f); save(); } go('factures'); openForm('factures', f); }; } },
+      { l: 'Tâches', r: el => relList(el, 'taches', db.taches.filter(t => t.venteId === v.id), { venteId: v.id }) }]
+  },
   operations: {
-    title: 'Achat-revente', one: 'opération', icon: '💼',
+    title: 'Investissements perso', one: 'opération', icon: '💼', sub: 'Vos propres opérations d\'achat-revente ou locatives, si vous en réalisez.',
     fields: [
       { k: 'titre', l: 'Intitulé', full: true }, { k: 'statut', l: 'Statut', t: 'select', o: OP_STATUTS }, { k: 'bienId', l: 'Bien', ...ref('biens') },
       { k: 'prixAchat', l: 'Prix d\'achat (€)', t: 'number' }, { k: 'tauxNotaire', l: 'Frais de notaire (%)', t: 'number', step: '0.1' },
       { k: 'fraisAgenceAchat', l: 'Frais d\'agence à l\'achat (€)', t: 'number' }, { k: 'travaux', l: 'Budget travaux (€)', t: 'number' },
-      { k: 'fraisFinanciers', l: 'Frais financiers (€)', t: 'number' }, { k: 'autresFrais', l: 'Autres frais (diag., taxe, assurance…)', t: 'number' },
+      { k: 'fraisFinanciers', l: 'Frais financiers (€)', t: 'number' }, { k: 'autresFrais', l: 'Autres frais (€)', t: 'number' },
       { k: 'emprunt', l: 'Montant emprunté (€)', t: 'number' }, { k: 'tvaMarge', l: 'TVA sur marge', t: 'select', o: ['Non', 'Oui'] },
       { k: 'prixRevente', l: 'Prix de revente prévu (€)', t: 'number' }, { k: 'prixReventeReel', l: 'Prix de revente réel (€)', t: 'number' },
       { k: 'fraisAgenceRevente', l: 'Frais de commercialisation (€)', t: 'number' }, { k: 'dateAchat', l: 'Date d\'achat', t: 'date' },
-      { k: 'dateRevente', l: 'Date de revente (prévue/réelle)', t: 'date' }, { k: 'notes', l: 'Suivi travaux / notes', t: 'textarea', full: true }
+      { k: 'dateRevente', l: 'Date de revente', t: 'date' }, { k: 'notes', l: 'Notes', t: 'textarea', full: true }
     ],
     defaults: () => ({ statut: 'Étude', tvaMarge: 'Non', tauxNotaire: db.settings.tauxNotaireMdB }),
     live: (form) => { const o = formData(form); const c = opCalc(o); return `<div class="calc">
       <div><small>Frais de notaire</small><b>${eur(c.notaire)}</b></div><div><small>Prix de revient total</small><b>${eur(c.cout)}</b></div><div><small>TVA sur marge</small><b>${eur(c.tva)}</b></div>
-      <div><small>Marge nette avant IS</small><b style="color:${c.marge >= 0 ? 'var(--sea)' : 'var(--red)'}">${eur(c.marge)}</b></div><div><small>Rentabilité / coût</small><b>${pct(c.roi)}</b></div><div><small>Durée · apport</small><b>${c.mois ? c.mois + ' mois' : '–'} · ${eur(c.apport)}</b></div></div>`; },
+      <div><small>Marge nette avant impôt</small><b style="color:${c.marge >= 0 ? 'var(--sea)' : 'var(--red)'}">${eur(c.marge)}</b></div><div><small>Rentabilité / coût</small><b>${pct(c.roi)}</b></div><div><small>Durée · apport</small><b>${c.mois ? c.mois + ' mois' : '–'} · ${eur(c.apport)}</b></div></div>`; },
     cols: [
       { l: 'Opération', v: o => `<b>${esc(o.titre)}</b>`, s: o => o.titre }, { l: 'Statut', v: o => pill(o.statut), s: o => OP_STATUTS.indexOf(o.statut) },
       { l: 'Prix de revient', v: o => eur(opCalc(o).cout), c: 'num', s: o => opCalc(o).cout },
-      { l: 'Revente', v: o => eur(o.prixReventeReel || o.prixRevente), c: 'num', s: o => num(o.prixReventeReel || o.prixRevente) },
-      { l: 'Marge', v: o => { const m = opCalc(o).marge; return `<b style="color:${m >= 0 ? 'var(--sea)' : 'var(--red)'}">${eur(m)}</b>`; }, c: 'num', s: o => opCalc(o).marge },
-      { l: 'Rentab.', v: o => pct(opCalc(o).roi), c: 'num', s: o => opCalc(o).roi }, { l: 'Revente', v: o => fdate(o.dateRevente), s: o => o.dateRevente || 'z' }
+      { l: 'Marge', v: o => { const m = opCalc(o).marge; return `<b style="color:${m >= 0 ? 'var(--sea)' : 'var(--red)'}">${eur(m)}</b>`; }, c: 'num', s: o => opCalc(o).marge }
     ],
     filters: [{ k: 'statut', o: OP_STATUTS }],
-    tabs: o => [{ l: '🔨 Travaux & dépenses', r: el => renderTravaux(el, o) }, { l: 'Tâches', r: el => relList(el, 'taches', db.taches.filter(t => t.operationId === o.id), { operationId: o.id }) }]
+    tabs: o => [{ l: '🔨 Travaux & dépenses', r: el => renderTravaux(el, o) }]
   },
   taches: {
     title: 'Agenda & tâches', one: 'tâche', icon: '📅',
@@ -272,56 +479,72 @@ const ENT = {
       { k: 'titre', l: 'Titre', full: true }, { k: 'type', l: 'Type', t: 'select', o: TASK_TYPES },
       { k: 'fait', l: 'Statut', t: 'select', o: ['À faire', 'Fait'] },
       { k: 'date', l: 'Date', t: 'date' }, { k: 'heure', l: 'Heure', t: 'time' },
-      { k: 'contactId', l: 'Contact', ...ref('contacts') }, { k: 'mandatId', l: 'Mandat', ...ref('mandats') },
-      { k: 'bienId', l: 'Bien', ...ref('biens') }, { k: 'operationId', l: 'Opération', ...ref('operations') },
+      { k: 'contactId', l: 'Contact', ...ref('contacts') }, { k: 'bienId', l: 'Bien', ...ref('biens') },
+      { k: 'mandatId', l: 'Mandat', ...ref('mandats') }, { k: 'venteId', l: 'Dossier de vente', ...ref('ventes') },
       { k: 'lieu', l: 'Lieu', full: true }, { k: 'notes', l: 'Notes', t: 'textarea', full: true }
     ],
     defaults: () => ({ type: 'Appel', fait: 'À faire', date: today() }),
     cols: [
       { l: '', v: t => `<input type="checkbox" data-done="${t.id}" ${t.fait === 'Fait' ? 'checked' : ''} onclick="event.stopPropagation()">` },
       { l: 'Tâche', v: t => `<b style="${t.fait === 'Fait' ? 'text-decoration:line-through;opacity:.5' : ''}">${esc(t.titre)}</b><br><small class="muted">${esc(t.type)}${t.contactId ? ' · ' + esc(cName(byId('contacts', t.contactId))) : ''}</small>`, s: t => t.titre },
-      { l: 'Date', v: t => `<span class="${t.fait !== 'Fait' && t.date < today() ? 'late' : ''}">${fdate(t.date)} ${esc(t.heure || '')}</span>`, s: t => (t.date || '') + (t.heure || '') },
+      { l: 'Date', v: t => `<span class="${t.fait !== 'Fait' && late(t.date) ? 'late' : ''}">${fdate(t.date)} ${esc(t.heure || '')}</span>`, s: t => (t.date || '') + (t.heure || '') },
       { l: 'Lieu', v: t => esc(t.lieu || '') }
     ],
     filters: [{ k: 'type', o: TASK_TYPES }, { k: 'fait', o: ['À faire', 'Fait'] }]
   },
   factures: {
-    title: 'Honoraires & factures', one: 'facture', icon: '🧾',
+    title: 'Commissions & factures', one: 'facture', icon: '🧾', sub: 'Vos notes d\'honoraires / factures de commission au réseau.',
     fields: [
       { k: 'numero', l: 'N° de facture' }, { k: 'statut', l: 'Statut', t: 'select', o: FACT_STATUTS },
-      { k: 'contactId', l: 'Client', ...ref('contacts') }, { k: 'mandatId', l: 'Mandat', ...ref('mandats') },
+      { k: 'destinataire', l: 'Destinataire', full: true }, { k: 'venteId', l: 'Dossier de vente', ...ref('ventes') },
+      { k: 'contactId', l: 'Client (si facturation directe)', ...ref('contacts') },
       { k: 'date', l: 'Date d\'émission', t: 'date' }, { k: 'echeance', l: 'Échéance', t: 'date' },
       { k: 'libelle', l: 'Libellé', full: true }, { k: 'montantTTC', l: 'Montant TTC (€)', t: 'number' },
       { k: 'tauxTVA', l: 'TVA (%)', t: 'number' }, { k: 'datePaiement', l: 'Date de paiement', t: 'date' },
       { k: 'notes', l: 'Notes', t: 'textarea', full: true }
     ],
-    defaults: () => ({ numero: nextInvoice(), statut: 'Brouillon', date: today(), echeance: addDays(today(), 30), tauxTVA: 20, libelle: 'Honoraires de recherche immobilière' }),
+    defaults: () => ({ numero: nextInvoice(), statut: 'Brouillon', date: today(), echeance: addDays(today(), 30), tauxTVA: db.settings.tvaAgent, destinataire: db.settings.reseau, libelle: 'Commission sur vente' }),
     cols: [
-      { l: 'N°', v: f => `<b>${esc(f.numero)}</b>`, s: f => f.numero }, { l: 'Client', v: f => esc(cName(byId('contacts', f.contactId))) },
+      { l: 'N°', v: f => `<b>${esc(f.numero)}</b>`, s: f => f.numero }, { l: 'Libellé', v: f => esc(f.libelle) },
       { l: 'Date', v: f => fdate(f.date), s: f => f.date }, { l: 'Statut', v: f => pill(f.statut), s: f => f.statut },
       { l: 'HT', v: f => eur(num(f.montantTTC) / (1 + num(f.tauxTVA) / 100)), c: 'num' }, { l: 'TTC', v: f => `<b>${eur(f.montantTTC)}</b>`, c: 'num', s: f => num(f.montantTTC) }
     ],
     filters: [{ k: 'statut', o: FACT_STATUTS }],
-    tabs: f => [{ l: 'Imprimer', r: el => docsPanel(el, [['Facture (PDF / impression)', () => docFacture(f)]]) }]
+    tabs: f => [{ l: 'Imprimer', r: el => docsPanel(el, [['Facture / note d\'honoraires', () => docFacture(f)]]) }]
   }
 };
+function opCalc(o) {
+  const achat = num(o.prixAchat), revente = num(o.prixReventeReel || o.prixRevente);
+  const notaire = achat * num(o.tauxNotaire === undefined || o.tauxNotaire === '' ? db.settings.tauxNotaireMdB : o.tauxNotaire) / 100;
+  const cout = achat + notaire + num(o.travaux) + num(o.fraisFinanciers) + num(o.autresFrais) + num(o.fraisAgenceAchat);
+  const tva = o.tvaMarge === 'Oui' ? Math.max(0, (revente - achat) / 1.2 * 0.2) : 0;
+  const marge = revente - cout - tva - num(o.fraisAgenceRevente);
+  const mois = o.dateAchat && o.dateRevente ? Math.max(1, Math.round(daysBetween(o.dateAchat, o.dateRevente) / 30.4)) : null;
+  return { notaire, cout, tva, marge, roi: cout ? marge / cout * 100 : 0, mois, apport: cout - num(o.emprunt) };
+}
 function nextMandat() { const nums = db.mandats.map(m => parseInt(m.numero, 10)).filter(n => n > 0); return String((nums.length ? Math.max(...nums) : 0) + 1); }
 function nextInvoice() { const y = new Date().getFullYear(); const n = db.factures.filter(f => (f.numero || '').startsWith('F-' + y)).length + 1; return `F-${y}-${String(n).padStart(3, '0')}`; }
 
 /* ---------- Navigation ---------- */
 const NAV = [
-  ['dashboard', '📊', 'Tableau de bord'], ['inbox', '📥', 'Demandes web'], ['contacts', '👤', 'Contacts'], ['mandats', '📋', 'Mandats'],
-  ['biens', '🏠', 'Biens (pipeline)'], ['annonces', '📣', 'Annonces'], ['operations', '💼', 'Achat-revente'], ['taches', '📅', 'Agenda'], ['factures', '🧾', 'Honoraires'], ['reglages', '⚙️', 'Réglages']
+  ['dashboard', '📊', 'Tableau de bord'], ['inbox', '📥', 'Demandes web'],
+  ['-', '', 'Vendeurs'], ['prospects', '📞', 'Prospection'], ['estimations', '📐', 'Estimations'], ['mandats', '📋', 'Mandats de vente'], ['biens', '🏠', 'Portefeuille'], ['annonces', '📣', 'Annonces'],
+  ['-', '', 'Acquéreurs'], ['recherches', '🎯', 'Acquéreurs'], ['visites', '👁', 'Visites'], ['offres', '✍️', 'Offres'],
+  ['-', '', 'Ventes & suivi'], ['ventes', '🤝', 'Dossiers de vente'], ['taches', '📅', 'Agenda'], ['contacts', '👤', 'Contacts'], ['factures', '🧾', 'Commissions'],
+  ['-', '', ''], ['operations', '💼', 'Investissements perso'], ['reglages', '⚙️', 'Réglages']
 ];
 let current = 'dashboard';
 const viewState = {};
 function buildNav() {
-  $('#nav').innerHTML = NAV.map(([k, i, l]) => `<a href="#${k}" data-k="${k}"><span>${i}</span>${l}<span class="count" id="cnt-${k}" hidden></span></a>`).join('');
+  $('#nav').innerHTML = NAV.map(([k, i, l]) => k === '-' ? `<div class="nav-sep">${l}</div>` : `<a href="#${k}" data-k="${k}"><span>${i}</span>${l}<span class="count" id="cnt-${k}" hidden></span></a>`).join('');
 }
 function updateCounts() {
   const set = (k, n) => { const e = $('#cnt-' + k); if (e) { e.hidden = !n; e.textContent = n; } };
   set('inbox', inbox().length);
   set('taches', db.taches.filter(t => t.fait !== 'Fait' && t.date && t.date <= today()).length);
+  set('prospects', db.prospects.filter(p => p.relance && p.relance <= today() && !['Pas vendeur', 'Déjà vendu / agence', 'Transformé'].includes(p.statut)).length);
+  set('mandats', db.mandats.filter(crDue).length);
+  set('offres', db.offres.filter(o => ['Reçue', 'Contre-offre'].includes(o.statut)).length);
 }
 function go(k) { location.hash = k; }
 function route() {
@@ -341,9 +564,9 @@ function route() {
 
 /* ---------- Liste générique ---------- */
 function renderList(v, col) {
-  const E = ENT[col], st = viewState[col] ||= { q: '', f: {}, sort: null, dir: 1, mode: col === 'biens' ? 'kanban' : col === 'taches' ? 'cal' : 'table', month: today().slice(0, 7) };
-  const modes = col === 'biens' ? [['kanban', 'Pipeline'], ['table', 'Tableau']] : col === 'taches' ? [['cal', 'Calendrier'], ['table', 'Liste']] : null;
-  v.innerHTML = `<div class="page-head"><div><h1>${E.icon} ${E.title}</h1><p>${db[col].length} ${E.one}${db[col].length > 1 ? 's' : ''}</p></div>
+  const E = ENT[col], st = viewState[col] ||= { q: '', f: {}, sort: null, dir: 1, mode: E.kanban ? 'kanban' : col === 'taches' ? 'cal' : 'table', month: today().slice(0, 7) };
+  const modes = E.kanban ? [['kanban', 'Pipeline'], ['table', 'Tableau']] : col === 'taches' ? [['cal', 'Calendrier'], ['table', 'Liste']] : null;
+  v.innerHTML = `<div class="page-head"><div><h1>${E.icon} ${E.title}</h1><p>${db[col].length} ${E.one}${db[col].length > 1 ? 's' : ''}${E.sub ? ' · ' + esc(E.sub) : ''}</p></div>
     <div style="display:flex;gap:8px">${modes ? `<div class="seg">${modes.map(([k, l]) => `<button data-mode="${k}" class="${st.mode === k ? 'on' : ''}">${l}</button>`).join('')}</div>` : ''}
     ${col === 'mandats' ? '<button class="btn" id="registre">Registre des mandats</button>' : ''}<button class="btn" id="csv">Exporter CSV</button><button class="btn primary" id="add">+ ${E.one[0].toUpperCase() + E.one.slice(1)}</button></div></div>
     <div class="toolbar"><input type="search" id="q" placeholder="Filtrer…" value="${esc(st.q)}">
@@ -374,15 +597,13 @@ function renderList(v, col) {
     const ea = $('#e-add', el); if (ea) ea.onclick = e => { e.preventDefault(); openForm(col); };
   }
   function drawKanban(el, r) {
-    el.innerHTML = `<div class="kanban">${BIEN_STAGES.map(s => { const items = r.filter(b => b.etape === s);
-      return `<div class="col" data-stage="${esc(s)}"><h3>${esc(s)}<span>${items.length}</span></h3>${items.map(b => `<div class="kcard" draggable="true" data-id="${b.id}" style="border-color:${s === 'Écarté' ? 'var(--red)' : s === 'Acte signé' ? 'var(--navy)' : 'var(--sea)'}">
-        <b>${esc(LABEL.biens(b))}</b><small>${esc(b.commune || '')} · ${b.surface || '?'} m² · DPE ${esc(b.dpe || '?')}</small>
-        <div class="row"><span>${eur(b.prixNegocie || b.prix)}</span><span class="muted">${esc(b.source || '')}</span></div>
-        ${b.mandatId ? `<small style="margin-top:4px">→ ${esc(LABEL.mandats(byId('mandats', b.mandatId) || {}))}</small>` : ''}</div>`).join('')}</div>`; }).join('')}</div>`;
-    $$('.kcard', el).forEach(c => { c.onclick = () => openForm('biens', byId('biens', c.dataset.id)); c.ondragstart = e => e.dataTransfer.setData('text', c.dataset.id); });
+    const K = E.kanban;
+    el.innerHTML = `<div class="kanban">${K.stages.map(st => { const items = r.filter(x => x[K.key] === st);
+      return `<div class="col" data-stage="${esc(st)}"><h3>${esc(st)}<span>${items.length}</span></h3>${items.map(x => `<div class="kcard" draggable="true" data-id="${x.id}" style="border-color:${['Retiré', 'Perdu', 'Annulée'].includes(st) ? 'var(--red)' : ['Vendu', 'Acte signé', 'Mandat signé'].includes(st) ? 'var(--navy)' : 'var(--sea)'}">${E.kcard(x)}</div>`).join('')}</div>`; }).join('')}</div>`;
+    $$('.kcard', el).forEach(c => { c.onclick = () => openForm(col, byId(col, c.dataset.id)); c.ondragstart = e => e.dataTransfer.setData('text', c.dataset.id); });
     $$('.col', el).forEach(c => {
       c.ondragover = e => { e.preventDefault(); c.classList.add('drop'); }; c.ondragleave = () => c.classList.remove('drop');
-      c.ondrop = e => { e.preventDefault(); const b = byId('biens', e.dataTransfer.getData('text')); if (b) { b.etape = c.dataset.stage; log(b.vendeurId, 'Note', `Bien « ${LABEL.biens(b)} » → ${b.etape}`); save(); toast('Étape : ' + b.etape); draw(); } };
+      c.ondrop = e => { e.preventDefault(); const x = byId(col, e.dataTransfer.getData('text')); if (x) { x[K.key] = c.dataset.stage; stageHook(col, x); log(x.vendeurId || x.contactId, 'Note', `« ${LABEL[col](x)} » → ${x[K.key]}`); save(); toast(x[K.key]); draw(); } };
     });
   }
   draw();
@@ -416,11 +637,22 @@ function fieldHtml(f, val) {
   let input;
   if (f.t === 'select') input = `<select name="${f.k}">${f.o.map(o => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
   else if (f.t === 'textarea') input = `<textarea name="${f.k}" rows="3"${ph}>${esc(v)}</textarea>`;
+  else if (f.t === 'checks') { const sel = String(v).split('|'); input = `<div class="checks"><input type="hidden" name="${f.k}" value="">${f.o.map(o => `<label class="chk"><input type="checkbox" name="${f.k}" value="${esc(o)}" ${sel.includes(o) ? 'checked' : ''}> ${esc(o)}</label>`).join('')}</div>`; }
   else if (f.t === 'ref') input = `<select name="${f.k}"><option value="">—</option>${db[f.col].map(r => `<option value="${r.id}" ${r.id === v ? 'selected' : ''}>${esc(LABEL[f.col](r))}</option>`).join('')}</select>`;
   else input = `<input name="${f.k}" type="${f.t || 'text'}" value="${esc(v)}"${ph}${f.step ? ` step="${f.step}"` : f.t === 'number' ? ' step="any"' : ''}${f.list ? ` list="dl-${f.k}"` : ''}>${f.list ? `<datalist id="dl-${f.k}">${f.list.map(o => `<option value="${esc(o)}">`).join('')}</datalist>` : ''}`;
   return `<label class="${f.full ? 'full' : ''}">${esc(f.l)}${input}</label>`;
 }
-function formData(form) { const o = {}; new FormData(form).forEach((v, k) => o[k] = v); return o; }
+function formData(form) { const o = {}; new FormData(form).forEach((v, k) => { o[k] = k in o && v ? [o[k], v].filter(Boolean).join('|') : (o[k] || v); }); return o; }
+/* Effets automatiques quand une étape change (cohérence bien / mandat / annonce) */
+function stageHook(col, x) {
+  if (col === 'biens') { const m = byId('mandats', x.mandatId); const map = { 'Sous offre': 'Sous offre', 'Compromis': 'Compromis', 'Vendu': 'Vendu', 'Retiré': 'Retiré' };
+    if (m && map[x.etape]) m.statut = map[x.etape]; if (x.publie === 'Oui') x.statutAnnonce = { 'Sous offre': 'Sous offre', 'Compromis': 'Sous compromis', 'Vendu': 'Vendu' }[x.etape] || x.statutAnnonce; }
+  if (col === 'ventes') { const b = byId('biens', x.bienId), m = byId('mandats', x.mandatId);
+    if (['Compromis signé', 'Délai de rétractation', 'Conditions suspensives', 'Acte à signer'].includes(x.statut)) { if (b) { b.etape = 'Compromis'; stageHook('biens', b); } }
+    if (x.statut === 'Acte signé') { if (b) { b.etape = 'Vendu'; stageHook('biens', b); } if (m) m.statut = 'Vendu'; if (!x.dateActe) x.dateActe = today(); }
+    if (x.statut === 'Annulée' && b) { b.etape = 'En vente'; if (m) m.statut = 'En cours'; if (b.publie === 'Oui') b.statutAnnonce = 'À vendre'; } }
+  if (col === 'offres' && x.statut === 'Acceptée') { const b = byId('biens', x.bienId); if (b && ['En vente', 'Mandat à signer'].includes(b.etape)) { b.etape = 'Sous offre'; stageHook('biens', b); } }
+}
 function openForm(col, rec, defaults) {
   const E = ENT[col], isNew = !rec;
   const data = rec || { ...E.defaults(), ...(defaults || {}) };
@@ -431,7 +663,7 @@ function openForm(col, rec, defaults) {
     `<div data-pane="-1"><form class="form" id="ef">${E.fields.map(f => fieldHtml(f, data[f.k])).join('')}</form>
     ${E.live ? '<div id="live" class="mt"></div>' : ''}
     <div class="form-actions"><div>${isNew ? '' : '<button class="btn danger" id="del">Supprimer</button>'}</div><div style="display:flex;gap:8px">
-    ${col === 'contacts' && !isNew ? '<button class="btn" id="mk-mandat">+ Mandat</button><button class="btn" id="mk-task">+ Tâche</button>' : ''}
+    ${col === 'contacts' && !isNew ? '<button class="btn" id="mk-estim">+ Estimation</button><button class="btn" id="mk-mandat">+ Recherche</button><button class="btn" id="mk-task">+ Tâche</button>' : ''}
     <button class="btn" data-close>Annuler</button><button class="btn primary" id="sv">Enregistrer</button></div></div></div>` +
     tabs.map((t, i) => `<div data-pane="${i}" hidden></div>`).join('');
   const form = $('#ef', body);
@@ -447,22 +679,33 @@ function openForm(col, rec, defaults) {
     else {
       if (col === 'contacts' && rec.statut !== o.statut) log(rec.id, 'Note', `Statut : ${rec.statut} → ${o.statut}`);
       if (col === 'biens' && rec.etape !== o.etape) log(o.vendeurId, 'Note', `Bien « ${LABEL.biens(rec)} » → ${o.etape}`);
-      if (col === 'mandats' && rec.statut !== o.statut) log(o.contactId, 'Note', `Mandat « ${LABEL.mandats(rec)} » → ${o.statut}`);
-      Object.assign(rec, o);
+      if (col === 'mandats' && rec.statut !== o.statut) log(o.vendeurId, 'Note', `Mandat « ${LABEL.mandats(rec)} » → ${o.statut}`);
+      const changed = (E.kanban && rec[E.kanban.key] !== o[E.kanban.key]) || (col === 'offres' && rec.statut !== o.statut);
+      Object.assign(rec, o); if (changed) stageHook(col, rec);
     }
     save(); closeModal(); toast('Enregistré'); route();
   };
   const del = $('#del', body);
   if (del) del.onclick = () => { if (confirm('Supprimer définitivement ?')) { db[col] = db[col].filter(x => x !== rec); if (col === 'contacts') db.interactions = db.interactions.filter(i => i.contactId !== rec.id); save(); closeModal(); toast('Supprimé'); route(); } };
-  const mm = $('#mk-mandat', body); if (mm) mm.onclick = () => openForm('mandats', null, { contactId: rec.id, projet: rec.projet || 'Résidence principale', budgetMax: rec.budget, titre: `${rec.projet || 'Recherche'} — ${cName(rec)}` });
+  const mm = $('#mk-mandat', body); if (mm) mm.onclick = () => openForm('recherches', null, { contactId: rec.id, projet: rec.projet || 'Résidence principale', budgetMax: rec.budget, financement: rec.financement || 'Non vérifié', titre: `Recherche — ${cName(rec)}` });
+  const me = $('#mk-estim', body); if (me) me.onclick = () => openForm('estimations', null, { contactId: rec.id, titre: `Estimation — ${cName(rec)}`, adresse: rec.adresse || '' });
   const mt = $('#mk-task', body); if (mt) mt.onclick = () => openForm('taches', null, { contactId: rec.id, titre: 'Rappeler ' + cName(rec) });
   body.onclick = e => { const o = e.target.closest('[data-open]'); if (o) { const [c, id] = o.dataset.open.split(':'); openForm(c, byId(c, id)); } };
   $('#modal').hidden = false;
   setTimeout(() => { const f = form.querySelector('input,select'); if (isNew && f) f.focus(); }, 30);
 }
 function onCreate(col, r) {
-  if (col === 'mandats' && r.dateEcheance) db.taches.push({ id: uid(), created: new Date().toISOString(), titre: 'Point échéance mandat — ' + LABEL.mandats(r), type: 'Relance', fait: 'À faire', date: addDays(r.dateEcheance, -15), contactId: r.contactId, mandatId: r.id });
-  if (col === 'mandats') log(r.contactId, 'Note', 'Mandat créé : ' + LABEL.mandats(r));
+  const T = o => db.taches.push({ id: uid(), created: new Date().toISOString(), fait: 'À faire', ...o });
+  if (col === 'mandats') { if (r.dateEcheance) T({ titre: 'Échéance mandat ' + (r.numero || '') + ' — préparer le renouvellement', type: 'RDV vendeur', date: addDays(r.dateEcheance, -15), contactId: r.vendeurId, mandatId: r.id });
+    T({ titre: 'Compte-rendu vendeur — ' + LABEL.mandats(r), type: 'Compte-rendu vendeur', date: addDays(today(), num(db.settings.crJours)), contactId: r.vendeurId, mandatId: r.id });
+    const b = byId('biens', r.bienId); if (b) { b.mandatId = r.id; if (['Estimation', 'Mandat à signer'].includes(b.etape)) b.etape = 'En vente'; }
+    log(r.vendeurId, 'Note', 'Mandat signé : ' + LABEL.mandats(r)); }
+  if (col === 'estimations' && r.dateRdv) T({ titre: 'Estimation — ' + LABEL.estimations(r), type: 'Estimation', date: r.dateRdv, heure: r.heure, contactId: r.contactId, estimationId: r.id, lieu: [r.adresse, r.commune].filter(Boolean).join(', ') });
+  if (col === 'visites' && r.statut === 'Planifiée') { const b = byId('biens', r.bienId); T({ titre: 'Visite — ' + LABEL.biens(b || {}), type: 'Visite', date: r.date, heure: r.heure, contactId: r.acquereurId, bienId: r.bienId, lieu: b ? [b.adresse, b.commune].filter(Boolean).join(', ') : '' }); }
+  if (col === 'offres') { const b = byId('biens', r.bienId); log(r.acquereurId, 'Note', `Offre ${eur(r.montant)} sur ${LABEL.biens(b || {})}`); if (b) log(b.vendeurId, 'Note', `Offre reçue : ${eur(r.montant)}`); T({ titre: 'Transmettre l\'offre au vendeur — ' + LABEL.biens(b || {}), type: 'Appel', date: today(), contactId: b?.vendeurId, bienId: r.bienId }); stageHook('offres', r); }
+  if (col === 'ventes') { const d = venteDates(r); if (d.retract) T({ titre: 'Fin du délai de rétractation — ' + LABEL.ventes(r), type: 'Administratif', date: d.retract, venteId: r.id });
+    if (d.pret) T({ titre: 'Condition de prêt : vérifier l\'offre de prêt — ' + LABEL.ventes(r), type: 'Relance', date: addDays(d.pret, -7), contactId: r.acquereurId, venteId: r.id });
+    if (d.acte) T({ titre: 'Signature de l\'acte — ' + LABEL.ventes(r), type: 'Signature', date: d.acte, venteId: r.id }); stageHook('ventes', r); }
 }
 function closeModal() { $('#modal').hidden = true; }
 
@@ -480,70 +723,108 @@ function renderTimeline(el, c) {
     <div class="timeline">${items.map(i => `<div class="it"><b>${esc(i.type)}</b> — ${esc(i.resume)}<br><small>${new Date(i.date).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })}</small></div>`).join('') || '<p class="muted">Aucun échange enregistré.</p>'}</div>`;
   $('#int-f', el).onsubmit = e => { e.preventDefault(); const o = formData(e.target); log(c.id, o.type, o.resume); save(); renderTimeline(el, c); };
 }
-function renderMatching(el, m) {
-  const list = db.biens.map(b => ({ b, r: matches(m, b) })).filter(x => x.r).sort((a, c) => c.r.score - a.r.score);
-  el.innerHTML = `<p class="muted">Critères : ${esc(m.typeBien || '')} · ≤ ${eur(m.budgetMax)} (+10 % de marge de négo) · ${esc(m.secteurs || 'tous secteurs')} · ≥ ${m.surfaceMin || 0} m² · ≥ ${m.piecesMin || 0} p.</p>` +
-    (list.length ? `<ul class="list">${list.map(x => `<li><div class="grow"><b>${esc(LABEL.biens(x.b))}</b><br><small>${esc(x.b.commune || '')} · ${x.b.surface || '?'} m² · ${eur(x.b.prixNegocie || x.b.prix)} · ${esc(x.b.etape)}</small></div>
-      <span class="pill green">${x.r.score} %</span><button class="btn sm" data-propose="${x.b.id}">${x.b.mandatId === m.id ? '✓ Proposé' : 'Proposer'}</button><button class="btn sm" data-open="biens:${x.b.id}">Ouvrir</button></li>`).join('')}</ul>` : '<p>Aucun bien en base ne correspond pour l\'instant.</p>');
-  $$('[data-propose]', el).forEach(b => b.onclick = () => { const bien = byId('biens', b.dataset.propose); bien.mandatId = m.id; if (BIEN_STAGES.indexOf(bien.etape) < 3) bien.etape = 'Proposé au client'; log(m.contactId, 'Note', 'Bien proposé : ' + LABEL.biens(bien)); save(); toast('Bien proposé au client'); renderMatching(el, m); });
+
+/* ---------- Rapprochements ---------- */
+function renderMatching(el, r) {
+  const list = db.biens.map(b => ({ b, x: matches(r, b) })).filter(x => x.x).sort((a, c) => c.x.score - a.x.score);
+  const c = byId('contacts', r.contactId);
+  el.innerHTML = `<p class="muted">Critères : ${esc(r.typeBien || '')} · ≤ ${eur(r.budgetMax)} · ${esc(r.secteurs || 'tous secteurs')} · ≥ ${r.surfaceMin || 0} m² · ≥ ${r.piecesMin || 0} p.</p>` +
+    (list.length ? `<ul class="list">${list.map(x => `<li><div class="grow"><b>${esc(LABEL.biens(x.b))}</b><br><small>${esc(x.b.commune || '')} · ${x.b.surface || '?'} m² · ${eur(x.b.prix)} · ${esc(x.b.etape)}</small></div>
+      <span class="pill green">${x.x.score} %</span><button class="btn sm" data-propose="${x.b.id}">Proposer</button><button class="btn sm" data-visit="${x.b.id}">+ Visite</button><button class="btn sm" data-open="biens:${x.b.id}">Ouvrir</button></li>`).join('')}</ul>` : '<p>Aucun bien du portefeuille ne correspond pour l\'instant. Pensez à la prospection ciblée sur ses secteurs.</p>');
+  $$('[data-propose]', el).forEach(bt => bt.onclick = () => { const b = byId('biens', bt.dataset.propose); log(r.contactId, 'Note', 'Bien proposé : ' + LABEL.biens(b));
+    const txt = `Bonjour ${c?.prenom || ''},\n\nUn bien correspond à votre recherche : ${LABEL.biens(b)} à ${b.commune || ''}, ${b.surface || '?'} m², ${eur(b.prix)}.\n${b.publie === 'Oui' ? siteUrl(b) + '\n' : ''}\nSouhaitez-vous le visiter ?\n\n${db.settings.nom}\n${db.settings.tel}`;
+    navigator.clipboard?.writeText(txt).catch(() => {}); save(); toast('Proposition notée — message copié (SMS / e-mail)'); });
+  $$('[data-visit]', el).forEach(bt => bt.onclick = () => openForm('visites', null, { bienId: bt.dataset.visit, acquereurId: r.contactId, date: addDays(today(), 1) }));
+}
+function renderBuyersFor(el, b) {
+  const list = db.recherches.filter(r => r.statut === 'Active').map(r => ({ r, x: matches(r, b) })).filter(x => x.x).sort((a, c) => c.x.score - a.x.score);
+  el.innerHTML = list.length ? `<p class="muted">${list.length} acquéreur(s) à contacter en priorité — idéal avant même la publication.</p><ul class="list">${list.map(x => { const c = byId('contacts', x.r.contactId) || {}; return `<li><div class="grow"><b>${esc(cName(c))}</b><br><small>${esc(x.r.projet || '')} · ≤ ${eur(x.r.budgetMax)} · ${esc(x.r.financement || '')}</small></div><span class="pill green">${x.x.score} %</span>${telLink(c.telephone)}<button class="btn sm" data-visit="${c.id}">+ Visite</button><button class="btn sm" data-open="recherches:${x.r.id}">Ouvrir</button></li>`; }).join('')}</ul>` : '<p class="muted">Aucune recherche active ne correspond. Publiez l\'annonce et créez des alertes sur le site.</p>';
+  $$('[data-visit]', el).forEach(bt => bt.onclick = () => openForm('visites', null, { bienId: b.id, acquereurId: bt.dataset.visit, date: addDays(today(), 1) }));
+}
+/* Compte-rendu vendeur : synthèse automatique des visites et offres depuis le dernier compte-rendu */
+function renderCR(el, m) {
+  const b = byId('biens', m.bienId) || {}, v = byId('contacts', m.vendeurId) || {}, since = lastCR(m) || '0000';
+  const vis = db.visites.filter(x => x.bienId === b.id && x.statut === 'Effectuée' && (x.date || '') >= since.slice(0, 10));
+  const off = db.offres.filter(x => x.bienId === b.id && (x.date || '') >= since.slice(0, 10));
+  const totalVis = db.visites.filter(x => x.bienId === b.id && x.statut === 'Effectuée').length;
+  const txt = `Bonjour ${v.prenom || ''},\n\nVoici le point sur la commercialisation de votre bien (${LABEL.biens(b)}) depuis le ${fdate(since.slice(0, 10)) || 'début du mandat'} :\n\n` +
+    `• ${vis.length} visite(s) sur la période (${totalVis} au total)\n` + vis.map(x => `   – ${fdate(x.date)} : ${x.avis || 'avis à venir'}${x.prixPercu ? ', prix jugé ' + x.prixPercu.toLowerCase() : ''}${x.retour ? ' — « ' + x.retour + ' »' : ''}`).join('\n') +
+    `\n• ${off.length} offre(s) reçue(s)${off.length ? ' : ' + off.map(o => eur(o.montant) + ' (' + o.statut.toLowerCase() + ')').join(', ') : ''}\n` +
+    `• Annonce ${b.publie === 'Oui' ? 'en ligne sur mon site' + (b.datePublication ? ' depuis le ' + fdate(b.datePublication) : '') : 'en préparation'}\n\nMon analyse : \n\nProchaines actions : \n\nJe reste à votre disposition,\n${db.settings.nom}\n${db.settings.tel}`;
+  el.innerHTML = `<p class="muted">Dernier compte-rendu : <b>${fdate(lastCR(m)) || 'aucun'}</b>${crDue(m) ? ' — <span class="late">à envoyer (rythme : tous les ' + db.settings.crJours + ' jours)</span>' : ''}</p>
+    <textarea id="cr-txt" rows="14" style="width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px">${esc(txt)}</textarea>
+    <div class="toolbar mt"><button class="btn" id="cr-copy">📋 Copier</button>${v.email ? `<a class="btn" id="cr-mail" href="mailto:${esc(v.email)}?subject=${encodeURIComponent('Point sur la vente de votre bien')}&body=${encodeURIComponent(txt)}">✉️ Ouvrir l'e-mail</a>` : ''}${v.telephone ? `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${esc(String(v.telephone).replace(/\D/g, '').replace(/^0/, '33'))}?text=${encodeURIComponent(txt)}">💬 WhatsApp</a>` : ''}<button class="btn primary" id="cr-done">✓ Marquer comme envoyé</button><button class="btn" id="cr-pdf">🖨 Rapport PDF</button></div>`;
+  $('#cr-copy', el).onclick = () => navigator.clipboard.writeText($('#cr-txt', el).value).then(() => toast('Copié'));
+  $('#cr-done', el).onclick = () => { db.interactions.push({ id: uid(), contactId: m.vendeurId, mandatId: m.id, type: 'Compte-rendu', resume: 'Compte-rendu vendeur envoyé — ' + LABEL.biens(b), date: new Date().toISOString() }); save(); toast('Compte-rendu enregistré'); renderCR(el, m); };
+  $('#cr-pdf', el).onclick = () => docRapport(m);
 }
 
 /* ---------- Tableau de bord ---------- */
 function renderDashboard(v) {
-  const y = String(new Date().getFullYear());
-  const leadsNew = db.contacts.filter(c => ['Nouveau', 'À qualifier'].includes(c.statut)).length + inbox().length;
-  const mActifs = db.mandats.filter(m => ['Actif', 'Offre en cours', 'Compromis'].includes(m.statut));
-  const pipeHono = mActifs.reduce((s, m) => s + honoraires(m), 0);
-  const encaisse = db.factures.filter(f => f.statut === 'Payée' && (f.datePaiement || f.date || '').startsWith(y)).reduce((s, f) => s + num(f.montantTTC), 0);
-  const attente = db.factures.filter(f => f.statut === 'Envoyée').reduce((s, f) => s + num(f.montantTTC), 0);
-  const opsEnCours = db.operations.filter(o => !['Vendu', 'Abandonné'].includes(o.statut));
-  const margePrev = opsEnCours.reduce((s, o) => s + opCalc(o).marge, 0);
-  const margeReal = db.operations.filter(o => o.statut === 'Vendu' && (o.dateRevente || '').startsWith(y)).reduce((s, o) => s + opCalc(o).marge, 0);
+  const y = String(new Date().getFullYear()), mo = today().slice(0, 7), s = db.settings;
+  const enVente = db.biens.filter(b => ['En vente', 'Sous offre'].includes(b.etape));
+  const mActifs = db.mandats.filter(m => ['En cours', 'Sous offre', 'Compromis'].includes(m.statut));
+  const exclu = mActifs.filter(m => m.typeMandat === 'Exclusif').length;
+  const mandatsMois = db.mandats.filter(m => (m.dateSignature || '').startsWith(mo)).length;
+  const dossiers = db.ventes.filter(x => !['Acte signé', 'Annulée'].includes(x.statut));
+  const comPrev = dossiers.reduce((a, x) => a + commission(x.honoraires), 0);
+  const comReal = db.ventes.filter(x => x.statut === 'Acte signé' && (venteDates(x).acte || '').startsWith(y)).reduce((a, x) => a + commission(x.honoraires), 0);
+  const portefeuilleHono = mActifs.reduce((a, m) => a + honoraires(m), 0);
+  const estimOuvertes = db.estimations.filter(e => !['Mandat signé', 'Perdu'].includes(e.statut));
+  const tauxTransfo = (() => { const done = db.estimations.filter(e => ['Mandat signé', 'Perdu'].includes(e.statut)); return done.length ? done.filter(e => e.statut === 'Mandat signé').length / done.length * 100 : 0; })();
   const tasks = db.taches.filter(t => t.fait !== 'Fait' && t.date && t.date <= addDays(today(), 7)).sort((a, b) => (a.date + (a.heure || '')).localeCompare(b.date + (b.heure || '')));
-  const echeances = db.mandats.filter(m => ['Actif', 'Offre en cours'].includes(m.statut) && m.dateEcheance && m.dateEcheance <= addDays(today(), 30)).sort((a, b) => a.dateEcheance.localeCompare(b.dateEcheance));
-  const relances = db.contacts.filter(c => c.relance && c.relance <= today() && !['Perdu', 'Client'].includes(c.statut));
-  const stageCount = BIEN_STAGES.map(s => [s, db.biens.filter(b => b.etape === s).length]); const maxS = Math.max(1, ...stageCount.map(x => x[1]));
-  const srcCount = SOURCES.map(s => [s, db.contacts.filter(c => c.source === s && ['Acheteur', 'Investisseur', 'Vendeur'].includes(c.type)).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]); const maxSrc = Math.max(1, ...srcCount.map(x => x[1]));
-  const conv = (() => { const leads = db.contacts.filter(c => ['Acheteur', 'Investisseur'].includes(c.type)).length; const signed = db.mandats.length; return leads ? signed / leads * 100 : 0; })();
-  const recent = db.interactions.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
+  const visitesJ = db.visites.filter(x => x.statut === 'Planifiée' && x.date >= today() && x.date <= addDays(today(), 7)).sort((a, b) => (a.date + (a.heure || '')).localeCompare(b.date + (b.heure || '')));
+  const alertes = [];
+  db.mandats.filter(crDue).forEach(m => alertes.push([`Compte-rendu à envoyer — ${LABEL.mandats(m)}`, 'mandats:' + m.id, 'amber']));
+  db.mandats.filter(m => m.statut === 'En cours' && m.dateEcheance && m.dateEcheance <= addDays(today(), 21)).forEach(m => alertes.push([`Mandat ${m.numero || ''} : échéance ${fdate(m.dateEcheance)} — prévoir le renouvellement`, 'mandats:' + m.id, late(m.dateEcheance) ? 'red' : 'amber']));
+  dossiers.forEach(x => { const d = venteDates(x); [['Fin de rétractation', d.retract], ['Condition de prêt', d.pret], ['Acte', d.acte]].forEach(([l, dt]) => { if (dt && dt >= today() && dt <= addDays(today(), 14)) alertes.push([`${l} le ${fdate(dt)} — ${LABEL.ventes(x)}`, 'ventes:' + x.id, 'blue']); }); });
+  db.offres.filter(o => ['Reçue', 'Contre-offre', 'Transmise au vendeur'].includes(o.statut)).forEach(o => alertes.push([`Offre ${eur(o.montant)} en attente — ${LABEL.biens(byId('biens', o.bienId) || {})}`, 'offres:' + o.id, late(o.validite) ? 'red' : 'blue']));
+  db.estimations.filter(e => e.statut === 'Avis remis' && e.dateRemise && daysBetween(e.dateRemise, today()) >= 7).forEach(e => alertes.push([`Relancer après avis de valeur — ${LABEL.estimations(e)}`, 'estimations:' + e.id, 'amber']));
+  db.biens.filter(b => b.etape === 'En vente' && b.publie !== 'Oui').forEach(b => alertes.push([`Bien en vente non publié sur le site — ${LABEL.biens(b)}`, 'biens:' + b.id, '']));
+  const relances = [...db.contacts.filter(c => c.relance && c.relance <= today() && !['Perdu', 'Client'].includes(c.statut)).map(c => [cName(c), 'contacts:' + c.id, c.relance]),
+    ...db.prospects.filter(p => p.relance && p.relance <= today() && ['À appeler', 'Appelé — à rappeler'].includes(p.statut)).map(p => ['📞 ' + LABEL.prospects(p), 'prospects:' + p.id, p.relance])];
+  const funnel = [['Propriétaires prospectés', db.prospects.length], ['Estimations', db.estimations.length], ['Mandats', db.mandats.length], ['Offres acceptées', db.offres.filter(o => o.statut === 'Acceptée').length], ['Actes signés', db.ventes.filter(x => x.statut === 'Acte signé').length]];
+  const maxF = Math.max(1, ...funnel.map(f => f[1]));
+  const srcCount = SOURCES.map(x => [x, db.contacts.filter(c => c.source === x && ['Vendeur', 'Acquéreur', 'Investisseur'].includes(c.type)).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]); const maxSrc = Math.max(1, ...srcCount.map(x => x[1]));
   const hello = new Date().getHours() < 18 ? 'Bonjour' : 'Bonsoir';
-  v.innerHTML = `<div class="page-head"><div><h1>${hello}${db.settings.nom ? ' ' + esc(db.settings.nom.split(' ')[0]) : ''} 👋</h1><p>${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p></div></div>
-  ${db.settings.demo ? `<div class="panel" style="background:var(--amber-l);border-color:#f0d9a8;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span>Le CRM contient des <b>données de démonstration</b>. Videz-les avant de saisir vos vrais clients.</span><button class="btn" id="clear-demo">Vider la démo</button></div>` : ''}
+  const bar = (val, obj) => `<div class="bar" style="margin-top:6px"><i style="width:${Math.min(100, obj ? val / obj * 100 : 0)}%"></i></div>`;
+  v.innerHTML = `<div class="page-head"><div><h1>${hello}${s.nom ? ' ' + esc(s.nom.split(' ')[0]) : ''} 👋</h1><p>${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })} · ${inbox().length ? `<a href="#inbox"><b>${inbox().length} nouvelle(s) demande(s) web</b></a>` : 'aucune nouvelle demande web'}</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-q="prospects">+ Propriétaire</button><button class="btn" data-q="estimations">+ Estimation</button><button class="btn" data-q="visites">+ Visite</button><button class="btn primary" data-q="offres">+ Offre</button></div></div>
+  ${s.demo ? `<div class="panel" style="background:var(--amber-l);border-color:#f0d9a8;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span>Le CRM contient des <b>données de démonstration</b> (vos 6 biens actuels + clients fictifs). Videz-les avant de saisir vos vrais clients.</span><button class="btn" id="clear-demo">Vider la démo</button></div>` : ''}
   <div class="grid g4">
-    <div class="panel kpi"><div class="lbl">Leads à traiter</div><div class="val">${leadsNew}</div><div class="sub">${inbox().length} demande(s) web non importée(s)</div></div>
-    <div class="panel kpi"><div class="lbl">Mandats en cours</div><div class="val">${mActifs.length}</div><div class="sub">${eur(pipeHono)} d'honoraires potentiels</div></div>
-    <div class="panel kpi"><div class="lbl">Honoraires encaissés ${y}</div><div class="val">${eur(encaisse)}</div><div class="sub">${eur(attente)} en attente de paiement</div></div>
-    <div class="panel kpi"><div class="lbl">Marge achat-revente</div><div class="val">${eur(margePrev)}</div><div class="sub">prévisionnelle · ${eur(margeReal)} réalisée en ${y}</div></div>
-  </div>
-  <div class="panel mt"><h2>Chiffre d'affaires — 12 derniers mois</h2>${caChart()}</div>
-  <div class="grid g3 mt">
-    <div class="panel"><h2>Agenda des 7 prochains jours</h2><ul class="list">${tasks.slice(0, 8).map(t => `<li><input type="checkbox" data-done="${t.id}"><div class="grow" data-open="taches:${t.id}" style="cursor:pointer"><b>${esc(t.titre)}</b><br><small class="${t.date < today() ? 'late' : ''}">${t.date === today() ? 'Aujourd\'hui' : fdate(t.date)} ${esc(t.heure || '')} · ${esc(t.type)}</small></div></li>`).join('') || '<li class="muted">Rien de prévu 🎉</li>'}</ul></div>
-    <div class="panel"><h2>À relancer</h2><ul class="list">${relances.map(c => `<li data-open="contacts:${c.id}" style="cursor:pointer"><div class="grow"><b>${esc(cName(c))}</b><br><small class="late">Relance prévue le ${fdate(c.relance)}</small></div>${pill(c.statut)}</li>`).join('')}
-      ${echeances.map(m => `<li data-open="mandats:${m.id}" style="cursor:pointer"><div class="grow"><b>${esc(LABEL.mandats(m))}</b><br><small class="${m.dateEcheance < today() ? 'late' : ''}">Mandat : échéance ${fdate(m.dateEcheance)}</small></div></li>`).join('') || (relances.length ? '' : '<li class="muted">Aucune relance en retard.</li>')}</ul></div>
-    <div class="panel"><h2>Pipeline des biens</h2><div class="bars">${stageCount.map(([s, n]) => `<div class="r"><span>${esc(s)}</span><div class="bar"><i style="width:${n / maxS * 100}%;${s === 'Écarté' ? 'background:var(--red)' : ''}"></i></div><b class="right">${n}</b></div>`).join('')}</div></div>
+    <div class="panel kpi"><div class="lbl">Mandats actifs</div><div class="val">${mActifs.length}</div><div class="sub">${exclu} exclusif(s) · ${eur(portefeuilleHono)} d'honoraires en portefeuille</div></div>
+    <div class="panel kpi"><div class="lbl">Mandats signés ce mois</div><div class="val">${mandatsMois} <small style="font-size:.9rem;color:var(--muted)">/ ${s.objectifMandats}</small></div>${bar(mandatsMois, s.objectifMandats)}<div class="sub">Estimations en cours : ${estimOuvertes.length} · transformation ${pct(tauxTransfo)}</div></div>
+    <div class="panel kpi"><div class="lbl">Ventes en cours</div><div class="val">${dossiers.length}</div><div class="sub">${eur(comPrev)} de commissions à venir (HT)</div></div>
+    <div class="panel kpi"><div class="lbl">Commissions ${y}</div><div class="val">${eur(comReal)}</div>${bar(comReal, s.objectifCA)}<div class="sub">objectif ${eur(s.objectifCA)} HT</div></div>
   </div>
   <div class="grid g3 mt">
-    <div class="panel"><h2>Origine des clients</h2><div class="bars">${srcCount.map(([s, n]) => `<div class="r"><span>${esc(s)}</span><div class="bar"><i style="width:${n / maxSrc * 100}%;background:var(--gold)"></i></div><b class="right">${n}</b></div>`).join('') || '<p class="muted">Pas encore de données.</p>'}</div>
-      <p class="muted mt">Taux de transformation lead → mandat : <b>${pct(conv)}</b></p></div>
-    <div class="panel"><h2>Opérations en cours</h2><ul class="list">${opsEnCours.map(o => { const c = opCalc(o); return `<li data-open="operations:${o.id}" style="cursor:pointer"><div class="grow"><b>${esc(o.titre)}</b><br><small>${esc(o.statut)} · revient ${eur(c.cout)}</small></div><b style="color:${c.marge >= 0 ? 'var(--sea)' : 'var(--red)'}">${eur(c.marge)}</b></li>`; }).join('') || '<li class="muted">Aucune opération.</li>'}</ul></div>
-    <div class="panel"><h2>Activité récente</h2><div class="timeline">${recent.map(i => `<div class="it"><b>${esc(cName(byId('contacts', i.contactId)))}</b> — ${esc(i.resume)}<br><small>${new Date(i.date).toLocaleDateString('fr-FR')}</small></div>`).join('') || '<p class="muted">Aucune activité.</p>'}</div></div>
-  </div>`;
+    <div class="panel"><h2>⚡ À traiter</h2><ul class="list">${alertes.slice(0, 10).map(([t, o, c]) => `<li data-open="${o}" style="cursor:pointer"><span class="pill ${c}" style="min-width:8px;padding:4px"></span><div class="grow">${esc(t)}</div></li>`).join('') || '<li class="muted">Rien d\'urgent 🎉</li>'}</ul></div>
+    <div class="panel"><h2>Agenda des 7 prochains jours</h2><ul class="list">${visitesJ.slice(0, 5).map(x => `<li data-open="visites:${x.id}" style="cursor:pointer"><div class="grow"><b>👁 Visite — ${esc(LABEL.biens(byId('biens', x.bienId) || {}))}</b><br><small>${x.date === today() ? 'Aujourd\'hui' : fdate(x.date)} ${esc(x.heure || '')} · ${esc(cName(byId('contacts', x.acquereurId)))}</small></div></li>`).join('')}
+      ${tasks.slice(0, 8).map(t => `<li><input type="checkbox" data-done="${t.id}"><div class="grow" data-open="taches:${t.id}" style="cursor:pointer"><b>${esc(t.titre)}</b><br><small class="${late(t.date) ? 'late' : ''}">${t.date === today() ? 'Aujourd\'hui' : fdate(t.date)} ${esc(t.heure || '')} · ${esc(t.type)}</small></div></li>`).join('') || (visitesJ.length ? '' : '<li class="muted">Rien de prévu.</li>')}</ul></div>
+    <div class="panel"><h2>À relancer</h2><ul class="list">${relances.slice(0, 10).map(([n, o, d]) => `<li data-open="${o}" style="cursor:pointer"><div class="grow"><b>${esc(n)}</b><br><small class="late">prévu le ${fdate(d)}</small></div></li>`).join('') || '<li class="muted">Aucune relance en retard.</li>'}</ul></div>
+  </div>
+  <div class="grid g3 mt">
+    <div class="panel"><h2>Portefeuille en vente</h2><ul class="list">${enVente.slice(0, 8).map(b => { const n = db.visites.filter(x => x.bienId === b.id && x.statut === 'Effectuée').length, d = b.datePublication ? daysBetween(b.datePublication, today()) : null; return `<li data-open="biens:${b.id}" style="cursor:pointer"><div class="grow"><b>${esc(LABEL.biens(b))}</b><br><small>${eur(b.prix)} · ${n} visite(s)${d !== null ? ' · en ligne depuis ' + d + ' j' : ''}</small></div>${pill(b.etape)}</li>`; }).join('') || '<li class="muted">Aucun bien en vente.</li>'}</ul></div>
+    <div class="panel"><h2>Entonnoir commercial</h2><div class="bars">${funnel.map(([l, n]) => `<div class="r"><span>${l}</span><div class="bar"><i style="width:${n / maxF * 100}%"></i></div><b class="right">${n}</b></div>`).join('')}</div></div>
+    <div class="panel"><h2>Origine des clients</h2><div class="bars">${srcCount.map(([x, n]) => `<div class="r"><span>${esc(x)}</span><div class="bar"><i style="width:${n / maxSrc * 100}%;background:var(--gold)"></i></div><b class="right">${n}</b></div>`).join('') || '<p class="muted">Pas encore de données.</p>'}</div></div>
+  </div>
+  <div class="panel mt"><h2>Commissions — 12 derniers mois</h2>${caChart()}</div>`;
   $$('[data-done]', v).forEach(cb => cb.onchange = () => { byId('taches', cb.dataset.done).fait = 'Fait'; save(); toast('Tâche terminée'); renderDashboard(v); });
   $$('[data-open]', v).forEach(x => x.onclick = () => { const [c, id] = x.dataset.open.split(':'); openForm(c, byId(c, id)); });
-  const cd = $('#clear-demo', v); if (cd) cd.onclick = () => { if (confirm('Supprimer toutes les données de démonstration ? Vos réglages sont conservés.')) { const s = db.settings; db = emptyDb(); db.settings = { ...s, demo: false }; save(); route(); } };
+  $$('[data-q]', v).forEach(b => b.onclick = () => openForm(b.dataset.q));
+  const cd = $('#clear-demo', v); if (cd) cd.onclick = () => { if (confirm('Supprimer toutes les données de démonstration ? Vos réglages sont conservés.')) { const st = db.settings; db = emptyDb(); db.settings = { ...st, demo: false }; save(); route(); } };
 }
-
 function caChart() {
   const months = []; const d0 = new Date(); d0.setDate(1);
   for (let i = 11; i >= 0; i--) { const d = new Date(d0.getFullYear(), d0.getMonth() - i, 1); months.push(d.toLocaleDateString('sv-SE').slice(0, 7)); }
-  const hono = months.map(m => db.factures.filter(f => f.statut === 'Payée' && (f.datePaiement || f.date || '').startsWith(m)).reduce((s, f) => s + num(f.montantTTC) / (1 + num(f.tauxTVA) / 100), 0));
-  const marge = months.map(m => db.operations.filter(o => o.statut === 'Vendu' && (o.dateRevente || '').startsWith(m)).reduce((s, o) => s + Math.max(0, opCalc(o).marge), 0));
-  const max = Math.max(1, ...months.map((_, i) => hono[i] + marge[i]));
-  const total = hono.reduce((a, b) => a + b, 0) + marge.reduce((a, b) => a + b, 0);
-  return `<div style="display:flex;gap:6px;align-items:flex-end;height:150px;padding-top:10px">${months.map((m, i) => `<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%" title="${m} — honoraires HT ${eur(hono[i])} · marge ${eur(marge[i])}">
-    <div style="background:var(--gold);height:${marge[i] / max * 100}%;border-radius:4px 4px 0 0"></div><div style="background:var(--sea);height:${hono[i] / max * 100}%;${marge[i] ? '' : 'border-radius:4px 4px 0 0'}"></div></div>`).join('')}</div>
+  const real = months.map(m => db.ventes.filter(x => x.statut === 'Acte signé' && (venteDates(x).acte || '').startsWith(m)).reduce((a, x) => a + commission(x.honoraires), 0));
+  const prev = months.map(m => db.ventes.filter(x => !['Acte signé', 'Annulée'].includes(x.statut) && (venteDates(x).acte || '').startsWith(m)).reduce((a, x) => a + commission(x.honoraires), 0));
+  const max = Math.max(1, ...months.map((_, i) => real[i] + prev[i]));
+  const total = real.reduce((a, b) => a + b, 0);
+  return `<div style="display:flex;gap:6px;align-items:flex-end;height:150px;padding-top:10px">${months.map((m, i) => `<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%" title="${m} — encaissé ${eur(real[i])} · prévu ${eur(prev[i])}">
+    <div style="background:var(--gold);opacity:.6;height:${prev[i] / max * 100}%;border-radius:4px 4px 0 0"></div><div style="background:var(--sea);height:${real[i] / max * 100}%;${prev[i] ? '' : 'border-radius:4px 4px 0 0'}"></div></div>`).join('')}</div>
     <div style="display:flex;gap:6px;font-size:.72rem;color:var(--muted)">${months.map(m => `<span style="flex:1;text-align:center">${new Date(m + '-01').toLocaleDateString('fr-FR', { month: 'short' })}</span>`).join('')}</div>
-    <p class="muted" style="margin:10px 0 0"><span style="color:var(--sea)">■</span> Honoraires HT encaissés &nbsp; <span style="color:var(--gold)">■</span> Marges achat-revente réalisées &nbsp;—&nbsp; Total : <b>${eur(total)}</b></p>`;
+    <p class="muted" style="margin:10px 0 0"><span style="color:var(--sea)">■</span> Commissions sur actes signés &nbsp; <span style="color:var(--gold)">■</span> Prévues (dossiers en cours) &nbsp;—&nbsp; Total signé : <b>${eur(total)}</b> HT</p>`;
 }
 
 /* ---------- Demandes web ---------- */
@@ -554,47 +835,47 @@ async function removeInbox(i) {
   else { all.splice(i, 1); localStorage.setItem('cci_inbox', JSON.stringify(all)); }
   updateCounts();
 }
+const leadKind = l => l.type === 'vendeur' ? (/estimation/i.test(l.message || '') ? 'Estimation en ligne' : 'Vendeur') : l.annonce_id || l.annonce_ref ? (/visite/i.test(l.message || '') ? 'Demande de visite' : 'Question sur un bien') : l.type === 'investisseur' ? 'Investisseur' : /alerte/i.test(l.message || '') ? 'Alerte e-mail' : 'Acquéreur';
 async function renderInbox(v) {
   await refreshInbox();
   const list = inbox();
-  v.innerHTML = `<div class="page-head"><div><h1>📥 Demandes web</h1><p>Formulaires reçus depuis le site. Importez-les comme contacts.</p></div>
-    <button class="btn" id="manual">Saisir une demande reçue par e-mail</button></div>
-    ${MODE === 'server' ? '' : `<div class="panel" style="margin-bottom:18px;background:var(--blue-l);border-color:#c9dcf0"><b>Mode local :</b> seules les demandes envoyées depuis ce navigateur apparaissent ici. Lancez le CRM avec le serveur (<code>node server.js</code>, voir README) pour recevoir toutes les demandes du site en direct.</div>`}
-    ${list.length ? `<div class="table-wrap"><table><thead><tr><th>Reçu le</th><th>Type</th><th>Nom</th><th>Coordonnées</th><th>Projet</th><th></th></tr></thead><tbody>
-    ${list.map((l, i) => `<tr><td>${new Date(l.recu).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</td><td>${esc(l.type)}</td><td><b>${esc(l.prenom)} ${esc(l.nom)}</b></td><td>${esc(l.email)}<br>${esc(l.telephone)}</td>
-    <td>${l.annonce_ref ? `<span class="pill blue">Annonce ${esc(l.annonce_ref)}</span><br>` : ''}${l.budget ? eur(l.budget) + ' · ' : ''}${esc(l.type_bien || l.commune_bien || '')}<br><small class="muted">${esc(l.message || '')}</small></td>
-    <td class="right"><button class="btn sm primary" data-imp="${i}">Importer</button> <button class="btn sm danger" data-rm="${i}">✕</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="panel empty">Aucune nouvelle demande.</div>'}`;
+  v.innerHTML = `<div class="page-head"><div><h1>📥 Demandes web</h1><p>Formulaires du site : un clic crée le contact et la suite logique (estimation, visite ou recherche) avec une tâche de rappel.</p></div>
+    <button class="btn" id="manual">Saisir une demande reçue autrement</button></div>
+    ${MODE === 'server' ? '' : `<div class="panel" style="margin-bottom:18px;background:var(--blue-l);border-color:#c9dcf0"><b>Mode local :</b> seules les demandes envoyées depuis ce navigateur apparaissent ici. Les autres arrivent par e-mail (Netlify Forms). Lancez le CRM avec le serveur (<code>node server.js</code>, voir README) pour tout recevoir en direct.</div>`}
+    ${list.length ? `<div class="table-wrap"><table><thead><tr><th>Reçu le</th><th>Nature</th><th>Nom</th><th>Coordonnées</th><th>Détail</th><th></th></tr></thead><tbody>
+    ${list.map((l, i) => `<tr><td>${new Date(l.recu).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</td><td>${pill(leadKind(l))}</td><td><b>${esc(l.prenom)} ${esc(l.nom)}</b></td><td>${esc(l.email)}<br>${telLink(l.telephone)}</td>
+    <td>${l.annonce_ref ? `<span class="pill blue">Bien ${esc(l.annonce_ref)}</span><br>` : ''}${l.budget ? esc(l.budget) + ' · ' : ''}${esc([l.type_bien, l.commune_bien, l.surface && l.surface + ' m²', l.secteurs].filter(Boolean).join(' · '))}<br><small class="muted">${esc(l.message || '')}</small></td>
+    <td class="right" style="white-space:nowrap"><button class="btn sm primary" data-imp="${i}">Traiter</button> <button class="btn sm danger" data-rm="${i}">✕</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="panel empty">Aucune nouvelle demande.</div>'}`;
   $$('[data-imp]', v).forEach(b => b.onclick = async () => {
-    const all = inbox(), l = all[+b.dataset.imp];
-    const type = l.type === 'vendeur' ? 'Vendeur' : l.type === 'investisseur' ? 'Investisseur' : 'Acheteur';
-    const c = { id: uid(), created: new Date().toISOString(), type, statut: 'Nouveau', source: 'Site web', prenom: l.prenom, nom: l.nom, email: l.email, telephone: l.telephone, rgpd: 'Oui',
-      projet: type === 'Investisseur' ? 'Investissement locatif' : type === 'Acheteur' ? 'Résidence principale' : '', budget: l.budget || '', relance: today(),
-      notes: [l.message, l.secteurs && 'Secteurs : ' + l.secteurs, l.type_bien && 'Type : ' + l.type_bien, l.commune_bien && 'Bien à vendre : ' + l.commune_bien + (l.surface ? ' · ' + l.surface + ' m²' : '')].filter(Boolean).join('\n') };
-    const annonce = l.annonce_id && byId('biens', l.annonce_id);
-    if (annonce) c.notes = `Demande sur l'annonce ${annonce.ref || ''} « ${LABEL.biens(annonce)} »\n` + c.notes;
-    const dup = db.contacts.find(x => (l.email && x.email === l.email) || (l.telephone && x.telephone === l.telephone));
-    if (dup && confirm(`${cName(dup)} existe déjà avec ces coordonnées. Ajouter la demande à sa fiche plutôt que créer un doublon ?`)) {
-      log(dup.id, 'Note', 'Nouvelle demande web : ' + (c.notes || '').replace(/\n/g, ' · ')); dup.relance = today();
-      db.taches.push({ id: uid(), created: new Date().toISOString(), titre: 'Rappeler ' + cName(dup) + ' (nouvelle demande web)', type: 'Appel', fait: 'À faire', date: today(), contactId: dup.id });
-    } else {
-      db.contacts.push(c); log(c.id, 'Note', 'Demande reçue via le site web' + (annonce ? ' (annonce ' + (annonce.ref || '') + ')' : ''));
-      db.taches.push({ id: uid(), created: new Date().toISOString(), titre: 'Rappeler ' + cName(c) + ' (demande web)', type: 'Appel', fait: 'À faire', date: today(), contactId: c.id });
-    }
-    await removeInbox(+b.dataset.imp); save(); toast('Contact créé + tâche de rappel'); renderInbox(v);
+    const all = inbox(), l = all[+b.dataset.imp], kind = leadKind(l), now = new Date().toISOString();
+    const type = l.type === 'vendeur' ? 'Vendeur' : l.type === 'investisseur' ? 'Investisseur' : 'Acquéreur';
+    const bien = (l.annonce_id && byId('biens', l.annonce_id)) || (l.annonce_ref && db.biens.find(x => x.ref === l.annonce_ref));
+    let c = db.contacts.find(x => (l.email && x.email === l.email) || (l.telephone && x.telephone && x.telephone.replace(/\D/g, '') === String(l.telephone).replace(/\D/g, '')));
+    if (c && !confirm(`${cName(c)} existe déjà avec ces coordonnées. Rattacher la demande à sa fiche (OK) ou créer un nouveau contact (Annuler) ?`)) c = null;
+    if (!c) { c = { id: uid(), created: now, type, statut: 'Nouveau', source: 'Site web', prenom: l.prenom, nom: l.nom, email: l.email, telephone: l.telephone, rgpd: 'Oui', projet: type === 'Investisseur' ? 'Investissement locatif' : type === 'Acquéreur' ? 'Résidence principale' : '', budget: num(String(l.budget || '').replace(/\s/g, '')) || '' }; db.contacts.push(c); }
+    c.relance = today(); log(c.id, 'Note', `Demande web (${kind}) : ${l.message || ''}`);
+    let next = null;
+    if (type === 'Vendeur') { const e = { id: uid(), created: now, ...ENT.estimations.defaults(), contactId: c.id, type: l.type_bien || 'Maison', commune: l.commune_bien || '', surface: l.surface || '', titre: `${l.type_bien || 'Bien'} — ${l.commune_bien || ''} (${cName(c)})`, notes: l.message || '' };
+      const m = /Fourchette indicative affichée : ([^.]+)/.exec(l.message || ''); if (m) e.notes += '\nFourchette vue en ligne : ' + m[1];
+      db.estimations.push(e); next = ['estimations', e]; }
+    else if (bien) { const dm = /créneau souhaité : (.+)$/.exec(l.message || ''); const vi = { id: uid(), created: now, ...ENT.visites.defaults(), bienId: bien.id, acquereurId: c.id, date: addDays(today(), 1), retour: dm ? 'Créneau demandé en ligne : ' + dm[1] : '' }; db.visites.push(vi); next = ['visites', vi]; }
+    else if (!/alerte/i.test(l.message || '')) { const r = { id: uid(), created: now, ...ENT.recherches.defaults(), contactId: c.id, titre: 'Recherche ' + cName(c), typeBien: TYPES_BIEN.includes(l.type_bien) ? l.type_bien : 'Indifférent', budgetMax: num(String(l.budget || '').replace(/\s/g, '')) || '', secteurs: l.secteurs || '', criteres: l.message || '', projet: type === 'Investisseur' ? 'Investissement locatif' : 'Résidence principale' }; db.recherches.push(r); next = ['recherches', r]; }
+    db.taches.push({ id: uid(), created: now, titre: `Rappeler ${cName(c)} — ${kind}`, type: 'Appel', fait: 'À faire', date: today(), contactId: c.id, bienId: bien?.id });
+    await removeInbox(+b.dataset.imp); save(); toast('Contact + ' + (next ? ENT[next[0]].one : 'tâche') + ' créés'); renderInbox(v);
+    if (next) openForm(next[0], next[1]);
   });
   $$('[data-rm]', v).forEach(b => b.onclick = async () => { if (!confirm('Supprimer cette demande ?')) return; await removeInbox(+b.dataset.rm); renderInbox(v); });
   $('#manual', v).onclick = () => openForm('contacts', null, { source: 'Site web' });
 }
-
 /* ---------- Réglages ---------- */
 function renderSettings(v) {
   const s = db.settings;
-  const F = [['societe', 'Nom commercial'], ['nom', 'Votre nom'], ['adresse', 'Adresse'], ['tel', 'Téléphone'], ['email', 'E-mail'], ['siret', 'SIRET'], ['carteT', 'Carte professionnelle T n°'], ['garantie', 'Garantie financière'], ['rcp', 'Assurance RCP']];
-  const H = [['pctRP', 'Honoraires résidence principale (%)'], ['minRP', 'Minimum RP (€ TTC)'], ['pctInvest', 'Honoraires investissement (%)'], ['minInvest', 'Minimum investissement (€ TTC)'], ['dureeMandat', 'Durée de mandat par défaut (mois)'], ['tauxNotaireMdB', 'Frais de notaire marchand de biens (%)']];
+  const F = [['societe', 'Nom commercial'], ['nom', 'Votre nom'], ['statut', 'Statut'], ['rsac', 'RSAC'], ['reseau', 'Réseau (mandant)'], ['adresse', 'Adresse'], ['tel', 'Téléphone'], ['email', 'E-mail'], ['siret', 'SIRET'], ['carteT', 'Carte professionnelle du réseau n°'], ['garantie', 'Garantie financière (réseau)'], ['rcp', 'Assurance RCP']];
+  const H = [['pctHono', 'Honoraires par défaut (% du prix FAI)'], ['minHono', 'Honoraires minimum (€ TTC)'], ['tauxReversion', 'Part des honoraires HT reversée par le réseau (%)'], ['tvaAgent', 'Votre TVA sur commissions (%) — 0 si franchise'], ['dureeMandat', 'Durée de mandat par défaut (mois)'], ['crJours', 'Compte-rendu vendeur tous les … jours'], ['objectifMandats', 'Objectif mandats / mois'], ['objectifCA', 'Objectif commissions / an (€ HT)']];
   v.innerHTML = `<div class="page-head"><div><h1>⚙️ Réglages</h1><p>Identité, barème, sécurité et sauvegardes</p></div></div>
   <div class="grid g2" style="align-items:start">
-    <div class="panel"><h2>Société (apparaît sur les documents)</h2><form class="form" id="sf">${F.map(([k, l]) => `<label>${l}<input name="${k}" value="${esc(s[k])}"></label>`).join('')}</form>
-    <h2 class="mt">Barème d'honoraires</h2><form class="form" id="hf">${H.map(([k, l]) => `<label>${l}<input type="number" step="any" name="${k}" value="${esc(s[k])}"></label>`).join('')}</form>
+    <div class="panel"><h2>Identité (apparaît sur les documents)</h2><form class="form" id="sf">${F.map(([k, l]) => `<label>${l}<input name="${k}" value="${esc(s[k])}"></label>`).join('')}</form>
+    <h2 class="mt">Honoraires, commissions et objectifs</h2><p class="muted small">Vérifiez la part de reversion et le barème avec votre contrat réseau : les valeurs par défaut sont des exemples.</p><form class="form" id="hf">${H.map(([k, l]) => `<label>${l}<input type="number" step="any" name="${k}" value="${esc(s[k])}"></label>`).join('')}</form>
     <div class="form-actions"><span></span><button class="btn primary" id="s-save">Enregistrer</button></div></div>
     <div>
       <div class="panel" style="margin-bottom:18px"><h2>Mode de fonctionnement</h2>${MODE === 'server' ? '<p>☁ <b>Mode serveur</b> : données partagées entre vos appareils, sauvegarde automatique quotidienne sur le serveur, annonces publiées en direct.</p><button class="btn" id="logout">Se déconnecter</button>' : '<p>💻 <b>Mode local</b> : données enregistrées dans ce navigateur uniquement. Pour travailler sur plusieurs appareils et publier les annonces en direct, lancez le serveur (voir README).</p>'}</div>
@@ -639,58 +920,79 @@ function printDoc(title, html) {
     table{width:100%;border-collapse:collapse;margin:10px 0}td,th{border:1px solid #bbb;padding:6px 8px;text-align:left}.sig{display:flex;justify-content:space-between;margin-top:50px}.sig div{width:45%;border-top:1px solid #999;padding-top:6px;font-size:12px;height:90px}
     .small{font-size:11px;color:#555}.r{text-align:right}@media print{.np{display:none}}</style></head><body>
     <div class="np" style="text-align:right"><button onclick="print()">Imprimer / PDF</button></div>
-    <div class="head"><div><b>${esc(s.societe)}</b><br>${esc(s.adresse)}<br>${esc(s.tel)} · ${esc(s.email)}</div><div class="r">SIRET ${esc(s.siret || '[à compléter]')}<br>Carte T n° ${esc(s.carteT || '[à compléter]')}<br>Garantie : ${esc(s.garantie || '[à compléter]')}<br>RCP : ${esc(s.rcp || '[à compléter]')}</div></div>
+    <div class="head"><div><b>${esc(s.societe)}</b><br>${esc(s.adresse)}<br>${esc(s.tel)} · ${esc(s.email)}</div><div class="r">${esc(s.statut || '')} · RSAC ${esc(s.rsac || '[à compléter]')}<br>Mandataire de ${esc(s.reseau || '[réseau]')}<br>Carte professionnelle (réseau) n° ${esc(s.carteT || '[à compléter]')}<br>Garantie : ${esc(s.garantie || '[à compléter]')} · RCP : ${esc(s.rcp || '[à compléter]')}</div></div>
     <h1>${esc(title)}</h1>${html}</body></html>`);
   w.document.close();
 }
 const line = (l, v) => `<tr><th style="width:40%">${esc(l)}</th><td>${v}</td></tr>`;
 function docMandat(m) {
-  const c = byId('contacts', m.contactId) || {}, s = db.settings;
-  const invest = ['Investissement locatif', 'Achat-revente (marchand)'].includes(m.projet);
-  const p = m.honoPct || (invest ? s.pctInvest : s.pctRP), min = m.honoMin || (invest ? s.minInvest : s.minRP);
-  printDoc('Mandat de recherche ' + (m.exclusif === 'Oui' ? 'exclusif' : 'simple'), `
-  <p>Entre les soussignés :</p><p><b>Le mandant :</b> ${esc(cName(c))}, demeurant ${esc(c.adresse || '……………………')}, tél. ${esc(c.telephone || '')}, e-mail ${esc(c.email || '')}.</p>
-  <p><b>Le mandataire :</b> ${esc(s.societe)}, ${esc(s.adresse)}, titulaire de la carte professionnelle n° ${esc(s.carteT || '……')}.</p>
-  <h2>1. Objet</h2><p>Le mandant charge le mandataire de rechercher, en vue de son acquisition, un bien répondant aux caractéristiques suivantes :</p>
-  <table>${line('Projet', esc(m.projet))}${line('Type de bien', esc(m.typeBien))}${line('Budget', (m.budgetMin ? eur(m.budgetMin) + ' à ' : 'jusqu\'à ') + eur(m.budgetMax) + ' (frais de notaire en sus)')}${line('Secteurs', esc(m.secteurs || ''))}${line('Surface / pièces minimum', (m.surfaceMin || '–') + ' m² / ' + (m.piecesMin || '–') + ' pièces')}${line('Critères', esc(m.criteres || '').replace(/\n/g, '<br>'))}</table>
-  <h2>2. Missions</h2><p>Recherche active (annonces, réseau, off-market), présélection et visites, compte-rendu, assistance à la négociation et à la rédaction de l'offre, suivi jusqu'à l'acte authentique.</p>
-  <h2>3. Durée</h2><p>Le présent mandat prend effet le ${fdate(m.dateSignature)} pour une durée irrévocable de ${s.dureeMandat} mois, soit jusqu'au ${fdate(m.dateEcheance)}. ${m.exclusif === 'Oui' ? 'Il est consenti à titre exclusif.' : ''} Passé cette période, il pourra être dénoncé à tout moment par lettre recommandée avec un préavis de 15 jours.</p>
-  <h2>4. Rémunération</h2><p>En cas de réalisation de l'acquisition d'un bien présenté par le mandataire, le mandant versera des honoraires de <b>${String(p).replace('.', ',')} % TTC</b> du prix net vendeur, avec un minimum de <b>${eur(min)} TTC</b>, exigibles le jour de la signature de l'acte authentique. Aucune somme n'est due avant cette date (art. 6 loi n° 70-9 du 2 janvier 1970).</p>
-  <h2>5. Rétractation</h2><p>Si le mandat est signé hors établissement ou à distance, le mandant dispose d'un délai de rétractation de 14 jours (art. L.221-18 du Code de la consommation). Formulaire de rétractation joint.</p>
-  <h2>6. Données personnelles & médiation</h2><p class="small">Données traitées conformément au RGPD pour l'exécution du mandat. En cas de litige, le mandant peut recourir gratuitement au médiateur de la consommation : [à compléter]. Mandat inscrit au registre des mandats sous le n° ______.</p>
-  <p>Fait à Cherbourg-en-Cotentin, le ${fdate(today())}, en deux exemplaires.</p>
+  const v = byId('contacts', m.vendeurId) || {}, b = byId('biens', m.bienId) || {}, s = db.settings, c = mandatCalc(m);
+  printDoc('Mandat de vente ' + (m.typeMandat || '').toLowerCase(), `
+  <p class="small">Modèle de travail pré-rempli : utilisez le modèle officiel fourni par votre réseau pour la signature.</p>
+  <p><b>Le mandant :</b> ${esc(cName(v))}, demeurant ${esc(v.adresse || '……………………')}, tél. ${esc(v.telephone || '')}.</p>
+  <p><b>Le mandataire :</b> ${esc(s.reseau)}, titulaire de la carte professionnelle n° ${esc(s.carteT || '……')}, représentée par ${esc(s.nom)}, ${esc(s.statut)}, RSAC ${esc(s.rsac)}.</p>
+  <h2>1. Bien à vendre</h2><table>${line('Désignation', esc(LABEL.biens(b)))}${line('Adresse', esc([b.adresse, b.commune].filter(Boolean).join(', ')))}${line('Surface / pièces', (b.surface || '–') + ' m² / ' + (b.pieces || '–'))}${line('DPE', esc(b.dpe || '–'))}</table>
+  <h2>2. Prix et honoraires</h2><table>${line('Prix de vente honoraires inclus', eur(c.prix))}${line('Honoraires TTC', eur(c.hono) + ' à la charge de l\'' + (m.charge === 'Vendeur' ? 'vendeur' : 'acquéreur') + (m.charge !== 'Vendeur' ? ' (soit ' + pct(c.pctNet) + ' du prix hors honoraires)' : ''))}${line('Net vendeur', eur(c.net))}</table>
+  <h2>3. Durée</h2><p>Mandat ${esc((m.typeMandat || '').toLowerCase())} consenti le ${fdate(m.dateSignature)}, irrévocable jusqu'au ${fdate(m.dateEcheance)}, puis reconduit et résiliable à tout moment avec un préavis de 15 jours par lettre recommandée.</p>
+  <h2>4. Engagements du mandataire</h2><p>Diffusion de l'annonce, organisation des visites avec bons de visite, compte-rendu au mandant au moins tous les ${s.crJours} jours, transmission écrite de toute offre, assistance jusqu'à l'acte authentique.</p>
+  <h2>5. Rétractation</h2><p>Mandat signé hors établissement : délai de rétractation de 14 jours (art. L.221-18 du Code de la consommation), formulaire joint.</p>
+  <p class="small">Mandat inscrit au registre des mandats sous le n° ${esc(m.numero || '____')}. Aucune somme n'est due avant la signature de l'acte authentique (loi n° 70-9 du 2 janvier 1970).</p>
   <div class="sig"><div>Le mandant<br><span class="small">« Bon pour mandat »</span></div><div>Le mandataire</div></div>`);
 }
-function docBonVisite(b) {
-  const m = b.mandatId && byId('mandats', b.mandatId), c = m && byId('contacts', m.contactId);
-  printDoc('Bon de visite', `<p>Je soussigné(e) <b>${esc(c ? cName(c) : '……………………………')}</b> reconnais avoir visité, par l'intermédiaire de ${esc(db.settings.societe)}, le bien suivant :</p>
-  <table>${line('Bien', esc(LABEL.biens(b)))}${line('Adresse', esc([b.adresse, b.commune].filter(Boolean).join(', ')))}${line('Surface / pièces', (b.surface || '–') + ' m² / ' + (b.pieces || '–'))}${line('Prix annoncé', eur(b.prix))}${line('Date de visite', fdate(b.dateVisite || today()))}</table>
-  <p>Je m'engage à ne pas traiter l'acquisition de ce bien directement ou par un autre intermédiaire, sans en informer ${esc(db.settings.societe)}, pendant la durée de mon mandat de recherche.</p>
-  <div class="sig"><div>Le visiteur</div><div>${esc(db.settings.societe)}</div></div>`);
+function docAvenant(m) {
+  const v = byId('contacts', m.vendeurId) || {}, c = mandatCalc(m);
+  printDoc('Avenant au mandat n° ' + (m.numero || ''), `<p>Entre ${esc(cName(v))} (le mandant) et ${esc(db.settings.reseau)}, représentée par ${esc(db.settings.nom)}, il est convenu de modifier le mandat n° ${esc(m.numero || '')} du ${fdate(m.dateSignature)} comme suit :</p>
+  <table>${line('Nouveau prix de vente honoraires inclus', eur(c.prix))}${line('Honoraires TTC', eur(c.hono))}${line('Net vendeur', eur(c.net))}</table><p>Les autres clauses du mandat demeurent inchangées.</p>
+  <p>Fait à Cherbourg-en-Cotentin, le ${fdate(today())}.</p><div class="sig"><div>Le mandant</div><div>Le mandataire</div></div>`);
 }
-function docOffre(b) {
-  const m = b.mandatId && byId('mandats', b.mandatId), c = m && byId('contacts', m.contactId);
+function docAvisValeur(e) {
+  const c = byId('contacts', e.contactId) || {}, s = num(e.surface);
+  const comps = String(e.comparables || '').split('\n').map(x => x.trim()).filter(Boolean);
+  printDoc('Avis de valeur', `<p>À l'attention de <b>${esc(cName(c))}</b> — ${fdate(e.dateRemise || today())}</p>
+  <h2>Le bien</h2><table>${line('Type', esc(e.type))}${line('Adresse', esc([e.adresse, e.commune].filter(Boolean).join(', ')))}${line('Surface habitable', (e.surface || '–') + ' m²')}${line('Pièces', e.pieces || '–')}${e.terrain ? line('Terrain', e.terrain + ' m²') : ''}${line('DPE', esc(e.dpe || '–'))}${line('État général', esc(e.etat || '–'))}</table>
+  <h2>Analyse</h2><p>${esc(e.arguments || '—').replace(/\n/g, '<br>')}</p>
+  ${comps.length ? `<h2>Ventes comparables</h2><table>${comps.map(x => `<tr><td>${esc(x)}</td></tr>`).join('')}</table><p class="small">Sources : base DVF (données publiques des valeurs foncières), ventes du réseau et connaissance du marché local.</p>` : ''}
+  <h2>Valeur estimée</h2><table>${line('Fourchette de valeur', eur(e.prixBas) + ' à ' + eur(e.prixHaut) + (s ? ` (${eur(e.prixBas / s)} à ${eur(e.prixHaut / s)} / m²)` : ''))}${line('Prix de présentation conseillé', '<b>' + eur(e.prixConseille) + '</b> honoraires inclus')}</table>
+  <p class="small">Le présent avis de valeur ne constitue pas une expertise au sens de la Charte de l'expertise en évaluation immobilière. Il est établi à partir des éléments déclarés et constatés lors de la visite, et de l'état du marché à la date indiquée.</p>
+  <div class="sig"><div></div><div>${esc(db.settings.nom)}<br><span class="small">${esc(db.settings.tel)} · ${esc(db.settings.email)}</span></div></div>`);
+}
+function docRapport(m) {
+  const b = byId('biens', m.bienId) || {}, v = byId('contacts', m.vendeurId) || {};
+  const vis = db.visites.filter(x => x.bienId === b.id && x.statut === 'Effectuée').sort((a, c) => (a.date || '').localeCompare(c.date || ''));
+  const off = db.offres.filter(x => x.bienId === b.id);
+  const avis = VISITE_AVIS.slice(1).map(a => [a, vis.filter(x => x.avis === a).length]).filter(x => x[1]);
+  printDoc('Rapport d\'activité — ' + LABEL.biens(b), `<p>À l'attention de <b>${esc(cName(v))}</b> — situation au ${fdate(today())}</p>
+  <table>${line('Mandat', esc(LABEL.mandats(m)) + ' — ' + esc(m.typeMandat || ''))}${line('Prix affiché', eur(m.prix || b.prix))}${line('En ligne depuis', b.datePublication ? fdate(b.datePublication) + ' (' + daysBetween(b.datePublication, today()) + ' jours)' : '—')}${line('Visites réalisées', vis.length)}${line('Offres reçues', off.length)}</table>
+  ${avis.length ? `<h2>Ressenti des visiteurs</h2><table>${avis.map(([a, n]) => line(a, n)).join('')}</table>` : ''}
+  <h2>Détail des visites</h2><table><tr><th>Date</th><th>Avis</th><th>Prix jugé</th><th>Commentaire</th></tr>${vis.map(x => `<tr><td>${fdate(x.date)}</td><td>${esc(x.avis || '')}</td><td>${esc(x.prixPercu || '')}</td><td>${esc(x.retour || '')}</td></tr>`).join('') || '<tr><td colspan="4">Aucune visite pour le moment.</td></tr>'}</table>
+  ${off.length ? `<h2>Offres</h2><table><tr><th>Date</th><th>Montant</th><th>Financement</th><th>Statut</th></tr>${off.map(o => `<tr><td>${fdate(o.date)}</td><td>${eur(o.montant)}</td><td>${esc(o.financement || '')}</td><td>${esc(o.statut)}</td></tr>`).join('')}</table>` : ''}
+  <h2>Analyse et recommandations</h2><p style="min-height:80px">……………………………………………………………………………</p>`);
+}
+function docBonVisite(x) {
+  const b = byId('biens', x.bienId) || {}, c = byId('contacts', x.acquereurId);
+  printDoc('Bon de visite', `<p>Je soussigné(e) <b>${esc(c ? cName(c) : '……………………………')}</b>${c?.telephone ? ', tél. ' + esc(c.telephone) : ''}, reconnais avoir visité le ${fdate(x.date || today())}${x.heure ? ' à ' + esc(x.heure) : ''}, par l'intermédiaire de ${esc(db.settings.nom)} (${esc(db.settings.reseau)}), le bien suivant :</p>
+  <table>${line('Référence', esc(b.ref || ''))}${line('Bien', esc(LABEL.biens(b)))}${line('Adresse', esc([b.adresse, b.commune].filter(Boolean).join(', ')))}${line('Prix honoraires inclus', eur(b.prix))}</table>
+  <p>Je m'engage à ne pas traiter l'acquisition de ce bien directement avec le propriétaire ou par l'intermédiaire d'un tiers, pendant la durée du mandat et ses suites.</p>
+  <div class="sig"><div>Le visiteur</div><div>Le conseiller</div></div>`);
+}
+function docOffre(o) {
+  const b = byId('biens', o.bienId) || {}, c = byId('contacts', o.acquereurId);
   printDoc('Offre d\'achat', `<p>Je soussigné(e) <b>${esc(c ? cName(c) : '……………………………')}</b>, demeurant ${esc(c?.adresse || '……………………')},</p>
-  <p>déclare faire une offre ferme d'achat pour le bien suivant :</p><table>${line('Bien', esc(LABEL.biens(b)))}${line('Adresse', esc([b.adresse, b.commune].filter(Boolean).join(', ')))}${line('Prix affiché', eur(b.prix))}</table>
-  <p>au prix de <b>${eur(b.prixNegocie || b.prix)}</b> net vendeur (${numToWords(num(b.prixNegocie || b.prix))} euros), frais de notaire en sus.</p>
-  <h2>Conditions suspensives</h2><p>☐ Obtention d'un prêt de ______ € sur ___ ans, au taux maximum de ___ % · ☐ Absence de servitude grevant le bien · ☐ Autre : __________</p>
-  <p>Cette offre est valable jusqu'au ${fdate(addDays(today(), 7))} à 18h. En cas d'acceptation, un compromis de vente sera signé chez le notaire sous 30 jours.</p>
+  <p>déclare faire une offre d'achat pour le bien suivant :</p><table>${line('Référence', esc(b.ref || ''))}${line('Bien', esc(LABEL.biens(b)))}${line('Adresse', esc([b.adresse, b.commune].filter(Boolean).join(', ')))}${line('Prix affiché honoraires inclus', eur(b.prix))}</table>
+  <p>au prix de <b>${eur(o.montant)}</b> honoraires inclus (${numToWords(num(o.montant))} euros), frais de notaire en sus.</p>
+  <h2>Financement</h2><p>${esc(o.financement || '')}${o.apport ? ' — apport personnel : ' + eur(o.apport) : ''}</p>
+  <h2>Conditions</h2><p>${esc(o.conditions || 'Obtention d\'un prêt de ______ € sur ___ ans au taux maximum de ___ %.').replace(/\n/g, '<br>')}</p>
+  <p>Offre valable jusqu'au ${fdate(o.validite)} à 18 h. En cas d'acceptation, un compromis sera signé chez le notaire.</p>
   <p class="small">Conformément à l'article 1589-1 du Code civil, aucun versement ne peut être exigé ni effectué à l'occasion de cette offre.</p>
   <div class="sig"><div>L'acquéreur<br><span class="small">Date et signature</span></div><div>Le vendeur — « Bon pour acceptation »</div></div>`);
 }
 function docFiche(b) {
-  const prix = num(b.prixNegocie || b.prix);
   const ph0 = photosOf(b)[0];
-  printDoc('Fiche bien — ' + LABEL.biens(b), `${ph0 ? `<img src="${esc(new URL(ph0, location.href).href)}" style="width:100%;max-height:320px;object-fit:cover;border-radius:6px">` : ''}
-  <table>${line('Commune', esc(b.commune))}${line('Type', esc(b.type))}${line('Surface', (b.surface || '–') + ' m²' + (b.terrain ? ' · terrain ' + b.terrain + ' m²' : ''))}${line('Pièces', b.pieces || '–')}${line('DPE', esc(b.dpe || '–'))}
-  ${line('Prix affiché', eur(b.prix))}${b.prixNegocie ? line('Prix négociable estimé', eur(b.prixNegocie)) : ''}${line('Prix au m²', b.surface ? eur(prix / b.surface) : '–')}${b.travauxEstimes ? line('Travaux estimés', eur(b.travauxEstimes)) : ''}
-  ${b.loyerEstime ? line('Loyer estimé', eur(b.loyerEstime) + ' / mois — rendement brut ' + pct(b.loyerEstime * 12 / (prix + num(b.travauxEstimes)) * 100)) : ''}</table>
-  <h2>Points forts</h2><p>${esc(b.pointsForts || '—').replace(/\n/g, '<br>')}</p><h2>Points de vigilance</h2><p>${esc(b.pointsFaibles || '—').replace(/\n/g, '<br>')}</p><h2>Compte-rendu de visite</h2><p>${esc(b.notes || '—').replace(/\n/g, '<br>')}</p>`);
-}
-function factureFromMandat(m) {
-  let f = db.factures.find(x => x.mandatId === m.id);
-  if (!f) { f = { id: uid(), created: new Date().toISOString(), ...ENT.factures.defaults(), contactId: m.contactId, mandatId: m.id, montantTTC: Math.round(honoraires(m)), libelle: 'Honoraires — ' + LABEL.mandats(m) }; db.factures.push(f); save(); toast('Facture ' + f.numero + ' créée'); }
-  docFacture(f);
+  printDoc('Fiche — ' + LABEL.biens(b), `${ph0 ? `<img src="${esc(new URL(ph0, location.href).href)}" style="width:100%;max-height:320px;object-fit:cover;border-radius:6px">` : ''}
+  <table>${line('Référence', esc(b.ref || ''))}${line('Commune', esc(b.commune))}${line('Type', esc(b.type))}${line('Surface', (b.surface || '–') + ' m²' + (b.terrain ? ' · terrain ' + b.terrain + ' m²' : ''))}${line('Pièces / chambres', (b.pieces || '–') + ' / ' + (b.chambres || '–'))}${line('DPE / GES', esc(b.dpe || '–') + ' / ' + esc(b.ges || '–'))}
+  ${line('Prix honoraires inclus', '<b>' + eur(b.prixVente || b.prix) + '</b>')}${line('Honoraires', esc(b.honorairesAnnonce || ''))}${line('Prix au m²', b.surface ? eur(num(b.prixVente || b.prix) / b.surface) : '–')}</table>
+  <h2>Description</h2><p>${esc(b.annonceDescription || b.pointsForts || '—').replace(/\n/g, '<br>')}</p>
+  <p class="small">${esc(db.settings.nom)} — ${esc(db.settings.tel)} · ${esc(db.settings.email)} · Les informations sur les risques auxquels ce bien est exposé sont disponibles sur georisques.gouv.fr</p>`);
 }
 function docFacture(f) {
   const c = byId('contacts', f.contactId) || {}, ttc = num(f.montantTTC), ht = ttc / (1 + num(f.tauxTVA) / 100);
@@ -723,7 +1025,10 @@ const ANNONCE_FIELDS = [
   { k: 'annonceDescription', l: 'Description', t: 'textarea', full: true },
   { k: 'photos', l: 'Photos (une URL par ligne — la 1re est la photo principale)', t: 'textarea', full: true }
 ];
-function nextRef() { const n = db.biens.map(b => parseInt(String(b.ref || '').replace(/\D/g, ''), 10)).filter(x => x > 0); return 'CCI-' + String((n.length ? Math.max(...n) : 100) + 1); }
+/* Mention légale des honoraires dans l'annonce (arrêté du 10 janvier 2017) */
+function annonceHono(b) { const m = byId('mandats', b.mandatId); if (!m) return 'Prix honoraires d\'agence inclus — détail sur demande.'; const c = mandatCalc({ ...m, prix: m.prix || b.prix });
+  return m.charge === 'Vendeur' ? 'Honoraires à la charge du vendeur.' : `Prix ${eur(c.prix)} honoraires inclus, dont ${pct(c.pctNet)} TTC à la charge de l'acquéreur (prix hors honoraires : ${eur(c.net)}).`; }
+function nextRef() { const n = db.biens.map(b => parseInt(String(b.ref || '').replace(/\D/g, ''), 10)).filter(x => x > 0); return 'IO-' + String((n.length ? Math.max(...n) : 100) + 1); }
 const photosOf = b => String(b.photos || b.photo || '').split(/\n+/).map(x => x.trim()).filter(Boolean);
 function genDescription(b) {
   const t = (b.type || 'bien').toLowerCase(), parts = [];
@@ -744,7 +1049,7 @@ function portalText(b) {
 function siteUrl(b) { return new URL('../annonce/?id=' + encodeURIComponent(b.id), location.href).href; }
 function renderAnnonceTab(el, b) {
   if (!b.ref) b.ref = nextRef();
-  const d = { publie: 'Non', statutAnnonce: 'À vendre', datePublication: today(), honorairesAnnonce: 'Honoraires à la charge du vendeur', exclusiviteAnnonce: 'Non', prixVente: b.prix, annonceTitre: b.titre, photos: b.photo || '', ...b };
+  const d = { publie: 'Non', statutAnnonce: 'À vendre', datePublication: today(), honorairesAnnonce: annonceHono(b), exclusiviteAnnonce: (byId('mandats', b.mandatId) || {}).typeMandat === 'Exclusif' ? 'Oui' : 'Non', prixVente: b.prix, annonceTitre: b.titre, photos: b.photo || '', ...b };
   el.innerHTML = `<form class="form" id="af">${ANNONCE_FIELDS.map(f => fieldHtml(f, d[f.k])).join('')}</form>
     <div class="toolbar mt">
       ${MODE === 'server' ? '<label class="btn">📷 Ajouter des photos<input type="file" id="ph-up" accept="image/*" multiple hidden></label>' : '<span class="muted">Mode local : collez des liens d\'images (ou lancez le serveur pour envoyer des photos).</span>'}
@@ -791,7 +1096,7 @@ function renderAnnonces(v) {
   $$('[data-af]', v).forEach(b => b.onclick = () => { st.f = b.dataset.af; renderAnnonces(v); });
   $$('[data-b]', v).forEach(x => x.onclick = () => { openForm('biens', byId('biens', x.dataset.b)); setTimeout(() => $('.tabs-in button[data-t="0"]')?.click(), 0); });
   $('#new-ann', v).onclick = () => {
-    const b = { id: uid(), created: new Date().toISOString(), titre: 'Nouveau bien à vendre', etape: 'Acte signé', type: 'Maison', source: 'Autre', ref: nextRef(), publie: 'Non', statutAnnonce: 'À vendre' };
+    const b = { id: uid(), created: new Date().toISOString(), titre: 'Nouveau bien à vendre', etape: 'En vente', type: 'Maison', commune: 'Cherbourg-en-Cotentin', ref: nextRef(), publie: 'Non', statutAnnonce: 'À vendre' };
     db.biens.push(b); save(); openForm('biens', b); setTimeout(() => $('.tabs-in button[data-t="0"]')?.click(), 0); toast('Complétez la fiche puis l\'onglet Annonce');
   };
   const ex = $('#exp-ann', v); if (ex) ex.onclick = exportAnnoncesJSON;
@@ -828,17 +1133,21 @@ function renderTravaux(el, o) {
 /* ---------- Modèles d'e-mails ---------- */
 function renderEmails(el, c) {
   const s = db.settings, sig = `\n\nBien cordialement,\n${s.nom || ''}\n${s.societe}\n${s.tel || ''}`;
-  const m = db.mandats.find(x => x.contactId === c.id && ['Actif', 'Offre en cours', 'Prospect'].includes(x.statut));
-  const proposes = m ? db.biens.filter(b => b.mandatId === m.id && !['Écarté'].includes(b.etape)) : [];
+  const m = db.recherches.find(x => x.contactId === c.id && x.statut === 'Active');
+  const proposes = m ? db.biens.filter(b => matches(m, b)) : [];
+  const vis = db.visites.filter(x => x.acquereurId === c.id && x.statut === 'Planifiée' && x.date >= today()).sort((a, b) => a.date.localeCompare(b.date))[0], vb = vis && byId('biens', vis.bienId);
+  const est = db.estimations.filter(e => e.contactId === c.id).pop(), mv = db.mandats.find(x => x.vendeurId === c.id && x.statut !== 'Vendu');
   const T = [
-    ['Accusé de réception', 'Votre projet immobilier dans le Cotentin', `Bonjour ${c.prenom || ''},\n\nMerci pour votre demande. Je vous propose un premier échange gratuit de 30 minutes pour faire le point sur votre projet (budget, critères, financement, délais).\n\nQuelles sont vos disponibilités cette semaine ?`],
-    ['Sélection de biens', 'Nouvelle sélection de biens pour vous', `Bonjour ${c.prenom || ''},\n\nVoici les biens que j'ai sélectionnés pour vous :\n\n${proposes.map(b => `• ${LABEL.biens(b)} — ${b.commune || ''}, ${b.surface || '?'} m², ${eur(b.prixNegocie || b.prix)}${b.publie === 'Oui' ? '\n  ' + siteUrl(b) : ''}`).join('\n') || '• (aucun bien proposé pour le moment)'}\n\nDites-moi lesquels vous souhaitez visiter.`],
-    ['Compte-rendu de visite', 'Compte-rendu de visite', `Bonjour ${c.prenom || ''},\n\nComme convenu, voici mon compte-rendu de la visite d'aujourd'hui :\n\nPoints forts :\n- \n\nPoints de vigilance :\n- \n\nEstimation des travaux : \nMon avis : `],
-    ['Relance', 'Où en est votre projet ?', `Bonjour ${c.prenom || ''},\n\nJe me permets de revenir vers vous au sujet de votre projet immobilier. Vos critères ont-ils évolué ? Je reste à votre disposition pour en parler.`],
-    ['Proposition d\'achat (vendeur)', 'Proposition d\'achat de votre bien', `Bonjour ${c.prenom || ''},\n\nSuite à ma visite, j'ai le plaisir de vous faire une proposition d'achat de votre bien au prix de ______ € net vendeur, en l'état, sans condition de prêt.\n\nLa signature pourrait avoir lieu chez le notaire de votre choix sous 30 jours.`],
-    ['Félicitations + avis Google', 'Félicitations pour votre acquisition !', `Bonjour ${c.prenom || ''},\n\nFélicitations pour votre acquisition ! Ce fut un plaisir de vous accompagner.\n\nSi vous avez été satisfait(e) de mon travail, un avis Google m'aiderait beaucoup : [lien vers la fiche Google].\n\nEt n'hésitez pas à me recommander autour de vous !`]
+    ['Accusé de réception', 'Votre projet immobilier dans le Cotentin', `Bonjour ${c.prenom || ''},\n\nMerci pour votre demande. Je vous propose un premier échange de 15 minutes pour faire le point sur votre projet (budget, critères, financement, délais).\n\nQuelles sont vos disponibilités cette semaine ?`],
+    ['Sélection de biens', 'Des biens pour vous', `Bonjour ${c.prenom || ''},\n\nVoici les biens qui correspondent à votre recherche :\n\n${proposes.map(b => `• ${LABEL.biens(b)} — ${b.commune || ''}, ${b.surface ? b.surface + ' m², ' : ''}${eur(b.prix)}${b.publie === 'Oui' ? '\n  ' + siteUrl(b) : ''}`).join('\n') || '• (aucun bien compatible pour le moment — je vous préviens dès qu\'un bien arrive)'}\n\nDites-moi lesquels vous souhaitez visiter.`],
+    ['Confirmation de visite', 'Confirmation de votre visite', `Bonjour ${c.prenom || ''},\n\nJe vous confirme notre rendez-vous ${vis ? 'le ' + fdate(vis.date) + (vis.heure ? ' à ' + vis.heure : '') : 'le ……'} pour visiter ${vb ? LABEL.biens(vb) + (vb.adresse ? ', ' + vb.adresse : '') + ' à ' + (vb.commune || '') : 'le bien'}.\n\nPensez à apporter une simulation de financement si vous en avez une. À bientôt !`],
+    ['Après estimation', 'L\'avis de valeur de votre bien', `Bonjour ${c.prenom || ''},\n\nMerci pour votre accueil. Comme convenu, vous trouverez ci-joint l'avis de valeur de votre bien${est && est.prixBas ? ' : fourchette de ' + eur(est.prixBas) + ' à ' + eur(est.prixHaut) + ', avec un prix de présentation conseillé de ' + eur(est.prixConseille) : ''}.\n\nJe reste disponible pour en parler et vous présenter ma stratégie de mise en vente.`],
+    ['Mandat signé — merci', 'Merci pour votre confiance', `Bonjour ${c.prenom || ''},\n\nMerci pour votre confiance. Prochaines étapes : reportage photo, rédaction de l'annonce, diffusion et premiers contacts avec mes acquéreurs en recherche.\n\nVous recevrez un compte-rendu tous les ${db.settings.crJours} jours${mv ? ' (mandat n° ' + (mv.numero || '') + ')' : ''}.`],
+    ['Offre reçue (vendeur)', 'Une offre sur votre bien', `Bonjour ${c.prenom || ''},\n\nJ'ai le plaisir de vous transmettre une offre d'achat sur votre bien : ______ € honoraires inclus, financement : ______.\n\nJe vous appelle pour en parler ; l'offre est valable jusqu'au ______.`],
+    ['Relance', 'Où en est votre projet ?', `Bonjour ${c.prenom || ''},\n\nJe me permets de revenir vers vous au sujet de votre projet immobilier. Je reste à votre disposition pour en parler.`],
+    ['Félicitations + avis', 'Félicitations !', `Bonjour ${c.prenom || ''},\n\nFélicitations pour cette belle étape ! Ce fut un plaisir de vous accompagner.\n\nSi vous avez été satisfait(e), un avis m'aiderait beaucoup : [lien vers votre fiche d'avis].\n\nEt n'hésitez pas à me recommander autour de vous !`]
   ];
-  el.innerHTML = `${!c.email ? '<p class="late">Pas d\'e-mail sur cette fiche.</p>' : ''}<ul class="list">${T.map((t, i) => `<li><div class="grow"><b>${t[0]}</b><br><small>${esc(t[1])}</small></div><button class="btn sm" data-cp="${i}">Copier</button><a class="btn sm primary" data-mail="${i}" href="mailto:${encodeURIComponent(c.email || '')}?subject=${encodeURIComponent(t[1])}&body=${encodeURIComponent(t[2] + sig)}">Ouvrir dans ma messagerie</a></li>`).join('')}</ul>
+  el.innerHTML = `${!c.email ? '<p class="late">Pas d\'e-mail sur cette fiche.</p>' : ''}<ul class="list">${T.map((t, i) => `<li><div class="grow"><b>${t[0]}</b><br><small>${esc(t[1])}</small></div><button class="btn sm" data-cp="${i}">Copier</button>${c.telephone ? `<a class="btn sm" data-mail="${i}" target="_blank" rel="noopener" href="https://wa.me/${esc(String(c.telephone).replace(/\D/g, '').replace(/^0/, '33'))}?text=${encodeURIComponent(t[2] + sig)}">WhatsApp</a>` : ''}<a class="btn sm primary" data-mail="${i}" href="mailto:${encodeURIComponent(c.email || '')}?subject=${encodeURIComponent(t[1])}&body=${encodeURIComponent(t[2] + sig)}">Ouvrir dans ma messagerie</a></li>`).join('')}</ul>
     <p class="muted">L'envoi est noté automatiquement dans l'historique du contact.</p>`;
   $$('[data-cp]', el).forEach(b => b.onclick = () => { const t = T[+b.dataset.cp]; navigator.clipboard.writeText(t[1] + '\n\n' + t[2] + sig).then(() => toast('Copié')); });
   $$('[data-mail]', el).forEach(a => a.addEventListener('click', () => { log(c.id, 'E-mail', T[+a.dataset.mail][0]); save(); }));
@@ -847,8 +1156,8 @@ function renderEmails(el, c) {
 /* ---------- Registre des mandats ---------- */
 function docRegistre() {
   const rows = db.mandats.slice().sort((a, b) => (parseInt(a.numero, 10) || 0) - (parseInt(b.numero, 10) || 0));
-  printDoc('Registre des mandats', `<p class="small">Registre chronologique des mandats (art. 72 du décret n° 72-678 du 20 juillet 1972). À tenir sans blanc ni rature ; une version numérique sécurisée est admise.</p>
-  <table><tr><th>N°</th><th>Date</th><th>Mandant</th><th>Nature / objet</th><th>Échéance</th><th>Issue</th></tr>${rows.map(m => { const c = byId('contacts', m.contactId) || {}; return `<tr><td>${esc(m.numero || '')}</td><td>${fdate(m.dateSignature)}</td><td>${esc(cName(c))}<br><span class="small">${esc(c.adresse || '')}</span></td><td>Recherche ${esc(m.exclusif === 'Oui' ? 'exclusive' : 'simple')} — ${esc(m.typeBien || '')}, ${esc(m.projet || '')}, budget ${eur(m.budgetMax)}</td><td>${fdate(m.dateEcheance)}</td><td>${esc(m.statut)}</td></tr>`; }).join('')}</table>`);
+  printDoc('Registre des mandats', `<p class="small">Registre chronologique des mandats (art. 72 du décret n° 72-678 du 20 juillet 1972). Copie de travail : le registre officiel est tenu par le réseau titulaire de la carte professionnelle.</p>
+  <table><tr><th>N°</th><th>Date</th><th>Mandant</th><th>Bien</th><th>Type</th><th>Prix</th><th>Échéance</th><th>Issue</th></tr>${rows.map(m => { const c = byId('contacts', m.vendeurId) || {}, b = byId('biens', m.bienId) || {}; return `<tr><td>${esc(m.numero || '')}</td><td>${fdate(m.dateSignature)}</td><td>${esc(cName(c))}<br><span class="small">${esc(c.adresse || '')}</span></td><td>${esc(LABEL.biens(b))}</td><td>${esc(m.typeMandat || '')}</td><td>${eur(m.prix)}</td><td>${fdate(m.dateEcheance)}</td><td>${esc(m.statut)}</td></tr>`; }).join('')}</table>`);
 }
 
 /* ---------- Recherche globale ---------- */
@@ -857,7 +1166,7 @@ function setupSearch() {
   inp.oninput = () => {
     const q = inp.value.trim().toLowerCase(); if (q.length < 2) { box.hidden = true; return; }
     const res = [];
-    for (const col of ['contacts', 'mandats', 'biens', 'operations', 'factures']) for (const r of db[col]) if ((LABEL[col](r) + ' ' + JSON.stringify(r)).toLowerCase().includes(q)) res.push([col, r]);
+    for (const col of ['contacts', 'prospects', 'estimations', 'mandats', 'biens', 'recherches', 'ventes', 'offres', 'factures']) for (const r of db[col]) if ((LABEL[col](r) + ' ' + JSON.stringify(r)).toLowerCase().includes(q)) res.push([col, r]);
     box.innerHTML = res.slice(0, 15).map(([col, r]) => `<a href="#" data-c="${col}" data-id="${r.id}">${ENT[col].icon} ${esc(LABEL[col](r))}<br><small>${ENT[col].one} · ${esc(r.statut || r.etape || r.type || '')} ${col === 'contacts' ? '· ' + esc(r.telephone || '') : ''}</small></a>`).join('') || '<a class="muted">Aucun résultat</a>';
     box.hidden = false;
     $$('a[data-c]', box).forEach(a => a.onclick = e => { e.preventDefault(); box.hidden = true; inp.value = ''; openForm(a.dataset.c, byId(a.dataset.c, a.dataset.id)); });
@@ -877,58 +1186,83 @@ function quickAdd() {
 /* ---------- Démo ---------- */
 function seedDemo() {
   const d = n => addDays(today(), n), now = new Date().toISOString();
-  const C = (o) => { const r = { id: uid(), created: now, rgpd: 'Oui', ...o }; db.contacts.push(r); return r; };
-  const martin = C({ type: 'Acheteur', statut: 'Mandat signé', prenom: 'Julie', nom: 'Martin', telephone: '06 12 34 56 78', email: 'julie.martin@exemple.fr', source: 'Recommandation', projet: 'Résidence principale', budget: 280000, financement: 'Accord de principe', relance: d(2), notes: 'Mutation Naval Group, 2 enfants, arrivée prévue en mars.' });
-  const leroy = C({ type: 'Investisseur', statut: 'Mandat signé', prenom: 'Thomas', nom: 'Leroy', telephone: '06 98 76 54 32', email: 't.leroy@exemple.fr', source: 'Google', projet: 'Investissement locatif', budget: 150000, financement: 'Prêt à obtenir', relance: d(-1), notes: 'Vit à Paris. Cherche rendement > 7 % brut, LMNP.' });
-  const dupont = C({ type: 'Vendeur', statut: 'RDV fixé', prenom: 'Monique', nom: 'Dupont', telephone: '02 33 00 00 00', source: 'Notaire', adresse: 'Valognes', notes: 'Succession, maison à rénover, souhaite vendre vite.' });
-  const lead = C({ type: 'Acheteur', statut: 'Nouveau', prenom: 'Karim', nom: 'Benali', telephone: '07 11 22 33 44', email: 'k.benali@exemple.fr', source: 'Site web', projet: 'Résidence principale', budget: 200000, relance: today() });
-  C({ type: 'Investisseur', statut: 'À qualifier', prenom: 'Sophie', nom: 'Garnier', telephone: '06 55 44 33 22', source: 'LinkedIn', projet: 'Investissement locatif', budget: 250000 });
-  C({ type: 'Acheteur', statut: 'Perdu', prenom: 'Paul', nom: 'Renard', source: 'Facebook / Instagram', projet: 'Résidence secondaire', budget: 180000, notes: 'A acheté via une agence.' });
+  const C = o => { const r = { id: uid(), created: now, rgpd: 'Oui', ...o }; db.contacts.push(r); return r; };
+  /* Contacts fictifs (démo) */
+  const vLevast = C({ type: 'Vendeur', statut: 'En cours', prenom: 'Bernard', nom: 'Lecoq', telephone: '06 10 00 00 01', email: 'b.lecoq@exemple.fr', source: 'Recommandation', adresse: 'Le Vast' });
+  const vMonte = C({ type: 'Vendeur', statut: 'En cours', prenom: 'Sylvie', nom: 'Marie', telephone: '06 10 00 00 02', source: 'Porteclés', adresse: 'Montebourg' });
+  const v50130 = C({ type: 'Vendeur', statut: 'En cours', prenom: 'Hervé', nom: 'Postel', telephone: '06 10 00 00 03', email: 'h.postel@exemple.fr', source: 'Ancien client', adresse: 'Cherbourg-en-Cotentin (50130)' });
+  const vRozel = C({ type: 'Vendeur', statut: 'En cours', prenom: 'Odile', nom: 'Hamel', telephone: '06 10 00 00 04', source: 'Pige (particulier)', adresse: 'Le Rozel' });
+  const v50100 = C({ type: 'Vendeur', statut: 'En cours', prenom: 'Jean', nom: 'Fontaine', telephone: '06 10 00 00 05', source: 'Site web', adresse: 'Cherbourg (50100)' });
+  const v50120 = C({ type: 'Vendeur', statut: 'Client', prenom: 'Claire', nom: 'Simon', telephone: '06 10 00 00 06', source: 'Recommandation', adresse: 'Cherbourg (50120)' });
+  const aMartin = C({ type: 'Acquéreur', statut: 'En cours', prenom: 'Julie', nom: 'Martin', telephone: '06 20 00 00 01', email: 'julie.martin@exemple.fr', source: 'Site web', projet: 'Résidence principale', budget: 300000, financement: 'Accord de principe bancaire' });
+  const aBenali = C({ type: 'Acquéreur', statut: 'Nouveau', prenom: 'Karim', nom: 'Benali', telephone: '06 20 00 00 02', email: 'k.benali@exemple.fr', source: 'Site web', projet: 'Mutation professionnelle', budget: 240000, relance: today() });
+  const aLeroy = C({ type: 'Investisseur', statut: 'En cours', prenom: 'Thomas', nom: 'Leroy', telephone: '06 20 00 00 03', email: 't.leroy@exemple.fr', source: 'Google', projet: 'Investissement locatif', budget: 340000, financement: 'Accord de principe bancaire' });
+  const aDurand = C({ type: 'Acquéreur', statut: 'Client', prenom: 'Lucas', nom: 'Durand', telephone: '06 20 00 00 04', source: 'Porteclés', projet: 'Primo-accession', budget: 240000, financement: 'Prêt à obtenir' });
+  const pDupont = C({ type: 'Vendeur', statut: 'RDV fixé', prenom: 'Monique', nom: 'Dupont', telephone: '02 33 00 00 00', source: 'Notaire', adresse: 'Valognes', notes: 'Succession, maison à rafraîchir.' });
   const notaire = C({ type: 'Notaire', statut: 'Partenaire', prenom: 'Me Anne', nom: 'Lefèvre', societe: 'Étude notariale (exemple)', telephone: '02 33 11 11 11', source: 'Autre' });
-  C({ type: 'Artisan', statut: 'Partenaire', prenom: 'Marc', nom: 'Hamel', societe: 'Rénovation tous corps d\'état', telephone: '06 00 11 22 33', source: 'Recommandation', tags: 'plomberie, électricité, devis rapide' });
   C({ type: 'Courtier', statut: 'Partenaire', prenom: 'Claire', nom: 'Lemoine', societe: 'Courtage crédit (exemple)', telephone: '06 22 33 44 55', source: 'Autre' });
-  const agence = C({ type: 'Agence', statut: 'Partenaire', prenom: 'Nicolas', nom: 'Simon', societe: 'Agence immobilière (exemple)', telephone: '02 33 22 22 22', source: 'Autre' });
+  C({ type: 'Diagnostiqueur', statut: 'Partenaire', prenom: 'Marc', nom: 'Hue', societe: 'Diagnostics Cotentin (exemple)', telephone: '06 00 11 22 33', source: 'Autre' });
 
-  const M = o => { const r = { id: uid(), created: now, exclusif: 'Oui', ...o }; db.mandats.push(r); return r; };
-  const m1 = M({ titre: 'Maison familiale 4 ch. — Martin', contactId: martin.id, statut: 'Actif', projet: 'Résidence principale', typeBien: 'Maison', budgetMin: 220000, budgetMax: 280000, surfaceMin: 110, piecesMin: 5, secteurs: 'Tourlaville, La Glacerie, Martinvast', criteres: 'Jardin indispensable, proche école, pas de gros travaux.', dateSignature: d(-20), dateEcheance: d(70) });
-  const m2 = M({ titre: 'Investissement T2/T3 — Leroy', contactId: leroy.id, statut: 'Offre en cours', projet: 'Investissement locatif', typeBien: 'Appartement', budgetMax: 150000, surfaceMin: 40, piecesMin: 2, secteurs: 'Cherbourg-Octeville, Équeurdreville', criteres: 'Proche gare / centre, DPE ≤ E après travaux.', dateSignature: d(-45), dateEcheance: d(20) });
+  /* Vos 6 biens actuels (repris de votre page conseiller) — compléter surfaces, photos et descriptifs */
+  const U = id => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1400&q=70`, P = { a: 'photo-1570129477492-45c003edd2be', b: 'photo-1600585154340-be6161a56a0c', c: 'photo-1568605114967-8130f3a36994', d: 'photo-1560518883-ce09059eeffa', e: 'photo-1512917774080-9991f1c4c750', f: 'photo-1484154218962-a197022b5858', g: 'photo-1502672260266-1c1ef2d93688' };
+  const HAI = 'Prix honoraires d\'agence inclus (H.A.I.) — détail des honoraires sur demande et selon le barème.';
+  const B = o => { const r = { created: now, honorairesAnnonce: HAI, publie: 'Oui', ...o }; r.annonceTitre ||= r.titre; r.prixVente ||= r.prix; db.biens.push(r); return r; };
+  const b1 = B({ id: 'io-levast', ref: 'IO-101', titre: 'Maison 5 pièces — Le Vast', etape: 'En vente', type: 'Maison', commune: 'Le Vast', pieces: 5, prix: 343000, vendeurId: vLevast.id, statutAnnonce: 'À vendre', datePublication: d(-9), photos: [U(P.a), U(P.f), U(P.g)].join('\n'), annonceDescription: 'Au Vast, dans le Val de Saire, maison de 5 pièces.\n\nAnnonce reprise de la page conseiller actuelle : photos, surfaces et descriptif complet à compléter.' });
+  const b2 = B({ id: 'io-montebourg', ref: 'IO-102', titre: 'Maison — Montebourg', etape: 'En vente', type: 'Maison', commune: 'Montebourg', prix: 210000, vendeurId: vMonte.id, statutAnnonce: 'À vendre', datePublication: d(-17), photos: [U(P.d), U(P.f)].join('\n'), annonceDescription: 'À Montebourg, maison proche des commerces et des écoles.\n\nAnnonce reprise de la page conseiller actuelle : photos, surfaces et descriptif complet à compléter.' });
+  const b3 = B({ id: 'io-cherbourg-50130', ref: 'IO-103', titre: 'Maison 6 pièces — Cherbourg-en-Cotentin', etape: 'Sous offre', type: 'Maison', commune: 'Cherbourg-en-Cotentin', pieces: 6, prix: 280000, vendeurId: v50130.id, statutAnnonce: 'Exclusivité', exclusiviteAnnonce: 'Oui', datePublication: d(-22), photos: [U(P.b), U(P.f), U(P.g)].join('\n'), annonceDescription: 'EXCLUSIVITÉ — À Cherbourg-en-Cotentin (50130), maison de 6 pièces.\n\nAnnonce reprise de la page conseiller actuelle : photos, surfaces et descriptif complet à compléter.' });
+  const b4 = B({ id: 'io-lerozel', ref: 'IO-104', titre: 'Immeuble — Le Rozel', etape: 'En vente', type: 'Immeuble', commune: 'Le Rozel', pieces: 4, prix: 325000, vendeurId: vRozel.id, statutAnnonce: 'Exclusivité', exclusiviteAnnonce: 'Oui', datePublication: d(-32), photos: [U(P.e), U(P.g)].join('\n'), annonceDescription: 'EXCLUSIVITÉ — Au Rozel, sur la côte ouest, immeuble de 4 pièces : idéal investissement locatif.\n\nAnnonce reprise de la page conseiller actuelle : photos, surfaces et descriptif complet à compléter.' });
+  const b5 = B({ id: 'io-cherbourg-50100', ref: 'IO-105', titre: 'Maison — Cherbourg', etape: 'Compromis', type: 'Maison', commune: 'Cherbourg', prix: 235000, vendeurId: v50100.id, statutAnnonce: 'Sous compromis', datePublication: d(-56), photos: [U(P.c), U(P.f)].join('\n'), annonceDescription: 'À Cherbourg (50100), maison. Acte en cours.\n\nAnnonce reprise de la page conseiller actuelle.' });
+  const b6 = B({ id: 'io-cherbourg-50120', ref: 'IO-106', titre: 'Maison 4 pièces — Cherbourg', etape: 'Vendu', type: 'Maison', commune: 'Cherbourg', pieces: 4, prix: 195700, vendeurId: v50120.id, statutAnnonce: 'Vendu', datePublication: d(-97), photos: U(P.f), annonceDescription: 'À Cherbourg (50120), maison de 4 pièces. Vendue.' });
 
-  const B = o => { const r = { id: uid(), created: now, ...o }; db.biens.push(r); return r; };
-  B({ titre: 'Maison 5 p. avec jardin', etape: 'Visité', type: 'Maison', commune: 'Tourlaville', surface: 120, pieces: 6, terrain: 650, dpe: 'D', prix: 269000, prixNegocie: 255000, source: 'Agence', vendeurId: agence.id, mandatId: m1.id, dateVisite: d(-3), pointsForts: 'Calme, jardin plat, garage.', pointsFaibles: 'Menuiseries simple vitrage à l\'étage.' });
-  B({ titre: 'Pavillon années 70', etape: 'Repéré', type: 'Maison', commune: 'La Glacerie', surface: 115, pieces: 5, terrain: 800, dpe: 'E', prix: 235000, source: 'Leboncoin' });
-  const bApt = B({ titre: 'T3 proche gare', etape: 'Offre', type: 'Appartement', commune: 'Cherbourg-Octeville', surface: 62, pieces: 3, dpe: 'E', prix: 129000, prixNegocie: 118000, travauxEstimes: 14000, loyerEstime: 720, source: 'Off-market', mandatId: m2.id, dateVisite: d(-8), pointsForts: 'Lumineux, 5 min gare, copro saine.', pointsFaibles: 'Isolation à reprendre.' });
-  B({ titre: 'Studio étudiant', etape: 'Contacté', type: 'Appartement', commune: 'Cherbourg-Octeville', surface: 24, pieces: 1, dpe: 'F', prix: 62000, loyerEstime: 410, source: 'SeLoger' });
-  B({ titre: 'Immeuble 3 lots', etape: 'Repéré', type: 'Immeuble de rapport', commune: 'Équeurdreville-Hainneville', surface: 180, pieces: 9, dpe: 'E', prix: 289000, loyerEstime: 1950, source: 'Notaire', vendeurId: notaire.id });
-  const bLong = B({ titre: 'Maison de bourg à rénover', etape: 'Compromis', type: 'Maison', commune: 'Valognes', surface: 95, pieces: 4, terrain: 300, dpe: 'G', prix: 98000, prixNegocie: 85000, travauxEstimes: 55000, source: 'Off-market', vendeurId: dupont.id });
-  const U = id => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1400&q=70`;
-  B({ titre: 'Maison rénovée 4 ch. — Tourlaville', etape: 'Acte signé', type: 'Maison', commune: 'Tourlaville', surface: 128, pieces: 6, chambres: 4, terrain: 540, dpe: 'C', ges: 'B', prix: 289000, source: 'Off-market', annee: 1978, chauffage: 'Pompe à chaleur',
-    pointsForts: 'Entièrement rénovée en 2024 : isolation, menuiseries, cuisine équipée, deux salles d\'eau. Jardin clos sans vis-à-vis, garage.',
-    ref: 'CCI-101', publie: 'Oui', statutAnnonce: 'Exclusivité', exclusiviteAnnonce: 'Oui', datePublication: d(-4), annonceTitre: 'Maison rénovée 4 chambres avec jardin — Tourlaville', prixVente: 289000, honorairesAnnonce: 'Vente directe, sans frais d\'agence',
-    photos: [U('photo-1600585154340-be6161a56a0c'), U('photo-1484154218962-a197022b5858'), U('photo-1502672260266-1c1ef2d93688')].join('\n') });
-  B({ titre: 'T2 rénové et meublé — centre', etape: 'Acte signé', type: 'Appartement', commune: 'Cherbourg-Octeville', surface: 44, pieces: 2, chambres: 1, dpe: 'D', ges: 'C', prix: 119000, loyerEstime: 590, source: 'Off-market', etage: '2e sur 3', chargesCopro: 640, lotsCopro: 8, chauffage: 'Électrique',
-    pointsForts: 'Idéal investisseur : vendu meublé, à 5 minutes à pied du port et des commerces. Rénovation complète, double vitrage.',
-    ref: 'CCI-102', publie: 'Oui', statutAnnonce: 'Sous compromis', datePublication: d(-25), annonceTitre: 'T2 rénové et meublé, idéal investissement — Cherbourg centre', prixVente: 119000, honorairesAnnonce: 'Vente directe, sans frais d\'agence',
-    photos: [U('photo-1502672260266-1c1ef2d93688'), U('photo-1484154218962-a197022b5858')].join('\n') });
-  B({ titre: 'Appartement vue mer', etape: 'Écarté', type: 'Appartement', commune: 'Querqueville', surface: 70, pieces: 3, dpe: 'C', prix: 199000, source: 'Bien\'ici', notes: 'Copropriété : gros travaux de façade votés.' });
+  const M = (b, o) => { const r = { id: uid(), created: now, numero: String(db.mandats.length + 101), typeMandat: 'Simple', charge: 'Acquéreur', vendeurId: b.vendeurId, bienId: b.id, prix: b.prix, titre: b.titre, ...o }; db.mandats.push(r); b.mandatId = r.id; return r; };
+  const m1 = M(b1, { statut: 'En cours', dateSignature: d(-12), dateEcheance: d(78) });
+  M(b2, { statut: 'En cours', dateSignature: d(-20), dateEcheance: d(70) });
+  const m3 = M(b3, { statut: 'Sous offre', typeMandat: 'Exclusif', dateSignature: d(-25), dateEcheance: d(65) });
+  M(b4, { statut: 'En cours', typeMandat: 'Exclusif', dateSignature: d(-35), dateEcheance: d(10) });
+  const m5 = M(b5, { statut: 'Compromis', dateSignature: d(-60), dateEcheance: d(30) });
+  const m6 = M(b6, { statut: 'Vendu', dateSignature: d(-100), dateEcheance: d(-10) });
 
-  db.operations.push({ id: uid(), created: now, titre: 'Maison de bourg — Valognes', statut: 'Compromis', bienId: bLong.id, prixAchat: 85000, tauxNotaire: 3, travaux: 55000, fraisFinanciers: 3500, autresFrais: 2500, emprunt: 120000, tvaMarge: 'Oui', prixRevente: 189000, fraisAgenceRevente: 0, dateAchat: d(25), dateRevente: d(210), notes: 'Toiture + isolation + cuisine/SDB. Devis artisans reçus.' });
-  db.operations.push({ id: uid(), created: now, titre: 'Appartement T2 — Cherbourg centre', statut: 'Vendu', prixAchat: 68000, tauxNotaire: 3, travaux: 22000, fraisFinanciers: 1800, autresFrais: 1200, tvaMarge: 'Oui', prixRevente: 119000, prixReventeReel: 117500, dateAchat: d(-260), dateRevente: d(-30) });
+  const R = o => { const r = { id: uid(), created: now, statut: 'Active', ...o }; db.recherches.push(r); return r; };
+  R({ titre: 'Maison familiale 4 ch. — Martin', contactId: aMartin.id, projet: 'Résidence principale', typeBien: 'Maison', budgetMin: 220000, budgetMax: 300000, piecesMin: 5, secteurs: 'Cherbourg, Tourlaville, La Glacerie', financement: 'Accord de principe bancaire' });
+  R({ titre: 'Maison avec jardin — Benali (mutation Naval Group)', contactId: aBenali.id, projet: 'Mutation professionnelle', typeBien: 'Maison', budgetMax: 240000, secteurs: 'Cherbourg, Montebourg, Valognes', financement: 'Non vérifié' });
+  R({ titre: 'Immeuble de rapport — Leroy', contactId: aLeroy.id, projet: 'Investissement locatif', typeBien: 'Immeuble', budgetMax: 340000, secteurs: 'Le Rozel, Les Pieux, Cherbourg', financement: 'Accord de principe bancaire' });
+
+  const V = o => db.visites.push({ id: uid(), created: now, type: '1re visite', bonSigne: 'Oui', ...o });
+  V({ bienId: b3.id, acquereurId: aMartin.id, date: d(-8), statut: 'Effectuée', avis: 'Coup de cœur', prixPercu: 'Cohérent', retour: 'Aime la luminosité et le jardin, demande une contre-visite avec ses parents.', suite: 'Va faire une offre' });
+  V({ bienId: b3.id, acquereurId: aMartin.id, date: d(-4), type: 'Contre-visite', statut: 'Effectuée', avis: 'Intéressé', prixPercu: 'Un peu élevé', retour: 'Offre à venir, prévoit de refaire la salle de bain.' });
+  V({ bienId: b4.id, acquereurId: aLeroy.id, date: d(-6), statut: 'Effectuée', avis: 'À revoir (contre-visite)', prixPercu: 'Un peu élevé', retour: 'Veut les baux et la taxe foncière avant de se positionner.' });
+  V({ bienId: b1.id, acquereurId: aBenali.id, date: d(-2), statut: 'Effectuée', avis: 'Pas intéressé', prixPercu: 'Trop élevé', retour: 'Hors budget, préfère un secteur plus proche de Cherbourg.' });
+  V({ bienId: b2.id, acquereurId: aBenali.id, date: d(1), heure: '18:00', statut: 'Planifiée', bonSigne: 'Non' });
+  V({ bienId: b4.id, acquereurId: aLeroy.id, date: d(3), heure: '10:30', type: 'Contre-visite', statut: 'Planifiée', bonSigne: 'Non' });
+
+  db.offres.push({ id: uid(), created: now, bienId: b3.id, acquereurId: aMartin.id, montant: 268000, date: d(-2), validite: d(5), statut: 'Transmise au vendeur', financement: 'Accord de principe bancaire', apport: 40000, conditions: 'Condition suspensive d\'obtention de prêt de 245 000 € sur 25 ans.' });
+  const oDurand = { id: uid(), created: now, bienId: b5.id, acquereurId: aDurand.id, montant: 235000, date: d(-50), validite: d(-43), statut: 'Acceptée', financement: 'Prêt à obtenir' }; db.offres.push(oDurand);
+
+  db.ventes.push({ id: uid(), created: now, titre: 'Maison — Cherbourg (50100)', statut: 'Conditions suspensives', bienId: b5.id, mandatId: m5.id, vendeurId: v50100.id, acquereurId: aDurand.id, notaireVendeurId: notaire.id, prix: 235000, honoraires: 10000, dateOffre: d(-50), dateCompromis: d(-35), dateNotifSRU: d(-33), dateLimitePret: d(5), dateActe: d(40), sequestre: 11750, docs: DOCS_VENTE.slice(0, 7).join('|') });
+  db.ventes.push({ id: uid(), created: now, titre: 'Maison 4 pièces — Cherbourg (50120)', statut: 'Acte signé', bienId: b6.id, mandatId: m6.id, vendeurId: v50120.id, prix: 195700, honoraires: 8700, dateCompromis: d(-80), dateActe: d(-12), docs: DOCS_VENTE.join('|') });
+
+  db.estimations.push({ id: uid(), created: now, titre: 'Maison 5 p. — Valognes (succession Dupont)', statut: 'RDV fixé', contactId: pDupont.id, type: 'Maison', commune: 'Valognes', surface: 105, pieces: 5, terrain: 600, etat: 'Rafraîchissement', motif: 'Succession', dateRdv: d(2), heure: '11:00' });
+  db.estimations.push({ id: uid(), created: now, titre: 'Appartement T3 — Tourlaville', statut: 'Avis remis', contactId: C({ type: 'Vendeur', statut: 'RDV fixé', prenom: 'Pierre', nom: 'Gosselin', telephone: '06 10 00 00 09', source: 'Site web' }).id, type: 'Appartement', commune: 'Tourlaville', surface: 68, pieces: 3, dpe: 'D', etat: 'Bon état', prixBas: 132000, prixHaut: 145000, prixConseille: 142000, prixSouhaite: 155000, dateRemise: d(-9), comparables: 'Rue des Algues, Tourlaville — 65 m² — 138 000 € — 2026\nAv. de Normandie — 71 m² — 147 000 € — 2026' });
+
+  const PR = o => db.prospects.push({ id: uid(), created: now, source: 'Pige (particulier)', ...o });
+  PR({ nom: 'M. Lebrun', telephone: '06 30 00 00 01', type: 'Maison', commune: 'La Glacerie', prix: 259000, surface: 120, statut: 'À appeler', relance: today(), enLigneDepuis: d(-45), notes: 'Annonce particulier depuis 45 jours, prix élevé.' });
+  PR({ nom: 'Mme Vasseur', telephone: '06 30 00 00 02', type: 'Appartement', commune: 'Cherbourg-en-Cotentin', prix: 129000, statut: 'Appelé — à rappeler', relance: d(-1), enLigneDepuis: d(-20), notes: 'Ouverte à une estimation après les fêtes.' });
+  PR({ nom: 'Famille Roger', type: 'Maison', commune: 'Les Pieux', source: 'Boîtage / terrain', statut: 'RDV estimation', relance: d(4) });
 
   const T = o => db.taches.push({ id: uid(), created: now, fait: 'À faire', ...o });
-  T({ titre: 'Rappeler Karim Benali (demande web)', type: 'Appel', date: today(), heure: '10:00', contactId: lead.id });
-  T({ titre: 'Contre-visite T3 gare avec artisan', type: 'Visite', date: d(1), heure: '14:30', contactId: leroy.id, mandatId: m2.id, bienId: bApt.id, lieu: 'Cherbourg-Octeville' });
-  T({ titre: 'Visite estimation maison Dupont', type: 'RDV client', date: d(2), heure: '11:00', contactId: dupont.id, lieu: 'Valognes' });
-  T({ titre: 'Relancer agence sur contre-offre Tourlaville', type: 'Relance', date: d(-1), contactId: agence.id, mandatId: m1.id });
-  T({ titre: 'Signature compromis Valognes', type: 'Signature', date: d(6), heure: '16:00', contactId: notaire.id, lieu: 'Étude notariale' });
-  T({ titre: 'Point mensuel Julie Martin', type: 'Appel', date: d(-7), fait: 'Fait', contactId: martin.id });
+  T({ titre: 'Rappeler Karim Benali (demande web)', type: 'Appel', date: today(), heure: '10:00', contactId: aBenali.id });
+  T({ titre: 'Relancer M. Gosselin après avis de valeur', type: 'Relance', date: today(), contactId: db.estimations[1].contactId });
+  T({ titre: 'Envoyer baux et taxe foncière à T. Leroy', type: 'Administratif', date: d(1), contactId: aLeroy.id, bienId: b4.id });
+  T({ titre: 'Point condition de prêt — dossier Durand', type: 'Relance', date: d(3), contactId: aDurand.id });
+  T({ titre: 'Renouvellement mandat Le Rozel', type: 'RDV vendeur', date: d(7), contactId: vRozel.id, mandatId: db.mandats[3].id });
 
-  db.factures.push({ id: uid(), created: now, numero: `F-${new Date().getFullYear()}-001`, statut: 'Payée', contactId: leroy.id, date: d(-60), echeance: d(-30), datePaiement: d(-40), libelle: 'Honoraires — investissement locatif (exemple)', montantTTC: 6900, tauxTVA: 20 });
-  [[martin, 'Appel', 'Point sur les critères : priorité au jardin'], [leroy, 'E-mail', 'Envoi de l\'étude de rentabilité T3 gare'], [leroy, 'Note', 'Offre à 118 000 € transmise au vendeur'], [dupont, 'Appel', 'Premier contact via le notaire'], [lead, 'Note', 'Demande reçue via le site web']]
+  db.interactions.push({ id: uid(), contactId: vLevast.id, mandatId: m1.id, type: 'Compte-rendu', resume: 'Compte-rendu vendeur envoyé', date: new Date(Date.now() - 3 * 864e5).toISOString() });
+  db.interactions.push({ id: uid(), contactId: v50130.id, mandatId: m3.id, type: 'Compte-rendu', resume: 'Compte-rendu vendeur envoyé', date: new Date(Date.now() - 18 * 864e5).toISOString() });
+  [[aMartin, 'Appel', 'Offre à 268 000 € — attend la réponse du vendeur'], [aLeroy, 'E-mail', 'Envoi du dossier locatif Le Rozel'], [v50130, 'Appel', 'Offre transmise au vendeur, réfléchit jusqu\'à vendredi'], [aBenali, 'Note', 'Demande reçue via le site']]
     .forEach(([c, t, r], i) => db.interactions.push({ id: uid(), contactId: c.id, type: t, resume: r, date: new Date(Date.now() - i * 864e5).toISOString() }));
-  db.biens.filter(x => x.publie === 'Oui').forEach(x => x.annonceDescription = genDescription(x));
+  db.factures.push({ id: uid(), created: now, numero: `F-${new Date().getFullYear()}-001`, statut: 'Payée', destinataire: db.settings.reseau, date: d(-10), echeance: d(20), datePaiement: d(-2), libelle: 'Commission sur vente — Maison 4 pièces Cherbourg (50120)', montantTTC: Math.round(commission(8700)), tauxTVA: 0, venteId: db.ventes[1].id });
   db.settings.demo = true;
 }
-
 /* ---------- Démarrage ---------- */
 function start() {
   buildNav(); route(); setupSearch();

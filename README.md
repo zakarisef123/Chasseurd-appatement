@@ -1,54 +1,67 @@
-# Cotentin Chasse Immo — site + CRM
+# Ismaïl Oujdi Immobilier — site + CRM
 
-Site vitrine d'un chasseur immobilier / marchand de biens à Cherbourg-en-Cotentin, avec un CRM complet intégré (`/crm/`).
-Aucune dépendance à installer : HTML/CSS/JS + un petit serveur Node.
+Site multipage et CRM intégré (`/crm/`) d'Ismaïl Oujdi, conseiller immobilier indépendant (mandataire, réseau Les Porteclés) à Cherbourg-en-Cotentin et dans le Nord-Cotentin.
+Aucune dépendance : HTML/CSS/JS, un générateur Python pour les pages et un petit serveur Node (facultatif).
 
-## Contenu
+## Le site (une URL par service)
 
-| Page | Rôle |
+| URL | Rôle |
 |---|---|
-| `index.html` | Accueil : services & honoraires, méthode, vente rapide (rachat), dernières annonces, zone d'intervention, simulateur de rentabilité, avis, FAQ, formulaire (acheteur / investisseur / vendeur) |
-| `annonces.html` | Biens à vendre avec filtres (type, commune, budget, disponibilité) |
-| `annonce.html?id=…` | Fiche bien : galerie, caractéristiques, DPE/GES, Géorisques, calcul de mensualité, demande de visite reliée au CRM |
-| `mentions-legales.html` | Mentions légales, carte T, barème d'honoraires, RGPD (**à compléter**) |
-| `crm/` | CRM (accès protégé) |
+| `/` | Accueil : recherche, biens à vendre, présentation, services, méthode, ventes récentes, secteurs |
+| `/acheter/` | Biens à vendre : filtres, carte, favoris, fiche en volet, demande de visite avec créneau |
+| `/annonce/?id=…` | Fiche bien complète : galerie, DPE, honoraires, calcul de mensualité |
+| `/estimation/` | Estimation en ligne en 4 étapes (fourchette indicative + demande d'avis de valeur) |
+| `/vendre/` | Vendre avec Ismaïl : méthode, mandat, accompagnement |
+| `/recherche-sur-mesure/` | Recherche personnalisée pour les acquéreurs (alerte) |
+| `/investir/` | Investissement locatif + simulateur de rentabilité |
+| `/honoraires/` | Barème et calculateur d'honoraires |
+| `/secteurs/` | Communes couvertes |
+| `/conseiller/` | Présentation, statut, réseau |
+| `/contact/` | Contact (sujet pré-rempli via `?sujet=`) |
+| `/faq/`, `/mentions-legales/` | FAQ, mentions légales (**à compléter**) |
 
-### Modules du CRM
-- **Tableau de bord** : leads, mandats, honoraires encaissés, marge achat-revente, chiffre d'affaires sur 12 mois, agenda, relances en retard, pipeline, origine des clients, activité.
-- **Demandes web** : les formulaires du site arrivent ici ; import en un clic (contact + tâche de rappel, détection des doublons).
-- **Contacts** : acheteurs, investisseurs, vendeurs, notaires, agences, artisans, courtiers… avec historique des échanges, modèles d'e-mails, mandats, biens et tâches liés.
-- **Mandats de recherche** : critères, échéance, n° au registre, honoraires calculés, **rapprochement automatique** avec les biens, lettre de mission et facture générées, **registre des mandats** imprimable.
-- **Biens (pipeline)** : kanban glisser-déposer (Repéré → Acte signé), prix/m², rendement, bon de visite, offre d'achat, fiche vitrine.
-- **Annonces** : publication sur le site en un clic, envoi de photos (redimensionnées automatiquement), description générée, texte prêt à coller sur Leboncoin / SeLoger, statut affiché (Exclusivité, Sous compromis, Vendu…).
-- **Achat-revente (marchand de biens)** : prix de revient, frais de notaire réduits, TVA sur marge, marge nette, rentabilité, apport, **suivi des travaux par lot et par artisan**.
-- **Agenda** : calendrier mensuel + tâches (appels, visites, signatures…).
-- **Honoraires** : factures numérotées, suivi des paiements, impression PDF.
-- **Réglages** : identité société (reprise sur tous les documents), barème, sauvegardes, exports CSV (Excel).
+### Modifier le site
+Les pages sont écrites dans `site-src/pages/*.html` ; l'en-tête, le menu, le pied de page, les balises SEO et les coordonnées sont dans `site-src/build.py` (dictionnaire `CONF`).
+```bash
+python3 site-src/build.py
+```
+régénère toutes les pages, `sitemap.xml` et `robots.txt`. Styles : `assets/css/io.css`, scripts : `assets/js/io.js`.
 
-## Mise en ligne recommandée (avec serveur)
+## Le CRM du mandataire (`/crm/`)
 
-Le serveur garde les données en ligne (accessibles depuis le téléphone et l'ordinateur), reçoit toutes les demandes du site et publie les annonces instantanément.
+**Vendeurs**
+- **Prospection** : propriétaires repérés (pige, boîtage, recommandation…), statut, relances ; transformation en contact + estimation en un clic.
+- **Estimations** : pipeline (RDV → avis de valeur remis → mandat signé), prix au m², **avis de valeur** imprimable, création du bien + mandat en un clic.
+- **Mandats de vente** : simple / exclusif / semi-exclusif, n° registre, échéance, honoraires, net vendeur, **commission estimée** (reversion réseau), **compte-rendu vendeur** pré-rédigé (e-mail, WhatsApp, PDF) avec alerte quand il est dû, mandat, avenant de baisse de prix, **registre des mandats**.
+- **Portefeuille** : kanban des biens (Estimation → Vendu) avec photo, visites, acquéreurs compatibles ; **Annonces** : publication sur le site, photos, texte pour les portails, mention légale des honoraires.
 
+**Acquéreurs**
+- **Recherches acquéreurs** : critères, budget, financement, **rapprochement automatique** avec le portefeuille, envoi de sélection.
+- **Visites** : agenda, bon de visite, avis du visiteur (repris dans le compte-rendu vendeur).
+- **Offres** : suivi, document d'offre, acceptation → dossier de vente.
+
+**Ventes & suivi**
+- **Dossiers de vente** : compromis → rétractation → conditions suspensives → acte, **dates légales calculées** (rétractation 10 j, prêt, acte), checklist des pièces, notaires ; l'acte signé passe automatiquement le bien, le mandat et l'annonce en « Vendu ».
+- **Agenda / tâches**, **Contacts** (historique, modèles d'e-mails, WhatsApp), **Commissions** (factures au réseau).
+- **Tableau de bord** : objectifs du mois (mandats, CA), « À traiter », agenda 7 jours, relances, entonnoir, origine des clients, commissions sur 12 mois.
+- **Demandes web** : chaque formulaire du site (estimation, visite, recherche, contact) est transformé en un clic en contact + estimation / visite / recherche + tâche.
+- **Réglages** : identité (RSAC, réseau), barème, taux de reversion, durée des mandats, fréquence des comptes-rendus, objectifs, sauvegardes, exports CSV.
+
+## Mise en ligne
+
+**Avec serveur** (données partagées entre téléphone et ordinateur, annonces publiées instantanément) :
 ```bash
 ADMIN_PASSWORD="un-mot-de-passe-long" node server.js
 ```
+Variables : `ADMIN_PASSWORD` (obligatoire), `PORT` (3000), `DATA_DIR` (`./data`, à placer sur un disque persistant, sauvegarde automatique quotidienne).
 
-- Site : `http://localhost:3000` · CRM : `http://localhost:3000/crm/`
-- Variables : `ADMIN_PASSWORD` (obligatoire), `PORT` (3000), `DATA_DIR` (`./data`)
-- Données : `data/db.json`, demandes : `data/inbox.json`, photos : `data/uploads/`, **une sauvegarde automatique par jour** dans `data/backups/` (60 jours gardés).
-- Hébergeurs possibles : un VPS (OVH, Scaleway…), Render, Railway, Fly.io, ou un hébergement mutualisé compatible Node (o2switch…). **Le dossier `data/` doit être sur un disque persistant**, et le site servi en HTTPS.
+**Sans serveur (Netlify, actuel)** : les données du CRM restent dans le navigateur (pensez à « Télécharger une sauvegarde ») ; les annonces se publient en exportant `annonces.json` depuis le CRM ; les formulaires arrivent dans l'onglet « Forms » de Netlify.
 
-Au premier lancement, le CRM contient des **données de démonstration** : bouton « Vider la démo » sur le tableau de bord.
+Au premier lancement, le CRM contient des **données de démonstration** (les 6 biens actuels + clients fictifs) : bouton « Vider la démo » sur le tableau de bord.
 
-## Mode sans serveur (GitHub Pages / Netlify)
-
-Tout fonctionne aussi en hébergement statique, avec des limites :
-- les données du CRM restent **dans le navigateur** de l'ordinateur utilisé (pensez à « Télécharger une sauvegarde ») ; protection par code d'accès local ;
-- les annonces se publient en exportant `annonces.json` (page Annonces du CRM) puis en le déposant à la racine du site ;
-- sur Netlify, les formulaires sont reçus dans l'onglet « Forms » (et par e-mail) ; il faut ensuite les saisir dans le CRM.
-
-## À compléter avant la mise en ligne
-- Nom commercial (« Cotentin Chasse Immo » est provisoire), téléphone, e-mail, adresse, logo.
-- Mentions légales : SIRET, carte T, garantie financière, RCP, médiateur, hébergeur.
-- Avis clients réels (avis Google), exemples de réalisations, vraies photos.
-- Faire relire les modèles de documents (mandat, offre, bon de visite) par un juriste ou la CCI.
+## À compléter / vérifier
+- Vérifier avec Les Porteclés / Immobilier Email : droit à un site personnel, mentions obligatoires, logo, diffusion des annonces.
+- Mentions légales : SIRET, carte professionnelle du mandant, garantie financière, RCP, médiateur.
+- Barème d'honoraires réel, prix au m² de l'estimateur, taux de reversion (70 % par défaut) : **valeurs d'exemple**.
+- Photos, surfaces, DPE et descriptions réelles des 6 biens ; avis clients réels.
+- Faire relire les modèles de documents (mandat, avenant, offre, bon de visite).
