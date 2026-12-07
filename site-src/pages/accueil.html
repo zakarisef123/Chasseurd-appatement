@@ -1,4 +1,4 @@
-<!--{"title":"Ismaïl Oujdi — Conseiller immobilier à Cherbourg-en-Cotentin | Vente, achat, estimation","desc":"Vendre, acheter ou faire chercher un bien à Cherbourg-en-Cotentin et dans le Nord-Cotentin : estimation gratuite, biens à vendre, recherche sur mesure et investissement avec Ismaïl Oujdi.","nav":""}-->
+<!--{"title":"Ismaïl Oujdi — Conseiller immobilier à Cherbourg-en-Cotentin | Vente, achat, estimation","desc":"Vendre, acheter ou faire chercher un bien à Cherbourg-en-Cotentin et dans le Nord-Cotentin : estimation gratuite, biens à vendre, recherche sur mesure et investissement avec Ismaïl Oujdi.","nav":"","head":"<link rel=\"stylesheet\" href=\"/assets/vendor/leaflet/leaflet.css\"><script src=\"/assets/vendor/leaflet/leaflet.js\" defer></script>"}-->
 <section class="hero" style="padding:0">
   <div class="bg" style="background-image:url('https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=2000&q=70')"></div>
   <div class="wrap">
@@ -32,6 +32,18 @@
     <div class="sh"><div><span class="eyebrow">À vendre en ce moment</span><h2>Les derniers biens</h2></div>
       <div style="display:flex;gap:10px;align-items:center"><div class="arrows"><button data-rail-prev="#rail-home" aria-label="Précédent">←</button><button data-rail-next="#rail-home" aria-label="Suivant">→</button></div><a class="btn ghost" href="/acheter/">Tous les biens</a></div></div>
     <div class="rail" id="rail-home" data-annonces="dispo" data-limit="10"></div>
+  </div>
+</section>
+
+<section class="sec-alt">
+  <div class="wrap minimap-wrap">
+    <div>
+      <span class="eyebrow">Carte interactive</span>
+      <h2>Tous mes biens, sur la carte du Cotentin</h2>
+      <p class="muted">Repérez en un coup d'œil où se trouvent les <b data-minimap-count>—</b> biens à vendre, comparez les prix moyens au m² par commune et passez en vue satellite pour découvrir l'environnement.</p>
+      <a class="btn" href="/carte/">Ouvrir la carte</a>
+    </div>
+    <div class="minimap" data-minimap aria-label="Aperçu de la carte des biens"></div>
   </div>
 </section>
 

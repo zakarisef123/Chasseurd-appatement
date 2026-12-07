@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/io.css">
 <style>@media(min-width:1241px){.hide-d{display:none}}</style>
-
+<link rel="stylesheet" href="/assets/vendor/leaflet/leaflet.css"><script src="/assets/vendor/leaflet/leaflet.js" defer></script>
 <script>window.IO_CONF={"tel": "06 21 13 68 32", "telHref": "tel:+33621136832", "email": "ismail.oujdi@immobilier.email", "whatsapp": "https://wa.me/33621136832", "prixM2": {"Cherbourg-en-Cotentin": 2100, "Tourlaville": 2200, "Équeurdreville-Hainneville": 2000, "La Glacerie": 2150, "Querqueville": 2050, "La Hague": 2000, "Les Pieux": 1900, "Flamanville": 1850, "Le Rozel": 2200, "Valognes": 1850, "Bricquebec-en-Cotentin": 1500, "Montebourg": 1600, "Le Vast": 1500, "Saint-Pierre-Église": 1750, "Barfleur": 2600, "Saint-Vaast-la-Hougue": 2900, "Quettehou": 2100, "Martinvast": 2000, "Tollevast": 1950}, "bareme": [[50000, 4000, "forfait"], [100000, 7, "pct"], [200000, 5.5, "pct"], [350000, 5, "pct"], [1000000000000.0, 4.5, "pct"]]};</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "RealEstateAgent", "name": "Ismaïl Oujdi Immobilier", "telephone": "+33621136832", "email": "ismail.oujdi@immobilier.email", "url": "https://cotentin-chasse-immo.netlify.app", "areaServed": "Cotentin, Manche", "address": {"@type": "PostalAddress", "addressLocality": "Cherbourg-en-Cotentin", "postalCode": "50100", "addressCountry": "FR"}}</script>
 </head>
@@ -23,7 +23,7 @@
 <span><a href="tel:+33621136832"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg> 06 21 13 68 32</a><span class="hide-m"> · <a href="mailto:ismail.oujdi@immobilier.email">ismail.oujdi@immobilier.email</a></span></span></div></div>
 <header class="hdr"><div class="wrap">
  <a class="logo" href="/" aria-label="Ismaïl Oujdi Immobilier — accueil"><span class="mk">IO</span><span><b>Ismaïl Oujdi</b><small>Conseiller immobilier · Cotentin</small></span></a>
- <nav aria-label="Navigation principale"><ul class="menu"><li><a href="/acheter/">Acheter ▾</a><ul class="sub"><li><a href="/acheter/"><b>Tous les biens</b><small>Maisons, appartements, immeubles</small></a></li><li><a href="/acheter/?type=Maison"><b>Maisons</b><small>Avec jardin, de ville, de campagne</small></a></li><li><a href="/recherche-sur-mesure/"><b>Recherche sur mesure</b><small>Je cherche pour vous, même hors annonces</small></a></li><li><a href="/acheter/?favs=1"><b>Mes favoris</b><small>Les biens que vous avez sauvegardés</small></a></li></ul></li><li><a href="/vendre/">Vendre ▾</a><ul class="sub"><li><a href="/estimation/"><b>Estimer mon bien</b><small>Fourchette en 1 min, avis de valeur sous 48 h</small></a></li><li><a href="/vendre/"><b>Vendre avec moi</b><small>Méthode, diffusion, suivi jusqu'à l'acte</small></a></li><li><a href="/vendre/#rapide"><b>Vente rapide</b><small>Succession, mutation, travaux</small></a></li><li><a href="/honoraires/"><b>Honoraires</b><small>Barème clair et calculateur</small></a></li></ul></li><li><a href="/recherche-sur-mesure/">Recherche sur mesure</a></li><li><a href="/investir/">Investir</a></li><li><a href="/secteurs/">Secteurs</a></li><li><a href="/conseiller/">Votre conseiller</a></li><li class="hide-d" style="padding:14px 0"><a class="btn acc block" href="/estimation/">Estimation gratuite</a></li></ul></nav>
+ <nav aria-label="Navigation principale"><ul class="menu"><li><a href="/acheter/">Acheter ▾</a><ul class="sub"><li><a href="/acheter/"><b>Tous les biens</b><small>Maisons, appartements, immeubles</small></a></li><li><a href="/carte/"><b>Carte des biens</b><small>Tous les biens de la région sur une carte</small></a></li><li><a href="/acheter/?type=Maison"><b>Maisons</b><small>Avec jardin, de ville, de campagne</small></a></li><li><a href="/recherche-sur-mesure/"><b>Recherche sur mesure</b><small>Je cherche pour vous, même hors annonces</small></a></li><li><a href="/acheter/?favs=1"><b>Mes favoris</b><small>Les biens que vous avez sauvegardés</small></a></li></ul></li><li><a href="/vendre/">Vendre ▾</a><ul class="sub"><li><a href="/estimation/"><b>Estimer mon bien</b><small>Fourchette en 1 min, avis de valeur sous 48 h</small></a></li><li><a href="/vendre/"><b>Vendre avec moi</b><small>Méthode, diffusion, suivi jusqu'à l'acte</small></a></li><li><a href="/vendre/#rapide"><b>Vente rapide</b><small>Succession, mutation, travaux</small></a></li><li><a href="/honoraires/"><b>Honoraires</b><small>Barème clair et calculateur</small></a></li></ul></li><li><a href="/recherche-sur-mesure/">Recherche sur mesure</a></li><li><a href="/investir/">Investir</a></li><li><a href="/secteurs/">Secteurs</a></li><li><a href="/conseiller/">Votre conseiller</a></li><li class="hide-d" style="padding:14px 0"><a class="btn acc block" href="/estimation/">Estimation gratuite</a></li></ul></nav>
  <div class="hdr-actions"><a class="fav-link" href="/acheter/?favs=1" aria-label="Mes favoris">♡<i data-fav-count hidden>0</i></a>
  <a class="btn acc cta-h" href="/estimation/">Estimation gratuite</a><button class="burger" aria-label="Menu" aria-expanded="false">☰</button></div>
 </div></header>
@@ -61,6 +61,18 @@
     <div class="sh"><div><span class="eyebrow">À vendre en ce moment</span><h2>Les derniers biens</h2></div>
       <div style="display:flex;gap:10px;align-items:center"><div class="arrows"><button data-rail-prev="#rail-home" aria-label="Précédent">←</button><button data-rail-next="#rail-home" aria-label="Suivant">→</button></div><a class="btn ghost" href="/acheter/">Tous les biens</a></div></div>
     <div class="rail" id="rail-home" data-annonces="dispo" data-limit="10"></div>
+  </div>
+</section>
+
+<section class="sec-alt">
+  <div class="wrap minimap-wrap">
+    <div>
+      <span class="eyebrow">Carte interactive</span>
+      <h2>Tous mes biens, sur la carte du Cotentin</h2>
+      <p class="muted">Repérez en un coup d'œil où se trouvent les <b data-minimap-count>—</b> biens à vendre, comparez les prix moyens au m² par commune et passez en vue satellite pour découvrir l'environnement.</p>
+      <a class="btn" href="/carte/">Ouvrir la carte</a>
+    </div>
+    <div class="minimap" data-minimap aria-label="Aperçu de la carte des biens"></div>
   </div>
 </section>
 
@@ -149,7 +161,7 @@
   <div><a class="logo" href="/"><span class="mk">IO</span><span><b>Ismaïl Oujdi</b><small>Conseiller immobilier · Cotentin</small></span></a>
    <p style="margin-top:14px">Vente, achat, estimation et recherche sur mesure à Cherbourg-en-Cotentin et dans tout le Nord-Cotentin. Un seul interlocuteur, de la première visite à la remise des clés.</p>
    <a href="tel:+33621136832"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg> 06 21 13 68 32</a><a href="mailto:ismail.oujdi@immobilier.email"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg> ismail.oujdi@immobilier.email</a><a href="https://wa.me/33621136832" rel="noopener" target="_blank"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/></svg> WhatsApp</a></div>
-  <div><h4>Acheter</h4><a href="/acheter/">Biens à vendre</a><a href="/recherche-sur-mesure/">Recherche sur mesure</a><a href="/investir/">Investissement locatif</a><a href="/secteurs/">Secteurs du Cotentin</a></div>
+  <div><h4>Acheter</h4><a href="/acheter/">Biens à vendre</a><a href="/carte/">Carte des biens</a><a href="/recherche-sur-mesure/">Recherche sur mesure</a><a href="/investir/">Investissement locatif</a><a href="/secteurs/">Secteurs du Cotentin</a></div>
   <div><h4>Vendre</h4><a href="/estimation/">Estimation gratuite</a><a href="/vendre/">Vendre avec moi</a><a href="/vendre/#rapide">Vente rapide</a><a href="/honoraires/">Honoraires</a></div>
   <div><h4>Infos</h4><a href="/conseiller/">Qui suis-je ?</a><a href="/faq/">Questions fréquentes</a><a href="/contact/">Contact &amp; rendez-vous</a><a href="/mentions-legales/">Mentions légales</a><a href="/crm/" rel="nofollow">Espace conseiller</a></div>
  </div>

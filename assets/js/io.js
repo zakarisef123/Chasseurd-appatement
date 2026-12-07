@@ -88,7 +88,95 @@ function cap(s){return s.replace(/(^|[\s-])\S/g,m=>m.toUpperCase())}
 const COORDS={'cherbourg-en-cotentin':[49.633,-1.622],'cherbourg':[49.639,-1.616],'cherbourg-octeville':[49.632,-1.635],'tourlaville':[49.637,-1.57],'équeurdreville-hainneville':[49.646,-1.66],'la glacerie':[49.607,-1.583],'querqueville':[49.665,-1.7],
 'le vast':[49.617,-1.364],'montebourg':[49.488,-1.379],'le rozel':[49.48,-1.84],'valognes':[49.509,-1.47],'les pieux':[49.513,-1.806],'bricquebec-en-cotentin':[49.47,-1.633],'barfleur':[49.671,-1.264],'saint-vaast-la-hougue':[49.588,-1.268],
 'la hague':[49.665,-1.84],'saint-pierre-église':[49.668,-1.402],'quettehou':[49.594,-1.302],'flamanville':[49.53,-1.866],'bretteville':[49.653,-1.523],'martinvast':[49.598,-1.67],'tollevast':[49.583,-1.632],'sideville':[49.596,-1.695],'brix':[49.546,-1.58],'siouville-hague':[49.56,-1.84],'saint-sauveur-le-vicomte':[49.387,-1.531],'barneville-carteret':[49.383,-1.75]};
-function coordsOf(a,i){const k=String(a.commune||'').toLowerCase().replace(/\s*\(.*\)/,'').trim();const c=COORDS[k]||COORDS[Object.keys(COORDS).find(x=>k.includes(x))]||COORDS.cherbourg;const j=((i*37)%11-5)/900;return [c[0]+j,c[1]+j*1.6]}
+const CP={'50100':[49.638,-1.619],'50130':[49.626,-1.652],'50120':[49.646,-1.666],'50110':[49.637,-1.57],'50470':[49.607,-1.583],'50460':[49.665,-1.7]};
+function coordsOf(a,i){
+  if(a.lat&&a.lng)return [+a.lat,+a.lng];
+  const cp=(String(a.titre||'')+' '+String(a.commune||'')+' '+String(a.id||'')).match(/\b(50\d{3})\b/);
+  const k=String(a.commune||'').toLowerCase().replace(/\s*\(.*\)/,'').trim();
+  const c=(cp&&CP[cp[1]])||COORDS[k]||COORDS[Object.keys(COORDS).find(x=>k.includes(x))]||COORDS.cherbourg;
+  const j=((i*37)%11-5)/900;return [c[0]+j,c[1]+j*1.6];
+}
+const kPrice=a=>!a.prix?'—':a.prix>=1e6?(a.prix/1e6).toFixed(1).replace('.',',')+' M€':Math.round(a.prix/1000)+' k€';
+const TILES={
+  plan:()=>window.L.tileLayer('https://{s}.basemap.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',maxZoom:19,subdomains:'abcd'}),
+  sat:()=>window.L.layerGroup([window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Imagerie © Esri',maxZoom:19}),
+    window.L.tileLayer('https://{s}.basemap.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19})])
+};
+/* zone d'intervention : Nord-Cotentin (tracé indicatif) */
+const ZONE=[[49.728,-1.958],[49.712,-1.78],[49.69,-1.62],[49.70,-1.45],[49.70,-1.255],[49.62,-1.22],[49.52,-1.24],[49.42,-1.30],[49.36,-1.42],[49.36,-1.62],[49.38,-1.80],[49.47,-1.88],[49.56,-1.88],[49.66,-1.97]];
+function pinHtml(a,id){const cls=a.sold?'s':a.ex?'x':'a';return `<span class="mpin ${cls}" data-pin="${esc(id)}">${a.sold?'Vendu':kPrice(a)}</span>`}
+function popHtml(a){
+  const m2=a.prix&&a.surface?Math.round(a.prix/a.surface).toLocaleString('fr-FR')+' €/m²':'';
+  const ft=[a.surface?a.surface+' m²':'',a.pieces?a.pieces+' pièces':'',a.chambres?a.chambres+' ch.':''].filter(Boolean).join(' · ');
+  return `<div class="mpop"><div class="ph" style="background-image:url('${esc(a.photos[0]||'')}')">${a.badge?`<span class="badge ${a.badge[0]}">${esc(a.badge[1])}</span>`:''}</div>
+  <div class="bd"><div class="pr">${a.sold?'Vendu':eur(a.prix)}${m2&&!a.sold?`<small>${m2}</small>`:''}</div><b>${esc(a.titre)}</b><div class="mt">${esc(a.commune)}${ft?' · '+esc(ft):''}</div>
+  <div class="ac"><a class="btn sm" href="${ficheUrl(a)}">Voir le bien</a>${a.sold?'':`<a class="btn ghost sm" href="/acheter/?bien=${encodeURIComponent(a.id)}">Visiter</a>`}</div></div></div>`;
+}
+
+/* ---------- page Carte ---------- */
+const mapApp=$('#map-app');
+if(mapApp)(async()=>{
+  const list=await fetchAnnonces(),L=window.L;
+  const el={list:$('#mp-list'),count:$('#mp-count'),type:$('#mp-type'),max:$('#mp-max'),prix:$('#mp-prix'),zone:$('#mp-zone')};
+  let statut=params.get('statut')||'dispo';if(params.get('type'))el.type.value=params.get('type');
+  $$('#mp-statut button').forEach(b=>b.classList.toggle('on',b.dataset.v===statut));
+  if(!L){$('#bigmap').innerHTML='<div class="empty" style="margin:20px">La carte n\'a pas pu se charger. <a href="/acheter/">Voir la liste des biens</a></div>'}
+  let map=null,base=null,markers={},prixLayer=null,zoneLayer=null,pts={};
+  list.forEach((a,i)=>pts[a.id]=coordsOf(a,i));
+  if(L){
+    map=L.map('bigmap',{zoomControl:false,scrollWheelZoom:true,minZoom:8}).setView([49.58,-1.55],10);
+    L.control.zoom({position:'topleft'}).addTo(map);
+    base=TILES.plan().addTo(map);
+    zoneLayer=L.polygon(ZONE,{color:'#0f6b72',weight:1.5,dashArray:'6 6',fillColor:'#0f6b72',fillOpacity:.05,interactive:false});
+    const pm=(window.IO_CONF||{}).prixM2||{},vals=Object.values(pm);const lo=Math.min(...vals),hi=Math.max(...vals);
+    prixLayer=L.layerGroup(Object.entries(pm).map(([c,v])=>{const k=c.toLowerCase();const p=COORDS[k]||COORDS[Object.keys(COORDS).find(x=>x.includes(k)||k.includes(x))];if(!p)return null;
+      const t=hi>lo?(v-lo)/(hi-lo):.5;
+      return L.marker(p,{interactive:false,zIndexOffset:-1000,icon:L.divIcon({className:'',iconSize:[0,0],html:`<span class="m2chip" style="--t:${t.toFixed(2)}"><b>${Math.round(v).toLocaleString('fr-FR')} €/m²</b>${esc(c.replace('Cherbourg-en-Cotentin','Cherbourg'))}</span>`})})}).filter(Boolean));
+    if(el.zone.checked)zoneLayer.addTo(map);
+    el.zone.addEventListener('change',()=>el.zone.checked?zoneLayer.addTo(map):zoneLayer.remove());
+    el.prix.addEventListener('change',()=>el.prix.checked?prixLayer.addTo(map):prixLayer.remove());
+    $$('[data-layer]').forEach(b=>b.addEventListener('click',()=>{$$('[data-layer]').forEach(x=>x.classList.toggle('on',x===b));base.remove();base=TILES[b.dataset.layer]().addTo(map);base.bringToBack&&base.bringToBack()}));
+  }
+  function rows(){const t=el.type.value,mx=num(el.max.value)||Infinity;
+    return list.filter(a=>(statut==='tous'||(statut==='vendus'?a.sold:!a.sold))&&(!t||a.type===t)&&(!a.prix||a.prix<=mx)).sort((a,b)=>(a.sold-b.sold)||(b.prix-a.prix));}
+  function item(a){const ft=[a.surface?a.surface+' m²':'',a.pieces?a.pieces+' p.':''].filter(Boolean).join(' · ');
+    return `<article class="mp-item${a.sold?' is-sold':''}" data-id="${esc(a.id)}" tabindex="0"><div class="th" style="background-image:url('${esc(a.photos[0]||'')}')"></div>
+    <div class="bd"><div class="pr">${a.sold?'Vendu':eur(a.prix)}</div><b>${esc(a.titre)}</b><span class="mt">${esc(a.commune)}${ft?' · '+esc(ft):''}</span>${a.badge&&!a.sold?`<span class="badge ${a.badge[0]}">${esc(a.badge[1])}</span>`:''}</div></article>`}
+  function hl(id,on){const c=$(`.mp-item[data-id="${CSS.escape(String(id))}"]`,el.list);if(c)c.classList.toggle('hl',!!on);const p=$(`[data-pin="${CSS.escape(String(id))}"]`);if(p)p.classList.toggle('hl',!!on);if(markers[id])markers[id].setZIndexOffset(on?1000:0)}
+  function focus(a){if(!map)return location.href=ficheUrl(a);const m=markers[a.id];map.flyTo(pts[a.id],Math.max(map.getZoom(),13),{duration:.8});if(m)setTimeout(()=>m.openPopup(),650);
+    if(innerWidth<=900)$('#bigmap').scrollIntoView({behavior:'smooth',block:'center'})}
+  let fitPts=[];
+  function draw(fit){
+    const r=rows();el.count.textContent=r.length?`${r.length} bien${r.length>1?'s':''} ${statut==='vendus'?'vendu'+(r.length>1?'s':''):statut==='tous'?'au total':'à vendre'}`:'';
+    el.list.innerHTML=r.length?r.map(item).join(''):'<div class="empty">Aucun bien ne correspond à ces critères pour le moment.</div>';
+    $$('.mp-item',el.list).forEach(x=>{const a=r.find(y=>String(y.id)===x.dataset.id);x.addEventListener('mouseenter',()=>hl(a.id,1));x.addEventListener('mouseleave',()=>hl(a.id,0));x.addEventListener('click',()=>focus(a));x.addEventListener('keydown',e=>{if(e.key==='Enter')focus(a)})});
+    if(!map)return;
+    Object.values(markers).forEach(m=>m.remove());markers={};fitPts=[];
+    r.forEach(a=>{const m=L.marker(pts[a.id],{icon:L.divIcon({className:'',iconSize:[0,0],html:pinHtml(a,a.id)}),riseOnHover:true,keyboard:true,title:a.titre}).addTo(map)
+      .bindPopup(popHtml(a),{className:'mp-popup',maxWidth:280,minWidth:260,offset:[0,-34],autoPanPadding:[30,30]});
+      m.on('mouseover',()=>hl(a.id,1));m.on('mouseout',()=>hl(a.id,0));m.on('popupopen',()=>{const c=$(`.mp-item[data-id="${CSS.escape(String(a.id))}"]`,el.list);if(c&&innerWidth>900)c.scrollIntoView({block:'nearest',behavior:'smooth'})});
+      markers[a.id]=m;fitPts.push(pts[a.id])});
+    if(fit!==false)fitAll();
+    const u=new URLSearchParams();if(statut!=='dispo')u.set('statut',statut);if(el.type.value)u.set('type',el.type.value);history.replaceState(null,'',location.pathname+(u.toString()?'?'+u:''));
+  }
+  function fitAll(){if(!map)return;fitPts.length?map.fitBounds(fitPts,{padding:[60,60],maxZoom:12}):map.fitBounds(ZONE,{padding:[20,20]})}
+  $$('#mp-statut button').forEach(b=>b.addEventListener('click',()=>{statut=b.dataset.v;$$('#mp-statut button').forEach(x=>x.classList.toggle('on',x===b));draw()}));
+  [el.type,el.max].forEach(x=>x.addEventListener('change',()=>draw()));
+  $('#mp-fit').addEventListener('click',fitAll);
+  draw();
+  const deep=params.get('bien');if(deep){const a=list.find(x=>String(x.id)===deep);if(a){if(a.sold&&statut==='dispo'){statut='tous';$$('#mp-statut button').forEach(x=>x.classList.toggle('on',x.dataset.v==='tous'));draw()}setTimeout(()=>focus(a),300)}}
+})();
+
+/* ---------- mini-carte (accueil) ---------- */
+$$('[data-minimap]').forEach(async box=>{
+  const L=window.L;if(!L){box.closest('section')?.remove();return}
+  const list=(await fetchAnnonces()).filter(a=>!a.sold);
+  const map=L.map(box,{zoomControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,touchZoom:false,attributionControl:true}).setView([49.58,-1.55],10);
+  TILES.plan().addTo(map);L.polygon(ZONE,{color:'#0f6b72',weight:1.5,dashArray:'6 6',fillOpacity:.05,interactive:false}).addTo(map);
+  const p=[];list.forEach((a,i)=>{const c=coordsOf(a,i);p.push(c);L.marker(c,{icon:L.divIcon({className:'',iconSize:[0,0],html:pinHtml(a,'mini-'+a.id)})}).addTo(map).on('click',()=>location.href='/carte/?bien='+encodeURIComponent(a.id))});
+  if(p.length)map.fitBounds(p,{padding:[50,50],maxZoom:11});
+  const n=$('[data-minimap-count]');if(n)n.textContent=list.length;
+});
 
 /* ---------- page Acheter ---------- */
 const app=$('#search-app');
@@ -111,7 +199,7 @@ if(app)(async()=>{
     $$('.pc',f.grid).forEach(el=>{el.addEventListener('mouseenter',()=>hl(el.dataset.id,1));el.addEventListener('mouseleave',()=>hl(el.dataset.id,0))});
     if(map){Object.values(markers).forEach(m=>m.remove());markers={};const pts=[];
       r.forEach((a,i)=>{const c=coordsOf(a,i);pts.push(c);const k=a.prix>=1e6?(a.prix/1e6).toFixed(1).replace('.',',')+' M€':Math.round(a.prix/1000)+' k€';
-        const m=window.L.marker(c,{icon:window.L.divIcon({html:`<span class="ppin${a.sold?' sold':''}" data-pin="${esc(a.id)}">${a.sold?'Vendu':k}</span>`,iconSize:[0,0]})}).addTo(map);
+        const m=window.L.marker(c,{icon:window.L.divIcon({className:'',html:pinHtml(a,a.id),iconSize:[0,0]})}).addTo(map);
         m.on('click',()=>openDrawer(a));m.on('mouseover',()=>hl(a.id,1));m.on('mouseout',()=>hl(a.id,0));markers[a.id]=m});
       if(pts.length)map.fitBounds(pts,{padding:[50,50],maxZoom:12})}
     const u=new URLSearchParams();if(f.q.value)u.set('q',f.q.value);if(f.type.value)u.set('type',f.type.value);if(f.max.value)u.set('max',f.max.value);history.replaceState(null,'',location.pathname+(u.toString()?'?'+u:''));

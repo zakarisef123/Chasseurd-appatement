@@ -34,6 +34,7 @@ CONF = {
 
 NAV = [
     ('acheter', '/acheter/', 'Acheter', [('/acheter/', 'Tous les biens', 'Maisons, appartements, immeubles'),
+                                          ('/carte/', 'Carte des biens', 'Tous les biens de la région sur une carte'),
                                           ('/acheter/?type=Maison', 'Maisons', 'Avec jardin, de ville, de campagne'),
                                           ('/recherche-sur-mesure/', 'Recherche sur mesure', 'Je cherche pour vous, même hors annonces'),
                                           ('/acheter/?favs=1', 'Mes favoris', 'Les biens que vous avez sauvegardés')]),
@@ -76,7 +77,7 @@ def footer():
   <div><a class="logo" href="/"><span class="mk">IO</span><span><b>Ismaïl Oujdi</b><small>Conseiller immobilier · Cotentin</small></span></a>
    <p style="margin-top:14px">Vente, achat, estimation et recherche sur mesure à Cherbourg-en-Cotentin et dans tout le Nord-Cotentin. Un seul interlocuteur, de la première visite à la remise des clés.</p>
    <a href="{c['telHref']}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg> {c['tel']}</a><a href="mailto:{c['email']}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg> {c['email']}</a><a href="{c['whatsapp']}" rel="noopener" target="_blank"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/></svg> WhatsApp</a></div>
-  <div><h4>Acheter</h4><a href="/acheter/">Biens à vendre</a><a href="/recherche-sur-mesure/">Recherche sur mesure</a><a href="/investir/">Investissement locatif</a><a href="/secteurs/">Secteurs du Cotentin</a></div>
+  <div><h4>Acheter</h4><a href="/acheter/">Biens à vendre</a><a href="/carte/">Carte des biens</a><a href="/recherche-sur-mesure/">Recherche sur mesure</a><a href="/investir/">Investissement locatif</a><a href="/secteurs/">Secteurs du Cotentin</a></div>
   <div><h4>Vendre</h4><a href="/estimation/">Estimation gratuite</a><a href="/vendre/">Vendre avec moi</a><a href="/vendre/#rapide">Vente rapide</a><a href="/honoraires/">Honoraires</a></div>
   <div><h4>Infos</h4><a href="/conseiller/">Qui suis-je ?</a><a href="/faq/">Questions fréquentes</a><a href="/contact/">Contact &amp; rendez-vous</a><a href="/mentions-legales/">Mentions légales</a><a href="/crm/" rel="nofollow">Espace conseiller</a></div>
  </div>

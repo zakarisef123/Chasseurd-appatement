@@ -1,0 +1,30 @@
+<!--{"title":"Carte des biens à vendre dans le Nord-Cotentin | Ismaïl Oujdi","desc":"Carte interactive de tous les biens à vendre et vendus par Ismaïl Oujdi à Cherbourg-en-Cotentin et dans le Nord-Cotentin : prix, photos, prix moyens au m² par commune.","nav":"acheter","head":"<link rel=\"stylesheet\" href=\"/assets/vendor/leaflet/leaflet.css\"><script src=\"/assets/vendor/leaflet/leaflet.js\" defer></script>"}-->
+<div id="map-app" class="mapapp">
+  <aside class="mp-side">
+    <div class="mp-head">
+      <span class="eyebrow">Carte interactive</span>
+      <h1>Les biens du Nord-Cotentin</h1>
+      <p class="muted">Mes biens à vendre et mes dernières ventes, de La Hague au Val de Saire. Cliquez sur un prix pour découvrir le bien.</p>
+    </div>
+    <div class="mp-filters">
+      <div class="mp-seg" id="mp-statut" role="group" aria-label="Statut"><button type="button" data-v="dispo" class="on">À vendre</button><button type="button" data-v="vendus">Vendus</button><button type="button" data-v="tous">Tous</button></div>
+      <div class="mp-row">
+        <select id="mp-type" aria-label="Type de bien"><option value="">Tous types</option><option>Maison</option><option>Appartement</option><option>Immeuble</option><option>Terrain</option></select>
+        <select id="mp-max" aria-label="Budget maximum"><option value="">Budget : sans limite</option><option value="150000">≤ 150 000 €</option><option value="200000">≤ 200 000 €</option><option value="250000">≤ 250 000 €</option><option value="300000">≤ 300 000 €</option><option value="400000">≤ 400 000 €</option></select>
+      </div>
+      <label class="mp-tg"><input type="checkbox" id="mp-prix"><span></span>Prix moyens au m² par commune <small>indicatif</small></label>
+      <label class="mp-tg"><input type="checkbox" id="mp-zone" checked><span></span>Ma zone d'intervention</label>
+    </div>
+    <div class="mp-count" id="mp-count"></div>
+    <div class="mp-list" id="mp-list"></div>
+    <div class="mp-cta"><b>Rien ne correspond ?</b> Je cherche aussi les biens qui ne sont pas encore en annonce. <a href="/recherche-sur-mesure/">Confier ma recherche →</a></div>
+  </aside>
+  <div class="mp-map">
+    <div id="bigmap" aria-label="Carte des biens"></div>
+    <div class="mp-ctrl">
+      <div class="mp-layers" role="group" aria-label="Fond de carte"><button type="button" data-layer="plan" class="on">Plan</button><button type="button" data-layer="sat">Satellite</button></div>
+      <button type="button" id="mp-fit" class="mp-btn">Recentrer</button>
+    </div>
+    <div class="mp-legend"><span><i class="lg a"></i>À vendre</span><span><i class="lg x"></i>Exclusivité</span><span><i class="lg s"></i>Vendu</span><small>Emplacements approximatifs</small></div>
+  </div>
+</div>
