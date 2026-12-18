@@ -23,7 +23,7 @@ HTML/CSS/JS sans framework, un générateur Python pour les pages, une fonction 
 | `/faq/`, `/mentions-legales/` | FAQ, mentions légales (**à compléter**) |
 
 ### Modifier le site
-Les pages sont écrites dans `site-src/pages/*.html` ; l'en-tête, le menu, le pied de page, les balises SEO et les coordonnées sont dans `site-src/build.py` (dictionnaire `CONF`). Les 12 pages communes sont générées depuis `site-src/communes.py` (textes, prix indicatifs, points forts, FAQ, photos libres de droits avec leurs crédits).
+Les pages sont écrites dans `site-src/pages/*.html` ; l'en-tête, le menu, le pied de page, les balises SEO et les coordonnées sont dans `site-src/build.py` (dictionnaire `CONF`). Les 12 pages communes sont générées depuis `site-src/communes.py` (textes, prix indicatifs, points forts, FAQ). Pour donner une photo à une commune, déposez-la dans `assets/img/communes/` et renseignez `PHOTOS` dans ce même fichier (chemin, auteur, licence, lien source) : elle remplace la vue satellite et son crédit s'affiche sur la page.
 ```bash
 python3 site-src/build.py
 ```
