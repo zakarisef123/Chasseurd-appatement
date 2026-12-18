@@ -28,6 +28,24 @@ COMMUNES = [
             ("Quel quartier choisir pour une famille ?", "Tourlaville, La Glacerie et Équeurdreville offrent surtout des maisons avec jardin, au calme et proches des écoles ; le centre et Octeville conviennent à qui veut tout faire à pied. Je vous aide à comparer selon votre budget, votre lieu de travail et vos trajets."),
             ("Peut-on investir pour louer à Cherbourg ?", "Oui : l'arsenal, la filière nucléaire, l'hôpital et les étudiants entretiennent la demande locative, notamment pour les T2 et T3 proches du centre et de la gare. La page Investir permet de simuler la rentabilité d'un bien."),
         ],
+        en=dict(
+            lieu='in Cherbourg',
+            sous='Port, railway station and main town of the Cotentin',
+            tagline="Port, railway station, shops and harbour: the main town of the Cotentin, with everything from flats in the centre to houses with gardens.",
+            intro=[
+                "Cherbourg-en-Cotentin was created in 2016 by merging Cherbourg-Octeville, Équeurdreville-Hainneville, Tourlaville, La Glacerie and Querqueville. It is the largest town in the Manche département (the French equivalent of a county). Shops, markets, a hospital, secondary schools, higher education, a theatre and the beaches of the rade, Cherbourg's sheltered harbour, are all a few minutes from home.",
+                "Its economy rests on the port, the naval dockyard (the arsenal) and Naval Group, the nuclear industry at La Hague and Flamanville, and the cross-Channel ferries to England and Ireland, a real plus if you travel to and from the UK or Ireland. This solid job market supports demand from buyers and tenants alike.",
+                "Each part of town has its own character: shopping streets and older apartment buildings in the centre, town houses in Octeville, detached family houses in Tourlaville and La Glacerie, the seafront at Équeurdreville, and Querqueville with its beach.",
+            ],
+            atouts=["Railway station: direct trains to Caen and Paris-Saint-Lazare", "Marina, and ferries to England and Ireland",
+                    "Hospital, secondary schools and higher education", "La Cité de la Mer museum and the harbour beaches"],
+            fait=('Station and port', 'Trains to Paris, cross-Channel ferries'),
+            faq=[
+                ("How much does a property cost in Cherbourg-en-Cotentin?", "Prices vary a great deal from one area to another: a flat in the centre needing redecoration has little in common with a house and garden in Tourlaville. The price shown on this page is an indicative average. For your own property, the free valuation is based on actual sales in your street and your neighbourhood."),
+                ("Which area is best for a family?", "Tourlaville, La Glacerie and Équeurdreville mainly offer houses with gardens, in quiet areas close to schools. The centre and Octeville suit people who want to do everything on foot. I can help you compare them according to your budget, where you work and your daily journeys."),
+                ("Can I invest in rental property in Cherbourg?", "Yes: the naval dockyard, the nuclear industry, the hospital and students sustain rental demand, especially for T2 and T3 flats (one and two-bedroom) close to the centre and the station. The Invest page has a calculator to estimate a property's rental yield."),
+            ],
+        ),
     ),
     dict(
         slug='tourlaville', nom='Tourlaville', court='Tourlaville',
@@ -49,6 +67,24 @@ COMMUNES = [
             ("Tourlaville est-elle une commune à part ?", "Depuis 2016, Tourlaville est une commune déléguée de Cherbourg-en-Cotentin : elle garde sa mairie déléguée et son identité de quartier, mais fait partie de la même commune."),
             ("Combien vaut ma maison à Tourlaville ?", "Cela dépend de la surface, du terrain, de l'état et du secteur précis. Lancez l'estimation en ligne pour une première fourchette, puis je viens voir le bien pour un avis de valeur écrit, gratuit et argumenté."),
         ],
+        en=dict(
+            lieu='in Tourlaville',
+            sous='Part of Cherbourg-en-Cotentin',
+            tagline="Between Collignon beach and the Château des Ravalet: the east side of Cherbourg, popular with families.",
+            intro=[
+                "Tourlaville is a commune déléguée of Cherbourg-en-Cotentin: a former town, now part of the merged municipality. It stretches from the coast to the countryside, east of Cherbourg town centre. Its emblem is the Château des Ravalet, a Renaissance residence set in a park with glasshouses.",
+                "Collignon beach, linked by the coastal path to the little harbour of Le Becquet, is one of the busiest in the Cherbourg area. Schools, shops and sports facilities make it a popular place to live.",
+                "You will mainly find detached houses with gardens, quiet residential developments and a few older houses, all a few minutes from the centre of Cherbourg.",
+            ],
+            atouts=["Collignon beach and the coastal path", "The Château des Ravalet and its park",
+                    "Houses with gardens in quiet neighbourhoods", "Cherbourg town centre a few minutes away"],
+            fait=('By the sea', 'Collignon beach'),
+            faq=[
+                ("Why do families choose Tourlaville?", "For its houses with gardens, its schools and its quiet neighbourhoods, with the beach and the countryside close by and the centre of Cherbourg a few minutes away."),
+                ("Is Tourlaville a separate town?", "Since 2016, Tourlaville has been a commune déléguée of Cherbourg-en-Cotentin. It keeps its own local town hall (mairie déléguée) and its identity as a neighbourhood, but it belongs to the same commune (municipality)."),
+                ("How much is my house in Tourlaville worth?", "It depends on the floor area, the land, the condition and the exact location. Start with the online valuation for an initial price range. I then come and see the property and give you a free written valuation (avis de valeur) that explains how I reach the figure."),
+            ],
+        ),
     ),
     dict(
         slug='equeurdreville-hainneville', nom='Équeurdreville-Hainneville', court='Équeurdreville',
@@ -69,6 +105,23 @@ COMMUNES = [
             ("Peut-on trouver une maison avec vue sur la rade ?", "C'est possible, mais ces biens sont rares et partent vite. Créez une alerte ou confiez-moi votre recherche : je vous préviens dès qu'un bien correspond, parfois avant sa mise en ligne."),
             ("Quel budget prévoir ?", "Le prix affiché ici est une moyenne indicative. Pour un bien précis, l'estimation gratuite tient compte de l'état, de l'exposition, du terrain et des ventes récentes du quartier."),
         ],
+        en=dict(
+            lieu='in Équeurdreville',
+            sous='Part of Cherbourg-en-Cotentin',
+            tagline="West of Cherbourg, by the naval dockyard: a seafront on the harbour, residential neighbourhoods and the direct road to La Hague.",
+            intro=[
+                "Équeurdreville-Hainneville is a commune déléguée (former town) of Cherbourg-en-Cotentin. It lies along the rade, Cherbourg's sheltered harbour, west of the naval dockyard (the arsenal). Its seafront promenade, shops and schools make it a lively area all year round.",
+                "It is a practical choice if you work at the dockyard, for Naval Group or out towards La Hague. Homes include town houses, detached houses and a few properties with sea views.",
+            ],
+            atouts=["Seafront on the harbour", "Close to the naval dockyard and Naval Group",
+                    "Direct road to La Hague", "Town houses and detached houses"],
+            fait=('Harbourside', 'Seafront promenade'),
+            faq=[
+                ("Is Équeurdreville well connected?", "Yes: the centre of Cherbourg is very close along the seafront, the local bus network serves the area and the road to La Hague starts right in Équeurdreville."),
+                ("Can I find a house with a view over the harbour?", "It is possible, but these properties are rare and sell quickly. Set up an email alert or let me run the search for you: I will let you know as soon as a property matches, sometimes before it is advertised online."),
+                ("What budget should I plan for?", "The price shown here is an indicative average. For a specific property, the free valuation takes into account its condition, its orientation, the land and recent sales in the area."),
+            ],
+        ),
     ),
     dict(
         slug='la-glacerie', nom='La Glacerie', court='La Glacerie',
@@ -89,6 +142,23 @@ COMMUNES = [
             ("Est-ce un bon secteur pour faire construire ?", "Des terrains se libèrent encore ponctuellement à La Glacerie et dans les communes voisines. Dites-moi ce que vous cherchez : je vous signale les terrains et les maisons à rénover qui correspondent."),
             ("Combien de temps pour rejoindre Cherbourg ?", "Quelques minutes en voiture pour le centre de Cherbourg ; la RN13 permet aussi de rejoindre rapidement Valognes et la direction de Caen."),
         ],
+        en=dict(
+            lieu='in La Glacerie',
+            sous='Part of Cherbourg-en-Cotentin',
+            tagline="South of Cherbourg, along the RN13: quiet residential areas, with the countryside and shops close at hand.",
+            intro=[
+                "La Glacerie owes its name to the mirror-glass works (manufacture de glaces) set up here in the 17th century. Now part of Cherbourg-en-Cotentin as a commune déléguée, it offers quiet residential areas, schools and direct access to the RN13, the main road to Valognes and Caen.",
+                "Detached houses with gardens, newer homes and building plots: it is a sought-after area for families who want to be close to Cherbourg without living in town, with the countryside and walking trails on the doorstep.",
+            ],
+            atouts=["Direct access to the RN13", "Quiet residential areas",
+                    "Large supermarkets and services nearby", "Countryside and walking trails close by"],
+            fait=('RN13', 'Direct road to Valognes and Caen'),
+            faq=[
+                ("Is La Glacerie part of Cherbourg?", "Yes: since 2016, La Glacerie has been a commune déléguée of Cherbourg-en-Cotentin, with its own local town hall (mairie déléguée) and its own schools."),
+                ("Is it a good area to have a house built?", "Plots still come up from time to time in La Glacerie and the neighbouring communes. Tell me what you are looking for: I will let you know about plots and houses to renovate that match."),
+                ("How long does it take to get to Cherbourg?", "A few minutes by car to the centre of Cherbourg. The RN13 also takes you quickly to Valognes and on towards Caen."),
+            ],
+        ),
     ),
     dict(
         slug='la-hague', nom='La Hague', court='La Hague',
@@ -111,6 +181,24 @@ COMMUNES = [
             ("Y a-t-il une demande locative ?", "Oui : le site d'Orano et ses sous-traitants entretiennent une demande régulière de logements, à la location comme à l'achat."),
             ("Peut-on vivre à l'année loin de Cherbourg ?", "Selon les villages, Cherbourg est à 15 à 40 minutes de route. Beaumont-Hague offre l'essentiel au quotidien, et je vous indique les temps de trajet réels pour chaque bien."),
         ],
+        en=dict(
+            lieu='in La Hague',
+            sous='The north-western tip of the Cotentin',
+            tagline="Cliffs, heathland and little harbours at the tip of the Cotentin: unspoilt nature alongside major employers.",
+            intro=[
+                "La Hague is a commune nouvelle, a new municipality created in 2017 by merging the communes of the Hague area. It covers the whole north-western tip of the Cotentin, from Urville-Nacqueville to Vauville.",
+                "The Nez de Jobourg headland, the harbour at Goury, Port Racine, the Anse de Vauville bay and the old customs officers' path (sentier des douaniers, the GR 223 long-distance footpath) make up some of the most spectacular scenery in Normandy. The painter Jean-François Millet was born in Gréville-Hague, and the poet Jacques Prévert lived in Omonville-la-Petite.",
+                "The Orano nuclear site at La Hague makes the area a major source of jobs. Buyers look for stone houses, longères (traditional long, low farmhouses) with land, and newer houses around Beaumont-Hague, the small town where shops and services are concentrated.",
+            ],
+            atouts=["Coastal path (GR 223) and protected landscapes", "Orano La Hague: a major source of jobs",
+                    "Stone houses and longères with land", "Shops and services in Beaumont-Hague"],
+            fait=('Tip of the Cotentin', 'Nez de Jobourg, Goury, Vauville'),
+            faq=[
+                ("Where should I buy in La Hague?", "Beaumont-Hague has most of the shops, schools and services. Coastal villages such as Omonville, Auderville or Vauville appeal for their setting, while Urville-Nacqueville stays close to Cherbourg. I help you find the right balance between setting and travel time."),
+                ("Is there demand for rental property?", "Yes: the Orano site and its subcontractors create steady demand for housing, both to rent and to buy."),
+                ("Can I live there all year round, away from Cherbourg?", "Depending on the village, Cherbourg is 15 to 40 minutes away by road. Beaumont-Hague has the everyday essentials, and I give you the real travel times for each property."),
+            ],
+        ),
     ),
     dict(
         slug='les-pieux', nom='Les Pieux', court='Les Pieux',
@@ -133,6 +221,24 @@ COMMUNES = [
             ("Quelles communes autour des Pieux ?", "Le Rozel, Surtainville, Benoîtville, Tréauville, Siouville-Hague ou Flamanville offrent plus de calme et de grands terrains, souvent à quelques minutes de la plage."),
             ("Combien vaut ma maison aux Pieux ?", "Lancez l'estimation en ligne pour une première fourchette ; je viens ensuite voir le bien pour un avis de valeur écrit, gratuit, fondé sur les ventes réelles du secteur."),
         ],
+        en=dict(
+            lieu='in Les Pieux',
+            sous='The main town on the west coast',
+            tagline="Between Sciotot beach and the Cap de Flamanville: a lively small town at the heart of the west coast.",
+            intro=[
+                "Les Pieux is the main town on the west coast of the Cotentin, with shops, a collège (secondary school for ages 11 to 15), healthcare services and sports facilities.",
+                "Sciotot beach, the dunes at Le Rozel and Surtainville and the Cap de Flamanville are a few minutes away. EDF's nuclear power station at Flamanville makes the area a sought-after place to work, so homes are in demand both to buy and to rent.",
+                "You will find houses in the town centre, newer detached houses, and properties with land in the neighbouring communes: Le Rozel, Surtainville, Benoîtville, Tréauville or Siouville-Hague.",
+            ],
+            atouts=["Sciotot beach and the west coast dunes", "EDF Flamanville power station: strong rental demand",
+                    "Shops, secondary school and services", "Houses with land, in town or in the countryside"],
+            fait=('West coast', 'Sciotot, Le Rozel, Surtainville'),
+            faq=[
+                ("Why buy in Les Pieux?", "For a small town with everything you need, the sea a few minutes away and a solid job market around Flamanville. It is also a good area to invest in, driven by the housing needs of the staff and companies working at the power station."),
+                ("What about the villages around Les Pieux?", "Le Rozel, Surtainville, Benoîtville, Tréauville, Siouville-Hague or Flamanville offer more peace and quiet and larger plots, often a few minutes from the beach."),
+                ("How much is my house in Les Pieux worth?", "Start with the online valuation for an initial price range. I then come and see the property and give you a free written valuation, based on actual sales in the area."),
+            ],
+        ),
     ),
     dict(
         slug='valognes', nom='Valognes', court='Valognes',
@@ -154,6 +260,23 @@ COMMUNES = [
             ("Quels biens trouve-t-on à Valognes ?", "Des maisons de ville et des hôtels particuliers dans le centre, des pavillons en périphérie et des maisons de campagne dans les communes alentour."),
             ("Peut-on vendre rapidement à Valognes ?", "Un bien estimé au juste prix et bien présenté se vend dans de bons délais. Tout commence par une estimation sérieuse : elle est gratuite et sans engagement."),
         ],
+        en=dict(
+            lieu='in Valognes',
+            sous="The ‘Versailles of Normandy’",
+            tagline="Known as the ‘Versailles of Normandy’: grand town mansions, a railway station and the RN13, about 20 km from Cherbourg.",
+            intro=[
+                "Nicknamed the ‘Versailles of Normandy’ for its hôtels particuliers, the grand town mansions of the 17th and 18th centuries, Valognes is a historic town in the heart of the Cotentin. Its old centre, its gardens and the Gallo-Roman remains of Alauna give it real character.",
+                "With a station on the Paris–Cherbourg line, direct access to the RN13 main road, shops, and primary and secondary schools, Valognes appeals to people who work in Cherbourg or towards Caen, and to families looking for a town of a manageable size.",
+            ],
+            atouts=["Station on the Paris–Cherbourg line", "RN13: quick access to Cherbourg and Caen",
+                    "Grand town mansions and a historic centre", "Shops, primary and secondary schools"],
+            fait=('Railway station', 'Paris–Cherbourg line'),
+            faq=[
+                ("Is Valognes a good alternative to Cherbourg?", "For many buyers, yes: prices are often lower, the station and the RN13 get you to Cherbourg quickly, and the town has all the everyday services."),
+                ("What kind of property can I find in Valognes?", "Town houses and hôtels particuliers (grand town mansions) in the centre, detached houses on the outskirts and country houses in the surrounding villages."),
+                ("Can I sell quickly in Valognes?", "A property that is correctly priced and well presented sells within a reasonable time. It all starts with a proper valuation, which is free and comes with no obligation."),
+            ],
+        ),
     ),
     dict(
         slug='bricquebec-en-cotentin', nom='Bricquebec-en-Cotentin', court='Bricquebec',
@@ -175,6 +298,23 @@ COMMUNES = [
             ("Trouve-t-on des maisons à rénover ?", "Oui : longères, corps de ferme et maisons de bourg à rénover sont fréquents dans le secteur. Je vous aide à estimer le budget global, travaux compris."),
             ("Combien vaut ma maison à Bricquebec ?", "Pour une première fourchette, lancez l'estimation en ligne ; pour un prix juste, je viens voir le bien et vous remets un avis de valeur écrit, gratuit."),
         ],
+        en=dict(
+            lieu='in Bricquebec',
+            sous='A characterful small town in the bocage',
+            tagline="A small town with real character at the foot of its medieval keep, in the heart of the bocage (Normandy's hedged farmland), between Cherbourg and the Côte des Isles.",
+            intro=[
+                "Since 2016, Bricquebec-en-Cotentin has been a commune nouvelle, a new municipality formed by merging several communes. It is laid out around its medieval castle, whose keep towers over the town centre. The abbey of Notre-Dame-de-Grâce, run by Trappist monks, is close by.",
+                "Shops, schools and local services keep the town centre lively. Stone houses, longères (traditional long, low farmhouses) and large plots are often more affordable here than in the Cherbourg area, with Cherbourg, Valognes and the west coast beaches within about half an hour.",
+            ],
+            atouts=["Medieval castle and town centre", "Trappist abbey of Notre-Dame-de-Grâce",
+                    "Stone houses and large plots", "West coast and Côte des Isles within reach"],
+            fait=('Normandy bocage', 'Stone houses, large plots'),
+            faq=[
+                ("Why choose Bricquebec?", "For a lively, authentic small town, prices that are often lower than in the Cherbourg area and a central location between Cherbourg, Valognes and the west coast."),
+                ("Are there houses to renovate?", "Yes: longères, farmsteads (corps de ferme) and village houses needing renovation are common in the area. I help you work out the overall budget, including the building work."),
+                ("How much is my house in Bricquebec worth?", "For an initial price range, use the online valuation. To set the right price, I come and see the property and give you a free written valuation."),
+            ],
+        ),
     ),
     dict(
         slug='montebourg', nom='Montebourg', court='Montebourg',
@@ -196,6 +336,23 @@ COMMUNES = [
             ("Y a-t-il des biens près de la mer ?", "Les communes côtières voisines, de Quinéville à Ravenoville, offrent des maisons proches des plages de la côte Est. Créez une alerte pour être prévenu en priorité."),
             ("Quel est le prix d'une maison à Montebourg ?", "Les prix y restent généralement plus accessibles qu'à Cherbourg. Pour votre bien, l'estimation gratuite s'appuie sur les ventes réelles du secteur."),
         ],
+        en=dict(
+            lieu='in Montebourg',
+            sous='Between Valognes and the east coast',
+            tagline="A small town with plenty of shops, known for its Saint-Floxel fair, between Valognes and the beaches of the east coast.",
+            intro=[
+                "Montebourg is a lively small town in the Cotentin, known for its traditional Saint-Floxel fair. With shops, schools and local services, you can live here all year round with all the essentials on hand.",
+                "The nearby RN13 main road gets you quickly to Valognes, Cherbourg and Carentan, and the east coast beaches, from Ravenoville to Utah Beach, are about a quarter of an hour away. Village houses, detached houses and longères (traditional long, low farmhouses) are still affordable here.",
+            ],
+            atouts=["Shops and everyday services", "RN13: quick access to Valognes and Carentan",
+                    "East coast beaches nearby", "Village houses and longères"],
+            fait=('East coast', 'Ravenoville, Utah Beach'),
+            faq=[
+                ("Is Montebourg a good place for a family?", "Yes: schools, shops and services are right there, with Valognes a few minutes away and Cherbourg within reach via the RN13."),
+                ("Are there properties near the sea?", "The neighbouring coastal villages, from Quinéville to Ravenoville, have houses close to the east coast beaches. Set up an email alert to be among the first to hear about them."),
+                ("How much does a house cost in Montebourg?", "Prices generally remain more affordable than in Cherbourg. For your own property, the free valuation is based on actual sales in the area."),
+            ],
+        ),
     ),
     dict(
         slug='le-vast', nom='Le Vast', court='Le Vast',
@@ -217,6 +374,23 @@ COMMUNES = [
             ("Trouve-t-on des propriétés avec du terrain ?", "Oui, c'est l'un des atouts du secteur : maisons de pierre, corps de ferme et grandes parcelles, parfois avec dépendances."),
             ("Comment estimer une maison ancienne au Vast ?", "Un bien ancien s'estime sur place : état du bâti, dépendances, terrain, potentiel. Je vous remets un avis de valeur écrit et gratuit."),
         ],
+        en=dict(
+            lieu='in Le Vast',
+            sous='A village in the Saire valley',
+            tagline="A stone-built village in the Saire valley, between woods and river, about 20 km from Cherbourg.",
+            intro=[
+                "Tucked away in the Saire valley, Le Vast is a village of old stone buildings, surrounded by woods, meadows and walking trails, with its own bakery and a real village life.",
+                "People come here for the peace of the countryside, old houses and large plots, halfway between Cherbourg and the Val de Saire, with the north coast beaches about twenty minutes away.",
+            ],
+            atouts=["The Saire valley and its walking trails", "Stone houses and large plots",
+                    "The peace and quiet of the countryside", "Cherbourg and the Val de Saire close by"],
+            fait=('Saire valley', 'Woods, river, walking'),
+            faq=[
+                ("Is Le Vast far from everything?", "No: Cherbourg is about twenty minutes away, Saint-Pierre-Église and Valognes are even closer, and the village still has its local shops."),
+                ("Can I find properties with land?", "Yes, it is one of the strengths of the area: stone houses, farmsteads (corps de ferme) and large plots, sometimes with outbuildings."),
+                ("How do you value an old house in Le Vast?", "An older property has to be valued on site: the condition of the building, outbuildings, land and potential. I give you a free written valuation."),
+            ],
+        ),
     ),
     dict(
         slug='saint-vaast-la-hougue', nom='Saint-Vaast-la-Hougue', court='Saint-Vaast et Val de Saire',
@@ -240,6 +414,25 @@ COMMUNES = [
             ("Un bien en bord de mer peut-il être loué en saisonnier ?", "La demande touristique est forte l'été. Vérifiez toutefois les règles applicables (déclaration en mairie, règlement de copropriété) : je vous aide à les anticiper avant l'achat."),
             ("Combien vaut une maison dans le Val de Saire ?", "Les prix dépendent fortement de la proximité de la mer et de la vue. L'estimation gratuite tient compte de ces critères et des ventes réelles du secteur."),
         ],
+        en=dict(
+            lieu='in Saint-Vaast and the Val de Saire',
+            court='Saint-Vaast and Val de Saire',
+            titre='Saint-Vaast-la-Hougue and the Val de Saire',
+            sous='The east coast of the Cotentin',
+            tagline="An oyster-farming harbour, Vauban towers on the UNESCO World Heritage List and Barfleur, one of the most beautiful villages in France: the Cotentin's east coast.",
+            intro=[
+                "Saint-Vaast-la-Hougue is a fishing port and marina famous for its oysters. Since 2008, the Vauban towers of La Hougue and of the island of Tatihou have been on the UNESCO World Heritage List, along with the other fortifications of Vauban, Louis XIV's military engineer.",
+                "All around, the Val de Saire is dotted with granite villages: Barfleur, listed among ‘Les Plus Beaux Villages de France’ (the most beautiful villages of France), the Gatteville lighthouse, Réville, Quettehou and Saint-Pierre-Église. It is a much sought-after area, both for a holiday home and for living all year round.",
+            ],
+            atouts=["Fishing port and marina", "Vauban towers, UNESCO World Heritage",
+                    "Barfleur and the Gatteville lighthouse", "Shops and services all year round"],
+            fait=('UNESCO', 'La Hougue and Tatihou towers'),
+            faq=[
+                ("Should I buy in Saint-Vaast or in Barfleur?", "Saint-Vaast offers a lively harbour, shops and year-round life. Barfleur, which is smaller, wins people over with its exceptional setting. The villages of the Val de Saire (Réville, Quettehou, Montfarville and others) are a good alternative, and often more affordable."),
+                ("Can a seaside property be let to holidaymakers?", "Tourist demand is strong in summer. Do check the rules that apply, though: declaring the rental at the town hall (mairie), and the co-ownership rules (règlement de copropriété) if the property is in a shared building. I help you look into them before you buy."),
+                ("How much is a house in the Val de Saire worth?", "Prices depend heavily on how close the property is to the sea and on the view. The free valuation takes these factors into account, along with actual sales in the area."),
+            ],
+        ),
     ),
     dict(
         slug='barneville-carteret', nom='Barneville-Carteret', court='Barneville-Carteret',
@@ -261,6 +454,23 @@ COMMUNES = [
             ("Peut-on louer en saisonnier à Barneville-Carteret ?", "La demande estivale est forte. Pensez à vérifier le règlement de copropriété et les obligations de déclaration en mairie ; je vous accompagne sur ces points avant l'achat."),
             ("Quel est le prix d'un bien près de la plage ?", "Les biens proches de la plage ou avec vue sur la mer se négocient nettement plus cher que dans le bourg. L'estimation gratuite tient compte de ces différences."),
         ],
+        en=dict(
+            lieu='in Barneville-Carteret',
+            sous='The Côte des Isles',
+            tagline="A seaside resort on the Côte des Isles, facing the Channel Islands: sandy beaches, the harbour at Carteret and the old customs officers' path.",
+            intro=[
+                "Barneville-Carteret has three faces: the small town of Barneville with its shops, the beach with its long promenade, and the harbour at Carteret, where boats leave for Jersey in season.",
+                "The Cap de Carteret, its lighthouse and the old customs officers' path (sentier des douaniers) look out over the Channel Islands. The Hatainville dunes and the havres (tidal inlets) of the Côte des Isles complete a much sought-after setting, for a holiday home as well as for living all year round.",
+            ],
+            atouts=["Sandy beaches and a marina", "Boats to Jersey in season",
+                    "Shops and services all year round", "Hatainville dunes and the customs officers' path"],
+            fait=('Côte des Isles', 'Views of the Channel Islands'),
+            faq=[
+                ("Holiday home or main home in Barneville-Carteret?", "Both: the resort is very popular in summer, but the town of Barneville has shops, schools and services all year round. I help you choose the right location for your plans."),
+                ("Can I let a property to holidaymakers in Barneville-Carteret?", "Summer demand is strong. Remember to check the co-ownership rules (règlement de copropriété) if the property is in a shared building, and the requirements for declaring the rental to the town hall (mairie). I help you with these points before you buy."),
+                ("How much does a property near the beach cost?", "Properties close to the beach or with a sea view sell for significantly more than those in the town. The free valuation takes these differences into account."),
+            ],
+        ),
     ),
 ]
 

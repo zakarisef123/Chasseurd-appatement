@@ -1,0 +1,53 @@
+<!--{"title":"Buy-to-let in Cherbourg and the Cotentin: investment buildings, small flats | Ismaïl Oujdi","desc":"Invest in rental property in Cherbourg-en-Cotentin: investment buildings, small flats, a rental yield simulator and support until the property is let.","nav":"investir"}-->
+<section class="phero"><div class="wrap">
+  <div><nav class="crumbs" aria-label="Breadcrumb"><a href="/en/">Home</a><span aria-hidden="true">/</span><span>Invest</span></nav>
+    <span class="eyebrow">Buy-to-let</span><h1>Investing in the Cotentin, backed by the figures.</h1>
+    <p class="lead">The naval dockyard (the Arsenal), the shipyards, Orano, EDF Flamanville, the hospital, students: the Cherbourg area has strong rental demand. I help you find the right property and check its yield before you visit, even if you are still in the UK.</p>
+    <div class="acts"><a class="btn acc" href="#simulateur">Run a simulation</a><a class="btn ghost" href="/en/property-search/">Let me search for you</a></div></div>
+  <div class="img" style="background-image:url('/assets/biens/io-appartement-t3/03.webp')"></div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="grid g3">
+    <div class="feat reveal"><div class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></svg></div><h3>Investment buildings</h3><p>Several flats in a single property: the risk is spread and the yield is often higher.</p></div>
+    <div class="feat reveal"><div class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div><h3>Small flats</h3><p>Studios and one-bedroom flats (T1, T2) close to the centre, the station and the campus: strong demand for furnished lets.</p></div>
+    <div class="feat reveal"><div class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><h3>Properties to renovate</h3><p>Buy below market price, add value through the work and improve the DPE (energy rating) so the property can be let for the long term.</p></div>
+  </div>
+</div></section>
+
+<section class="sec-alt" id="simulateur"><div class="wrap">
+  <div class="sh"><div><span class="eyebrow">Simulator</span><h2>Work out a property's yield</h2><p class="muted">Indicative estimate: notaire's fees at about 8%, with 8% deducted for vacancies and management in the net figure.</p></div></div>
+  <div class="sim" id="invest-sim">
+    <div class="card">
+      <div class="field-row"><label>Purchase price <b data-out-of="i-prix"></b></label><input type="range" id="i-prix" min="50000" max="600000" step="5000" value="180000"></div>
+      <div class="field-row"><label>Renovation work <b data-out-of="i-trav"></b></label><input type="range" id="i-trav" min="0" max="150000" step="1000" value="15000"></div>
+      <div class="field-row"><label>Monthly rent (total) <b data-out-of="i-loyer"></b></label><input type="range" id="i-loyer" min="300" max="5000" step="10" value="1350"></div>
+      <div class="field-row"><label>Non-recoverable annual charges <b data-out-of="i-ch"></b></label><input type="range" id="i-ch" min="0" max="8000" step="100" value="900"></div>
+      <div class="field-row"><label>Taxe foncière (property tax) <b data-out-of="i-tf"></b></label><input type="range" id="i-tf" min="0" max="6000" step="50" value="1300"></div>
+      <div class="field-row"><label>Deposit (own funds) <b data-out-of="i-ap"></b></label><input type="range" id="i-ap" min="0" max="200000" step="1000" value="20000"></div>
+      <div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="field-row"><label>Interest rate <b data-out-of="i-tx"></b></label><input type="range" id="i-tx" data-unit="%" min="2" max="5.5" step=".05" value="3.4"></div><div class="field-row"><label>Loan term <b data-out-of="i-du"></b></label><input type="range" id="i-du" data-unit="ans" min="10" max="25" value="20"></div></div>
+    </div>
+    <div class="out">
+      <span class="muted" style="color:#b9c3d3">Estimated net yield</span><div class="big" id="o-net"></div>
+      <div><span>Total cost (notaire's fees + work)</span><b id="o-cout"></b></div>
+      <div><span>Gross yield</span><b id="o-brut"></b></div>
+      <div><span>Monthly loan repayment</span><b id="o-men"></b></div>
+      <div><span>Estimated monthly cash flow</span><b id="o-cf"></b></div>
+      <p class="small" style="color:#b9c3d3;margin:0">Before tax (LMNP furnished-letting status, actual-expenses regime, etc.) and borrower insurance. I can put you in touch with local mortgage brokers and accountants.</p>
+      <a class="btn acc" href="/en/contact/?sujet=investissement">Discuss a project with me</a>
+    </div>
+  </div>
+</div></section>
+
+<section data-hide-empty><div class="wrap">
+  <div class="sh"><div><span class="eyebrow">Opportunities</span><h2>Properties suited to investment</h2></div><a class="btn ghost" href="/en/buy/?tag=invest">See all</a></div>
+  <div class="cards" data-annonces="invest" data-limit="3"></div>
+</div></section>
+
+<section class="sec-alt"><div class="narrow faq">
+  <h2>Investing: your questions</h2>
+  <details><summary>What yield should I aim for in Cherbourg?</summary><p>It depends heavily on the neighbourhood, the type of property and the work needed. Rather than quoting averages, I run the figures for each property: realistic rents, charges, taxe foncière (property tax) and work.</p></details>
+  <details><summary>Can the DPE stop me from letting a property?</summary><p>Yes: homes rated G are gradually being banned from letting, followed by F and E, on the timetable set by the Climate and Resilience Act. I include this point, and the cost of the work, in my analysis.</p></details>
+  <details><summary>Can you handle letting the property?</summary><p>I can point you to letting and property management services, and to trusted tradespeople for the work.</p></details>
+  <details><summary>I live outside France. Where is the rental income taxed?</summary><p>Rental income from a property in France is taxed in France, even if you live abroad: take advice for your own situation before you buy.</p></details>
+</div></section>

@@ -1,0 +1,29 @@
+<!--{"title":"Property for sale in the Cotentin: houses, flats, buildings | Ismaïl Oujdi","desc":"All the houses, flats and buildings for sale in Cherbourg-en-Cotentin and the Nord-Cotentin, Normandy: smart search, list and map side by side, e-mail alerts and online viewing booking, including live video viewings.","nav":"acheter","head":"<link rel=\"stylesheet\" href=\"/assets/vendor/leaflet/leaflet.css\"><script src=\"/assets/vendor/leaflet/leaflet.js\" defer></script><link rel=\"stylesheet\" href=\"/assets/vendor/leaflet/cluster/MarkerCluster.css\"><script src=\"/assets/vendor/leaflet/cluster/leaflet.markercluster.js\" defer></script>"}-->
+<div id="search-app">
+  <div class="sbar"><div class="wrap">
+    <form class="qs-field" data-qs="acheter" role="search">
+      <div class="qs-bar flat">{{ico:search}}<input type="search" id="f-q" name="q" autocomplete="off" enterkeyhint="search" aria-label="Search for a property" aria-autocomplete="list" placeholder="e.g. house with garden near Cherbourg"><button class="x" type="button" hidden aria-label="Clear the search">{{ico:x}}</button></div>
+      <div class="sug" role="listbox" hidden></div>
+    </form>
+    <select id="f-type" aria-label="Property type"><option value="">All types</option><option value="Maison">House</option><option value="Appartement">Flat</option><option value="Immeuble">Whole building</option><option value="Terrain">Land</option></select>
+    <select id="f-max" aria-label="Maximum budget"><option value="">Max budget</option><option value="150000">€150,000</option><option value="200000">€200,000</option><option value="250000">€250,000</option><option value="300000">€300,000</option><option value="400000">€400,000</option><option value="600000">€600,000</option></select>
+    <button class="fbtn" type="button" id="f-more">{{ico:sliders}} Filters <b hidden>0</b></button>
+    <div class="chips" id="f-chips"><button type="button" class="chip" data-tag="dispo">Available</button><button type="button" class="chip" data-tag="jardin">Garden</button><button type="button" class="chip" data-tag="garage">Garage</button><button type="button" class="chip" data-tag="3ch">3+ bedrooms</button><button type="button" class="chip" data-tag="mer">Near the sea</button><button type="button" class="chip" data-tag="pp">Single-storey</button><button type="button" class="chip" data-tag="invest">Investment</button><button type="button" class="chip" id="f-favs">{{ico:heart}} Favourites</button></div>
+  </div></div>
+  <div class="wrap results">
+    <div>
+      <div class="rhead"><div><h1 id="r-title">Properties for sale in the Cotentin</h1><p class="muted" id="r-count" aria-live="polite">Loading…</p></div>
+        <div class="tools"><select id="f-sort" aria-label="Sort by"><option value="new">Newest first</option><option value="asc">Price: low to high</option><option value="desc">Price: high to low</option><option value="m2">Price per m²</option><option value="surf">Floor area</option></select><button type="button" class="fbtn hide-t" id="f-maptg" aria-pressed="true">{{ico:map}} Map</button></div></div>
+      <div class="cards" id="r-grid"></div>
+      <div class="alert-box" id="alerte">
+        <div><h3>{{ico:bell}} Be the first to know</h3><p>Get new properties matching this search by e-mail, often before they are advertised online. New to buying in France? Read my <a href="/en/buying-in-france/">step-by-step guide</a>.</p></div>
+        <form data-alert><p hidden><input name="bot-field"></p>
+          <input type="email" name="email" required placeholder="Your e-mail" aria-label="Your e-mail" autocomplete="email"><button class="btn white" type="submit">Create my alert</button>
+          <div class="form-ok">Alert created. I will write to you as soon as a property matches your search.</div></form>
+        <div class="crit" aria-label="Alert criteria"></div>
+      </div>
+    </div>
+    <div class="mapbox"><div id="map" role="region" aria-label="Property map"></div></div>
+  </div>
+  <button class="btn dark maptoggle" type="button" id="map-toggle">{{ico:map}} <span>Show map</span></button>
+</div>

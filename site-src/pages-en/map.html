@@ -1,0 +1,30 @@
+<!--{"title":"Map of properties for sale in the Nord-Cotentin | Ismaïl Oujdi","desc":"Interactive map of all the properties for sale and sold by Ismaïl Oujdi in Cherbourg-en-Cotentin and the Nord-Cotentin, Normandy: prices, photos and average prices per m² by town.","nav":"acheter","head":"<link rel=\"stylesheet\" href=\"/assets/vendor/leaflet/leaflet.css\"><script src=\"/assets/vendor/leaflet/leaflet.js\" defer></script><link rel=\"stylesheet\" href=\"/assets/vendor/leaflet/cluster/MarkerCluster.css\"><script src=\"/assets/vendor/leaflet/cluster/leaflet.markercluster.js\" defer></script>"}-->
+<div id="map-app" class="mapapp">
+  <aside class="mp-side">
+    <div class="mp-head">
+      <span class="eyebrow">Interactive map</span>
+      <h1>Properties in the Nord-Cotentin</h1>
+      <p class="muted">My properties for sale and my latest sales, from La Hague to the Val de Saire. Click on a price to see the property. New to buying in France? Read my <a href="/en/buying-in-france/">step-by-step guide</a>.</p>
+    </div>
+    <div class="mp-filters">
+      <div class="mp-seg" id="mp-statut" role="group" aria-label="Status"><button type="button" data-v="dispo" class="on">For sale</button><button type="button" data-v="vendus">Sold</button><button type="button" data-v="tous">All</button></div>
+      <div class="mp-row">
+        <select id="mp-type" aria-label="Property type"><option value="">All types</option><option value="Maison">House</option><option value="Appartement">Flat</option><option value="Immeuble">Whole building</option><option value="Terrain">Land</option></select>
+        <select id="mp-max" aria-label="Maximum budget"><option value="">Budget: no limit</option><option value="150000">Up to €150,000</option><option value="200000">Up to €200,000</option><option value="250000">Up to €250,000</option><option value="300000">Up to €300,000</option><option value="400000">Up to €400,000</option></select>
+      </div>
+      <label class="mp-tg"><input type="checkbox" id="mp-prix"><span></span>Average price per m² by town <small>indicative</small></label>
+      <label class="mp-tg"><input type="checkbox" id="mp-zone" checked><span></span>Towns I cover</label>
+    </div>
+    <div class="mp-count" id="mp-count"></div>
+    <div class="mp-list" id="mp-list"></div>
+    <div class="mp-cta"><b>Nothing suitable?</b> I also look for properties that are not yet on the market. <a href="/en/property-search/">Let me search for you →</a></div>
+  </aside>
+  <div class="mp-map">
+    <div id="bigmap" aria-label="Property map"></div>
+    <div class="mp-ctrl">
+      <div class="mp-layers" role="group" aria-label="Map view"><button type="button" data-layer="plan" class="on">Map</button><button type="button" data-layer="sat">Satellite</button></div>
+      <button type="button" id="mp-fit" class="mp-btn">Recentre</button>
+    </div>
+    <div class="mp-legend"><span><i class="lgd a"></i>For sale</span><span><i class="lgd x"></i>Exclusive</span><span><i class="lgd s"></i>Sold</span><small>Approximate locations</small></div>
+  </div>
+</div>

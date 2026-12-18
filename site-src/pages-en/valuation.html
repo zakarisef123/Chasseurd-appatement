@@ -1,0 +1,67 @@
+<!--{"title":"Free property valuation in Cherbourg-en-Cotentin and the Cotentin | Ismaïl Oujdi","desc":"Value your house or flat in the Cotentin: a price range in 1 minute, then a free written valuation within 48 hours, with no obligation. I speak English.","nav":"estimer"}-->
+<section class="phero">
+  <div class="wrap est-wrap">
+    <div>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/en/">Home</a><span aria-hidden="true">/</span><a href="/en/sell/">Sell</a><span aria-hidden="true">/</span><span>Valuation</span></nav>
+      <span class="pill">Free · No obligation</span>
+      <h1 style="margin-top:.4em">What is <span style="color:var(--acc)">your property</span> worth today?</h1>
+      <p class="lead">Get a first price range in 1 minute. Then I come and see your property and give you a <b>written valuation within 48 hours</b>, based on actual sales in your neighbourhood.</p>
+      <ul class="checks" style="margin-top:20px"><li>Analysis of comparable sales (DVF, the official public record of property sales, and sales within the network)</li><li>Condition, aspect, work needed and DPE (energy performance rating, A to G) all taken into account</li><li>Practical advice to sell at the best price</li><li>No obligation to sign an agency agreement (mandat) afterwards</li><li>Living in the UK? The visit can be arranged without you having to travel</li></ul>
+      <div class="stats three" style="margin-top:26px"><div><b>1 min</b><span>online price range</span></div><div><b>48h</b><span>written valuation</span></div><div><b>€0</b><span>no obligation</span></div></div>
+    </div>
+    <div class="est" id="estimator">
+      <div class="prog"><i></i><i></i><i></i><i></i></div>
+      <div class="step"><h3>What type of property?</h3><p class="muted small">Step 1 of 4</p>
+        <div class="opts" data-group="e-type"><button type="button" class="opt on" data-v="Maison"><i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></i><b>House</b></button><button type="button" class="opt" data-v="Appartement"><i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></svg></i><b>Flat</b></button><button type="button" class="opt" data-v="Immeuble"><i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4M10 10h4M10 14h4M10 18h4"/></svg></i><b>Whole building</b></button><button type="button" class="opt" data-v="Terrain"><i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></i><b>Land</b></button></div></div>
+      <div class="step"><h3>Where is it?</h3><p class="muted small">Step 2 of 4</p>
+        <div class="form"><label>Town<select id="e-ville"></select></label><label>Address (optional)<input placeholder="Number and street" id="e-adr"></label></div></div>
+      <div class="step"><h3>Its features</h3><p class="muted small">Step 3 of 4</p>
+        <div class="field-row"><label>Living area <b id="e-sv">100 m²</b></label><input type="range" id="e-surf" min="15" max="350" value="100"></div>
+        <div class="field-row"><label>Overall condition</label><div class="chips" data-group="e-etat"><button type="button" class="chip" data-v=".85">Needs renovation</button><button type="button" class="chip on" data-v="1">Decent</button><button type="button" class="chip" data-v="1.1">Renovated</button><button type="button" class="chip" data-v="1.18">Recent / new</button></div></div>
+        <div class="field-row"><label>Features</label><div class="chips" data-group="e-plus" data-multi><button type="button" class="chip" data-v=".04">Garden</button><button type="button" class="chip" data-v=".03">Garage</button><button type="button" class="chip" data-v=".07">Sea view</button><button type="button" class="chip" data-v=".02">Terrace / balcony</button><button type="button" class="chip" data-v=".02">Single-storey</button></div></div></div>
+      <div class="step"><div style="text-align:center">
+        <h3>Your indicative valuation</h3>
+        <div class="range-out" id="e-range">—</div><small class="muted" id="e-m2"></small>
+        <div class="gauge"><span></span></div><div class="glab"><span>Low</span><span>Median</span><span>High</span></div></div>
+        <div class="note"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg> A statistical range based on average prices per m². Only a written valuation after a visit takes your actual property into account.</div>
+        <div class="est-next">
+          <h4>For an accurate price, I'll come and see your property</h4>
+          <div data-booking data-types="estimation" data-type="estimation" data-from-estimator data-compact></div>
+          <details class="est-call"><summary>I'd rather you called me back</summary>
+          <form class="form" data-lead>
+          <input type="hidden" name="type" value="vendeur"><input type="hidden" name="type_bien"><input type="hidden" name="commune_bien"><input type="hidden" name="surface"><input type="hidden" name="message"><p hidden><input name="bot-field"></p>
+          <div class="two"><input name="prenom" required placeholder="First name" autocomplete="given-name" aria-label="First name"><input name="telephone" type="tel" required placeholder="Phone (+ country code)" autocomplete="tel" aria-label="Phone"></div>
+          <input name="email" type="email" placeholder="E-mail (to receive the written valuation)" autocomplete="email" aria-label="E-mail">
+          <button class="btn ghost block" type="submit">Call me back</button>
+          <p class="consent">Free and with no obligation. Your details are only used to handle your request.</p>
+          <div class="form-ok">Thank you! I'll call you back within 24 hours to arrange a visit.</div>
+          </form></details>
+        </div></div>
+      <div class="stepnav"><button type="button" class="btn ghost" id="e-prev">{{ico:left}} Back</button><button type="button" class="btn" id="e-next">Next {{ico:right}}</button></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sh"><div><span class="eyebrow">Online or after a visit?</span><h2>Two levels of valuation</h2></div></div>
+    <div class="vs">
+      <div class="card"><h3>Online price range</h3><p class="muted">Instant, useful to get your bearings.</p><ul class="checks"><li>Result in 1 minute</li><li>Based on average prices in the area</li><li class="x">Cannot see the actual condition, the aspect or the work needed</li><li class="x">Wide margin of error</li></ul></div>
+      <div class="card hl"><span class="tag">Recommended</span><h3>Written valuation after a visit</h3><p class="muted">The avis de valeur: free, in writing and fully reasoned.</p><ul class="checks"><li>I visit your property in person</li><li>Comparison with recent sales in the neighbourhood</li><li>Recommended asking price and sales strategy</li><li>Delivered within 48 hours, with no obligation</li></ul><a class="btn acc" href="/en/contact/?sujet=estimation#rdv">Book a valuation visit</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec-alt">
+  <div class="wrap split">
+    <div class="img reveal" style="background-image:url('/assets/biens/io-la-hague/02.webp')"></div>
+    <div class="reveal"><span class="eyebrow">What drives the price</span><h2>The criteria I analyse</h2>
+      <ul class="checks"><li><b>The exact location</b>: street, neighbourhood, schools, shops, access to the RN13 main road and to the port</li><li><b>Comparable sales</b> close by over the last 24 months</li><li><b>Condition and work needed</b>: roof, insulation, windows and doors, heating</li><li><b>The DPE</b> (energy performance rating): since France's Climate and Resilience Act, an F or G rating affects both the price and whether the property can be let</li><li><b>Rare features</b>: sea view, a garden that is not overlooked, garage, single-storey living</li></ul>
+      <a class="btn" href="/en/sell/">See how I sell</a></div>
+  </div>
+</section>
+
+<section><div class="wrap"><div class="cta-band">
+  <div><span class="eyebrow">Living in the UK?</span><h2>Your valuation, without the trip</h2><p>The written valuation (avis de valeur) after a visit is free, with no obligation. You don't need to come over: we arrange access remotely (a set of keys, a neighbour or a key holder), I visit the property, then we go through the result together by video call, in English.</p></div>
+  <div class="acts"><a class="btn acc" href="/en/contact/?sujet=estimation#rdv">Book a valuation visit</a><a class="btn ghost" href="{{whatsapp}}" target="_blank" rel="noopener">{{ico:chat}} WhatsApp</a></div>
+</div></div></section>

@@ -22,8 +22,25 @@ HTML/CSS/JS sans framework, un générateur Python pour les pages, une fonction 
 | `/contact/` | Contact (sujet pré-rempli via `?sujet=`) |
 | `/faq/`, `/mentions-legales/` | FAQ, mentions légales (**à compléter**) |
 
+### Version anglaise (`/en/`)
+Tout le site existe en anglais pour les acheteurs et les vendeurs britanniques, avec un bouton **EN / FR** dans l'en-tête (il garde la recherche en cours) et les balises `hreflang` pour Google.
+
+| Français | Anglais |
+|---|---|
+| `/`, `/acheter/`, `/annonce/`, `/carte/` | `/en/`, `/en/buy/`, `/en/property/`, `/en/map/` |
+| `/estimation/`, `/vendre/`, `/honoraires/` | `/en/valuation/`, `/en/sell/`, `/en/fees/` |
+| `/recherche-sur-mesure/`, `/investir/` | `/en/property-search/`, `/en/invest/` |
+| `/conseiller/`, `/contact/`, `/faq/`, `/mentions-legales/` | `/en/about/`, `/en/contact/`, `/en/faq/`, `/en/legal/` |
+| `/secteurs/`, `/secteurs/<commune>/` | `/en/areas/`, `/en/areas/<commune>/` |
+| — | `/en/buying-in-france/` : guide d'achat en France (étapes, frais, diagnostics, règle des 90 jours) |
+
+- **Annonces** : la description d'origine reste en français ; la fiche anglaise ajoute un résumé rédigé automatiquement à partir des caractéristiques, les surfaces en sq ft (terrain en acres) et un **prix indicatif en livres**. Le taux de change est dans `site-src/build.py` (`CONF['gbp']`, 0,835 en décembre 2026) : **à mettre à jour de temps en temps**, puis relancer le générateur.
+- **Visite en visio** : nouveau type de rendez-vous sur chaque fiche (30 min, réglable dans CRM > Réglages > Rendez-vous en ligne).
+- **CRM** : les demandes venant du site anglais portent la pastille **EN** ; le contact est créé avec la langue « Anglais » et ses modèles de messages, sélections de biens et liens d'annonces passent en anglais (bouton pour revenir au français).
+- Textes : `site-src/pages-en/*.html` (pages), clé `en` de chaque commune dans `site-src/communes.py`, libellés communs (menu, pied de page) dans `site-src/build.py` (dictionnaires `S`, `NAV`, `CT`), textes dynamiques dans `assets/js/io.js` (fonction `T('français','anglais')`).
+
 ### Modifier le site
-Les pages sont écrites dans `site-src/pages/*.html` ; l'en-tête, le menu, le pied de page, les balises SEO et les coordonnées sont dans `site-src/build.py` (dictionnaire `CONF`). Les 12 pages communes sont générées depuis `site-src/communes.py` (textes, prix indicatifs, points forts, FAQ). Pour donner une photo à une commune, déposez-la dans `assets/img/communes/` et renseignez `PHOTOS` dans ce même fichier (chemin, auteur, licence, lien source) : elle remplace la vue satellite et son crédit s'affiche sur la page.
+Les pages sont écrites dans `site-src/pages/*.html` (anglais : `site-src/pages-en/*.html`) ; l'en-tête, le menu, le pied de page, les balises SEO et les coordonnées sont dans `site-src/build.py` (dictionnaire `CONF`). Les 12 pages communes sont générées depuis `site-src/communes.py` (textes, prix indicatifs, points forts, FAQ). Pour donner une photo à une commune, déposez-la dans `assets/img/communes/` et renseignez `PHOTOS` dans ce même fichier (chemin, auteur, licence, lien source) : elle remplace la vue satellite et son crédit s'affiche sur la page.
 ```bash
 python3 site-src/build.py
 ```
@@ -75,3 +92,4 @@ Tant que `ADMIN_PASSWORD` n'est pas défini, le CRM fonctionne en **mode local**
 - Barème d'honoraires réel, prix au m² de l'estimateur, taux de reversion (70 % par défaut) : **valeurs d'exemple**.
 - Biens, photos et textes repris des annonces Les Porteclés : vérifier l'accord du réseau ; avis clients réels.
 - Faire relire les modèles de documents (mandat, avenant, offre, bon de visite).
+- Version anglaise : faire relire le guide d'achat et la FAQ « Buying from abroad » (règle des 90/180 jours, délai de rétractation, signature à distance) ; compléter aussi les « [to be completed] » des mentions légales anglaises.

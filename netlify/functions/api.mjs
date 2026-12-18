@@ -110,10 +110,11 @@ export default async (req, context) => {
       if (b['bot-field']) return json(200, { ok: true });
       if (!b.email && !b.telephone) return json(400, { error: 'Coordonnées manquantes' });
       if (await leadFlood(s, ip)) return json(429, { error: 'Trop de demandes, merci de réessayer plus tard' });
-      const keep = ['kind', 'type', 'prenom', 'nom', 'email', 'telephone', 'budget', 'type_bien', 'secteurs', 'commune_bien', 'surface', 'message', 'annonce_ref', 'annonce_id', 'adresse', 'delai', 'pieces', 'etat', 'atouts', 'estimation_basse', 'estimation_haute', 'creneau', 'projet', 'financement'];
+      const keep = ['kind', 'type', 'prenom', 'nom', 'email', 'telephone', 'budget', 'type_bien', 'secteurs', 'commune_bien', 'surface', 'message', 'annonce_ref', 'annonce_id', 'adresse', 'delai', 'pieces', 'etat', 'atouts', 'estimation_basse', 'estimation_haute', 'creneau', 'projet', 'financement', 'langue'];
       const lead = { id: crypto.randomUUID(), recu: new Date().toISOString(), source: 'Site web' };
       for (const k of keep) if (b[k]) lead[k] = clip(b[k]);
       if (lead.kind && !['rdv', 'alerte'].includes(lead.kind)) delete lead.kind;
+      if (lead.langue && !['fr', 'en'].includes(lead.langue)) delete lead.langue; // langue du site d'où vient la demande
       if (lead.kind === 'alerte' && b.criteres) { try { lead.criteres = JSON.stringify(JSON.parse(clip(b.criteres, 4000))); } catch (_) { /* critères illisibles : l'alerte garde le message */ } }
       const inbox = (await s.get('inbox', { type: 'json' })) || [];
       if (lead.kind === 'rdv') {

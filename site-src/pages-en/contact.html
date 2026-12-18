@@ -1,0 +1,29 @@
+<!--{"title":"Contact and online booking | Ismaïl Oujdi, English-speaking estate agent in Cherbourg-en-Cotentin","desc":"Book an appointment online with Ismaïl Oujdi: a valuation visit or a phone or video call, in a free slot in his diary. Phone, WhatsApp or message, in English.","nav":"ismail"}-->
+<section class="phero"><div class="wrap" style="grid-template-columns:1fr">
+  <div><nav class="crumbs" aria-label="Breadcrumb"><a href="/en/">Home</a><span aria-hidden="true">/</span><span>Contact and appointments</span></nav><span class="eyebrow">Online booking</span><h1>Let's book a time to talk.</h1>
+  <p class="lead">Choose a free slot in my diary: it is reserved for you, and you receive a confirmation to add to your calendar. Would you rather talk straight away? Call me or send me a message on WhatsApp.</p></div>
+</div></section>
+<section><div class="wrap split" style="align-items:start">
+  <div class="card shadow bk-card" id="rdv"><div data-booking data-types="estimation,appel" data-type="estimation"></div></div>
+  <div>
+    <div class="card" style="margin-bottom:16px"><h3>Contact me directly</h3>
+      <p class="muted">Calls and WhatsApp in English. France is one hour ahead of the UK.</p>
+      <div class="grid" style="gap:8px"><a class="btn block" href="{{telHref}}">{{ico:phone}} {{telIntl}}</a>
+      <a class="btn ghost block" href="{{whatsapp}}" target="_blank" rel="noopener">{{ico:chat}} WhatsApp</a>
+      <a class="btn ghost block" href="mailto:{{email}}">{{ico:mail}} {{email}}</a></div></div>
+    <form class="card form" data-lead style="margin-bottom:16px">
+      <h3 style="margin:0">A question? Write to me</h3>
+      <p hidden><input name="bot-field"></p>
+      <label>I would like to<select name="type" id="c-type">
+        <option value="vendeur">Sell or get my property valued</option><option value="acheteur">Buy a property</option><option value="acheteur">Have a property found for me</option><option value="investisseur">Invest</option><option value="vendeur">Sell quickly</option><option value="autre">Ask something else or leave a review</option></select></label>
+      <div class="two"><input name="prenom" required placeholder="First name" autocomplete="given-name" aria-label="First name"><input name="telephone" type="tel" required placeholder="Phone (+ country code)" autocomplete="tel" aria-label="Phone"></div>
+      <input name="email" type="email" placeholder="E-mail (optional)" autocomplete="email" aria-label="E-mail">
+      <textarea name="message" placeholder="Your message" aria-label="Your message"></textarea>
+      <button class="btn acc block" type="submit">Send</button>
+      <p class="consent">Your details are only used to handle your request. <a href="/en/legal/">Privacy</a></p>
+      <div class="form-ok">Thank you! I will get back to you shortly.</div>
+    </form>
+    <div class="card"><h3>Area covered</h3><p class="muted" style="margin:0">Cherbourg-en-Cotentin (50100) and the whole of the Nord-Cotentin: <a href="/en/areas/la-hague/">La Hague</a>, <a href="/en/areas/les-pieux/">Les Pieux</a>, <a href="/en/areas/valognes/">Valognes</a>, <a href="/en/areas/saint-vaast-la-hougue/">Val de Saire</a>, <a href="/en/areas/montebourg/">Montebourg</a>, <a href="/en/areas/bricquebec-en-cotentin/">Bricquebec</a>…</p></div>
+  </div>
+</div></section>
+<script>(function(){var s=new URLSearchParams(location.search).get('sujet');if(!s)return;var m={estimation:0,vente:0,'vente-rapide':4,achat:1,recherche:2,investissement:3,avis:5};document.addEventListener('DOMContentLoaded',function(){var el=document.getElementById('c-type');if(el&&m[s]!=null)el.selectedIndex=m[s]})})();</script>

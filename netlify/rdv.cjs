@@ -6,12 +6,12 @@
  * (Date.UTC sur les chiffres de l'heure de Paris), ce qui évite toute bibliothèque de fuseaux.
  */
 
-const TYPES = { estimation: 60, visite: 45, appel: 30 };
+const TYPES = { estimation: 60, visite: 45, visio: 30, appel: 30 };
 const DEFAULTS = {
   actif: true,
   jours: { 1: [['09:00', '12:00'], ['14:00', '19:00']], 2: [['09:00', '12:00'], ['14:00', '19:00']], 3: [['09:00', '12:00'], ['14:00', '19:00']],
            4: [['09:00', '12:00'], ['14:00', '19:00']], 5: [['09:00', '12:00'], ['14:00', '19:00']], 6: [['09:00', '12:00']] },
-  types: { estimation: { actif: true, duree: 60 }, visite: { actif: true, duree: 45 }, appel: { actif: true, duree: 30 } },
+  types: { estimation: { actif: true, duree: 60 }, visite: { actif: true, duree: 45 }, visio: { actif: true, duree: 30 }, appel: { actif: true, duree: 30 } },
   delaiMin: 24, horizon: 21, pas: 30, pause: 15, feries: true, maxJours: 14
 };
 /* durée par défaut d'une tâche de l'agenda selon son type (minutes) */

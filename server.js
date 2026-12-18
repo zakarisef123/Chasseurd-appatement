@@ -115,10 +115,11 @@ async function api(req, res, url) {
     const b = parseBody(await readBody(req, 50e3), req.headers['content-type']);
     if (b['bot-field']) return send(res, 200, { ok: true });
     if (!b.email && !b.telephone) return send(res, 400, { error: 'Coordonnées manquantes' });
-    const keep = ['kind', 'type', 'prenom', 'nom', 'email', 'telephone', 'budget', 'type_bien', 'secteurs', 'commune_bien', 'surface', 'message', 'annonce_ref', 'annonce_id', 'adresse', 'delai', 'pieces', 'etat', 'atouts', 'estimation_basse', 'estimation_haute', 'creneau', 'projet', 'financement'];
+    const keep = ['kind', 'type', 'prenom', 'nom', 'email', 'telephone', 'budget', 'type_bien', 'secteurs', 'commune_bien', 'surface', 'message', 'annonce_ref', 'annonce_id', 'adresse', 'delai', 'pieces', 'etat', 'atouts', 'estimation_basse', 'estimation_haute', 'creneau', 'projet', 'financement', 'langue'];
     const lead = { id: crypto.randomUUID(), recu: new Date().toISOString(), source: 'Site web' };
     for (const k of keep) if (b[k]) lead[k] = clip(b[k]);
     if (lead.kind && !['rdv', 'alerte'].includes(lead.kind)) delete lead.kind;
+      if (lead.langue && !['fr', 'en'].includes(lead.langue)) delete lead.langue; // langue du site d'où vient la demande
     if (lead.kind === 'alerte' && b.criteres) { try { lead.criteres = JSON.stringify(JSON.parse(clip(b.criteres, 4000))); } catch (_) { /* critères illisibles : l'alerte garde le message */ } }
     const inbox = readJSON(INBOX_FILE, []);
     if (lead.kind === 'rdv') {
@@ -184,7 +185,7 @@ function serveStatic(req, res, url) {
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) { res.writeHead(301, { Location: p + '/' }); return res.end(); }
   }
   fs.readFile(file, (err, buf) => {
-    if (err) { const nf = path.join(ROOT, '404.html'); return fs.readFile(nf, (e2, b2) => e2 ? send(res, 404, 'Page introuvable') : (res.writeHead(404, { 'Content-Type': MIME['.html'] }), res.end(b2))); }
+    if (err) { const nf = path.join(ROOT, /^\/en(\/|$)/.test(p) ? 'en/404.html' : '404.html'); return fs.readFile(nf, (e2, b2) => e2 ? send(res, 404, 'Page introuvable') : (res.writeHead(404, { 'Content-Type': MIME['.html'] }), res.end(b2))); }
     const ext = path.extname(file).toLowerCase();
     res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' });
     res.end(buf);

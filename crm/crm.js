@@ -43,7 +43,7 @@ const OP_STATUTS = ['Étude', 'Offre', 'Compromis', 'Acquis', 'Travaux', 'En ven
 const TASK_TYPES = ['Appel', 'Visite', 'Estimation', 'RDV vendeur', 'RDV acquéreur', 'Relance', 'Compte-rendu vendeur', 'Signature', 'Administratif', 'Indisponible'];
 /* Rendez-vous en ligne : horaires proposés sur le site (mêmes valeurs par défaut que netlify/rdv.cjs) */
 const DISPO_DEFAUT = () => ({ actif: true, jours: { 1: [['09:00', '12:00'], ['14:00', '19:00']], 2: [['09:00', '12:00'], ['14:00', '19:00']], 3: [['09:00', '12:00'], ['14:00', '19:00']], 4: [['09:00', '12:00'], ['14:00', '19:00']], 5: [['09:00', '12:00'], ['14:00', '19:00']], 6: [['09:00', '12:00']] },
-  types: { estimation: { actif: true, duree: 60 }, visite: { actif: true, duree: 45 }, appel: { actif: true, duree: 30 } }, delaiMin: 24, horizon: 21, pas: 30, pause: 15, feries: true });
+  types: { estimation: { actif: true, duree: 60 }, visite: { actif: true, duree: 45 }, visio: { actif: true, duree: 30 }, appel: { actif: true, duree: 30 } }, delaiMin: 24, horizon: 21, pas: 30, pause: 15, feries: true });
 const INTER_TYPES = ['Appel', 'E-mail', 'SMS', 'WhatsApp', 'RDV', 'Visite', 'Note'];
 const FACT_STATUTS = ['Brouillon', 'Envoyée', 'Payée', 'Annulée'];
 const DOCS_VENTE = ['Titre de propriété', 'Pièce d\'identité vendeur(s)', 'DPE', 'Diagnostics complets (DDT)', 'État des risques (ERP)', 'Taxe foncière', 'Plans / Carrez', 'Règlement de copro + 3 PV d\'AG', 'Pré-état daté / état daté', 'Assainissement', 'Attestation de financement acquéreur', 'Offre de prêt'];
@@ -204,11 +204,12 @@ const ENT = {
       { k: 'projet', l: 'Projet', t: 'select', o: ['', ...PROJETS] }, { k: 'budget', l: 'Budget (€)', t: 'number' },
       { k: 'financement', l: 'Financement', t: 'select', o: FINANCEMENTS }, { k: 'relance', l: 'Prochaine relance', t: 'date' },
       { k: 'tags', l: 'Étiquettes (séparées par des virgules)', full: true },
-      { k: 'rgpd', l: 'Consentement RGPD', t: 'select', o: ['Oui', 'Non'] }, { k: 'notes', l: 'Notes', t: 'textarea', full: true }
+      { k: 'rgpd', l: 'Consentement RGPD', t: 'select', o: ['Oui', 'Non'] }, { k: 'langue', l: 'Langue des échanges', t: 'select', o: ['Français', 'Anglais'] },
+      { k: 'notes', l: 'Notes', t: 'textarea', full: true }
     ],
-    defaults: () => ({ type: 'Acquéreur', statut: 'Nouveau', source: 'Téléphone', rgpd: 'Oui' }),
+    defaults: () => ({ type: 'Acquéreur', statut: 'Nouveau', source: 'Téléphone', rgpd: 'Oui', langue: 'Français' }),
     cols: [
-      { l: 'Nom', v: c => `<b>${esc(cName(c))}</b><br><small class="muted">${esc(c.societe || '')}</small>`, s: c => cName(c) },
+      { l: 'Nom', v: c => `<b>${esc(cName(c))}</b>${c.langue === 'Anglais' ? ' <span class="pill blue" title="Contact anglophone : échanges en anglais">EN</span>' : ''}<br><small class="muted">${esc(c.societe || '')}</small>`, s: c => cName(c) },
       { l: 'Type', v: c => esc(c.type), s: c => c.type }, { l: 'Statut', v: c => pill(c.statut), s: c => c.statut },
       { l: 'Téléphone', v: c => telLink(c.telephone) },
       { l: 'Projet', v: c => esc(c.projet || '') + (c.budget ? `<br><small class="muted">${eur(c.budget)}</small>` : '') },
@@ -756,20 +757,24 @@ function renderMatching(el, r) {
       <span class="pill green">${x.x.score} %</span><button class="btn sm" data-propose="${x.b.id}">Proposer</button><button class="btn sm" data-visit="${x.b.id}">+ Visite</button><button class="btn sm" data-open="biens:${x.b.id}">Ouvrir</button></li>`).join('')}</ul>
       ${r.dernierEnvoi ? `<p class="muted small">Dernière sélection envoyée le ${fdate(r.dernierEnvoi)}.</p>` : ''}` : '<p>Aucun bien du portefeuille ne correspond pour l\'instant. Pensez à la prospection ciblée sur ses secteurs.</p>');
   $$('[data-propose]', el).forEach(bt => bt.onclick = () => { const b = byId('biens', bt.dataset.propose); log(r.contactId, 'Note', 'Bien proposé : ' + LABEL.biens(b));
-    const txt = `Bonjour${c.prenom ? ' ' + c.prenom : ''},\n\nUn bien correspond à votre recherche : ${LABEL.biens(b)} à ${b.commune || ''}, ${b.surface || '?'} m², ${eur(b.prix)}.\n${b.publie === 'Oui' ? siteUrl(b) + '\n' : ''}\nSouhaitez-vous le visiter ?\n\n${db.settings.nom}\n${db.settings.tel}`;
+    const txt = isEn(c) ? `Hello${c.prenom ? ' ' + c.prenom : ''},\n\nA property matches your search: ${enBien(b)}${b.surface ? ', ' + b.surface + ' m² (' + Math.round(b.surface * 10.7639).toLocaleString('en-GB') + ' sq ft)' : ''}, ${eurEn(b.prix)}.\n${b.publie === 'Oui' ? siteUrl(b, 1) + '\n' : ''}\nWould you like to view it, in person or by video call?\n\n${db.settings.nom}\n${telIntl(db.settings.tel)}`
+      : `Bonjour${c.prenom ? ' ' + c.prenom : ''},\n\nUn bien correspond à votre recherche : ${LABEL.biens(b)} à ${b.commune || ''}, ${b.surface || '?'} m², ${eur(b.prix)}.\n${b.publie === 'Oui' ? siteUrl(b) + '\n' : ''}\nSouhaitez-vous le visiter ?\n\n${db.settings.nom}\n${db.settings.tel}`;
     copyText(txt); save(); toast('Proposition notée — message copié (SMS / e-mail)'); });
   $$('[data-visit]', el).forEach(bt => bt.onclick = () => openForm('visites', null, { bienId: bt.dataset.visit, acquereurId: r.contactId, date: addDays(today(), 1) }));
   const pick = () => $$('[data-pick]:checked', el).map(i => byId('biens', i.dataset.pick)).filter(Boolean);
-  const msg = bs => `Bonjour${c.prenom ? ' ' + c.prenom : ''},\n\n${bs.length > 1 ? `Voici ${bs.length} biens qui correspondent` : 'Voici un bien qui correspond'} à votre recherche :\n\n` +
+  const msg = bs => isEn(c) ? `Hello${c.prenom ? ' ' + c.prenom : ''},\n\n${bs.length > 1 ? `Here are ${bs.length} properties that match` : 'Here is a property that matches'} your search:\n\n` +
+    bs.map(b => `- ${enBien(b)}: ${eurEn(b.prixVente || b.prix)}${b.surface ? ', ' + b.surface + ' m² (' + Math.round(b.surface * 10.7639).toLocaleString('en-GB') + ' sq ft)' : ''}${b.publie === 'Oui' ? '\n  ' + siteUrl(b, 1) : ''}`).join('\n') +
+    `\n\nI can arrange viewings whenever suits you, in person or by live video call.\n\n${db.settings.nom}\n${telIntl(db.settings.tel)}`
+    : `Bonjour${c.prenom ? ' ' + c.prenom : ''},\n\n${bs.length > 1 ? `Voici ${bs.length} biens qui correspondent` : 'Voici un bien qui correspond'} à votre recherche :\n\n` +
     bs.map(b => `- ${b.annonceTitre || LABEL.biens(b)} (${b.quartier || b.commune || ''}) : ${eur(b.prixVente || b.prix)}${b.surface ? ', ' + b.surface + ' m²' : ''}${b.publie === 'Oui' ? '\n  ' + siteUrl(b) : ''}`).join('\n') +
     `\n\nJe peux organiser les visites quand vous le souhaitez.\n\n${db.settings.nom}\n${db.settings.tel}`;
   $$('[data-send]', el).forEach(bt => bt.onclick = () => {
     const bs = pick(), how = bt.dataset.send, tel = String(c.telephone || '').replace(/\D/g, '');
     if (!bs.length) return toast('Cochez au moins un bien');
     const txt = msg(bs);
-    if (how === 'mail') { if (!c.email) return toast('Aucun e-mail sur la fiche du contact'); location.href = `mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent(`Votre recherche : ${bs.length} bien${bs.length > 1 ? 's' : ''} pour vous`)}&body=${encodeURIComponent(txt)}`; }
+    if (how === 'mail') { if (!c.email) return toast('Aucun e-mail sur la fiche du contact'); location.href = `mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent(isEn(c) ? `Your search: ${bs.length > 1 ? bs.length + ' properties' : 'a property'} for you` : `Votre recherche : ${bs.length} bien${bs.length > 1 ? 's' : ''} pour vous`)}&body=${encodeURIComponent(txt)}`; }
     else if (how === 'sms') { if (!tel) return toast('Aucun téléphone sur la fiche du contact'); location.href = `sms:${tel}?&body=${encodeURIComponent(txt)}`; }
-    else if (how === 'wa') { if (!tel) return toast('Aucun téléphone sur la fiche du contact'); window.open(`https://wa.me/${tel.replace(/^0/, '33')}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener'); }
+    else if (how === 'wa') { if (!tel) return toast('Aucun téléphone sur la fiche du contact'); window.open(`https://wa.me/${waNum(c.telephone)}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener'); }
     else copyText(txt);
     r.envoyes = [...new Set([...(r.envoyes || []), ...bs.map(b => b.id)])]; r.dernierEnvoi = today();
     log(r.contactId, { mail: 'E-mail', sms: 'SMS', wa: 'WhatsApp' }[how] || 'Note', `Sélection envoyée (${bs.length} bien${bs.length > 1 ? 's' : ''}) : ${bs.map(b => b.ref || LABEL.biens(b)).join(', ')}`);
@@ -876,7 +881,7 @@ async function removeInbox(i) {
   else { all.splice(i, 1); localStorage.setItem('cci_inbox', JSON.stringify(all)); }
   updateCounts();
 }
-const leadKind = l => l.kind === 'rdv' ? ({ estimation: 'RDV estimation', visite: 'RDV visite', appel: 'RDV appel' }[l.rdv_type] || 'Rendez-vous') : l.kind === 'alerte' ? 'Alerte e-mail' : l.type === 'vendeur' ? (/estimation/i.test(l.message || '') ? 'Estimation en ligne' : 'Vendeur') : l.annonce_id || l.annonce_ref ? (/visite/i.test(l.message || '') ? 'Demande de visite' : 'Question sur un bien') : l.type === 'investisseur' ? 'Investisseur' : /alerte/i.test(l.message || '') ? 'Alerte e-mail' : 'Acquéreur';
+const leadKind = l => l.kind === 'rdv' ? ({ estimation: 'RDV estimation', visite: 'RDV visite', visio: 'RDV visio', appel: 'RDV appel' }[l.rdv_type] || 'Rendez-vous') : l.kind === 'alerte' ? 'Alerte e-mail' : l.type === 'vendeur' ? (/estimation/i.test(l.message || '') ? 'Estimation en ligne' : 'Vendeur') : l.annonce_id || l.annonce_ref ? (/visite/i.test(l.message || '') ? 'Demande de visite' : 'Question sur un bien') : l.type === 'investisseur' ? 'Investisseur' : /alerte/i.test(l.message || '') ? 'Alerte e-mail' : 'Acquéreur';
 async function renderInbox(v) {
   await refreshInbox();
   const list = inbox();
@@ -884,7 +889,7 @@ async function renderInbox(v) {
     <button class="btn" id="manual">Saisir une demande reçue autrement</button></div>
     ${MODE === 'server' ? '' : `<div class="panel" style="margin-bottom:18px;background:var(--blue-l);border-color:#c9dcf0"><b>Mode local :</b> seules les demandes envoyées depuis ce navigateur apparaissent ici. Les autres arrivent par e-mail (Netlify Forms). Lancez le CRM avec le serveur (<code>node server.js</code>, voir README) pour tout recevoir en direct.</div>`}
     ${list.length ? `<div class="table-wrap"><table><thead><tr><th>Reçu le</th><th>Nature</th><th>Nom</th><th>Coordonnées</th><th>Détail</th><th></th></tr></thead><tbody>
-    ${list.map((l, i) => `<tr><td>${new Date(l.recu).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</td><td>${pill(leadKind(l))}</td><td><b>${esc(l.prenom)} ${esc(l.nom)}</b></td><td>${esc(l.email)}<br>${telLink(l.telephone)}</td>
+    ${list.map((l, i) => `<tr><td>${new Date(l.recu).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</td><td>${pill(leadKind(l))}${l.langue === 'en' ? ' <span class="pill blue" title="Demande envoyée depuis le site anglais">EN</span>' : ''}</td><td><b>${esc(l.prenom)} ${esc(l.nom)}</b></td><td>${esc(l.email)}<br>${telLink(l.telephone)}</td>
     <td>${l.annonce_ref ? `<span class="pill blue">Bien ${esc(l.annonce_ref)}</span><br>` : ''}${l.budget ? esc(l.budget) + ' · ' : ''}${esc([l.type_bien, l.commune_bien, l.surface && l.surface + ' m²', l.secteurs].filter(Boolean).join(' · '))}<br><small class="muted">${esc(l.message || '')}</small></td>
     <td class="right" style="white-space:nowrap"><button class="btn sm primary" data-imp="${i}">Traiter</button> <button class="btn sm danger" data-rm="${i}">✕</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="panel empty">Aucune nouvelle demande.</div>'}`;
   $$('[data-imp]', v).forEach(b => b.onclick = async () => {
@@ -893,7 +898,8 @@ async function renderInbox(v) {
     const bien = (l.annonce_id && byId('biens', l.annonce_id)) || (l.annonce_ref && db.biens.find(x => x.ref === l.annonce_ref));
     let c = db.contacts.find(x => (l.email && x.email === l.email) || (l.telephone && x.telephone && x.telephone.replace(/\D/g, '') === String(l.telephone).replace(/\D/g, '')));
     if (c && !confirm(`${cName(c)} existe déjà avec ces coordonnées. Rattacher la demande à sa fiche (OK) ou créer un nouveau contact (Annuler) ?`)) c = null;
-    if (!c) { c = { id: uid(), created: now, type, statut: 'Nouveau', source: 'Site web', prenom: l.prenom, nom: l.nom, email: l.email, telephone: l.telephone, rgpd: 'Oui', projet: type === 'Investisseur' ? 'Investissement locatif' : type === 'Acquéreur' ? 'Résidence principale' : '', budget: num(String(l.budget || '').replace(/\s/g, '')) || '' }; db.contacts.push(c); }
+    if (c && l.langue === 'en' && c.langue !== 'Anglais') c.langue = 'Anglais';
+    if (!c) { c = { id: uid(), created: now, type, statut: 'Nouveau', source: 'Site web', prenom: l.prenom, nom: l.nom, email: l.email, telephone: l.telephone, rgpd: 'Oui', langue: l.langue === 'en' ? 'Anglais' : 'Français', projet: type === 'Investisseur' ? 'Investissement locatif' : type === 'Acquéreur' ? 'Résidence principale' : '', budget: num(String(l.budget || '').replace(/\s/g, '')) || '' }; db.contacts.push(c); }
     c.relance = today(); log(c.id, 'Note', `Demande web (${kind}) : ${l.message || ''}`);
     let next = null;
     if (type === 'Vendeur') { const e = { id: uid(), created: now, ...ENT.estimations.defaults(), contactId: c.id, type: l.type_bien || 'Maison', commune: l.commune_bien || '', surface: l.surface || '', titre: `${l.type_bien || 'Bien'} — ${l.commune_bien || ''} (${cName(c)})`, notes: l.message || '' };
@@ -911,7 +917,7 @@ async function renderInbox(v) {
 /* ---------- Rendez-vous et alertes pris sur le site ----------
    Ajoutés automatiquement à l'agenda (tâche + estimation ou visite) et aux acquéreurs (recherche active),
    une seule fois grâce à l'identifiant de la demande (webId). */
-const RDV_LABEL = { estimation: 'Estimation', visite: 'Visite', appel: 'Appel' };
+const RDV_LABEL = { estimation: 'Estimation', visite: 'Visite', visio: 'Visite en visio', appel: 'Appel' };
 const endTime = (h, d) => { const [a, b] = String(h || '').split(':').map(Number); if (Number.isNaN(a) || !num(d)) return ''; const t = a * 60 + (b || 0) + num(d); return String(Math.floor(t / 60) % 24).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
 function findContact(l) {
   const tel = String(l.telephone || '').replace(/\D/g, ''), em = String(l.email || '').toLowerCase();
@@ -919,9 +925,9 @@ function findContact(l) {
 }
 function contactFor(l, type) {
   let c = findContact(l);
-  if (!c) { c = { id: uid(), created: new Date().toISOString(), type, statut: 'Nouveau', source: 'Site web', prenom: l.prenom || '', nom: l.nom || '', email: l.email || '', telephone: l.telephone || '', adresse: l.adresse || '', rgpd: 'Oui',
+  if (!c) { c = { id: uid(), created: new Date().toISOString(), type, statut: 'Nouveau', source: 'Site web', prenom: l.prenom || '', nom: l.nom || '', email: l.email || '', telephone: l.telephone || '', adresse: l.adresse || '', rgpd: 'Oui', langue: l.langue === 'en' ? 'Anglais' : 'Français',
     projet: type === 'Investisseur' ? 'Investissement locatif' : type === 'Acquéreur' ? 'Résidence principale' : '', budget: num(String(l.budget || '').replace(/\s/g, '')) || '' }; db.contacts.push(c); }
-  else ['prenom', 'nom', 'email', 'telephone', 'adresse'].forEach(k => { if (!c[k] && l[k]) c[k] = l[k]; });
+  else { ['prenom', 'nom', 'email', 'telephone', 'adresse'].forEach(k => { if (!c[k] && l[k]) c[k] = l[k]; }); if (l.langue === 'en') c.langue = 'Anglais'; }
   return c;
 }
 function importRdv(l) {
@@ -930,19 +936,24 @@ function importRdv(l) {
   const type = kind === 'estimation' || l.type === 'vendeur' ? 'Vendeur' : l.type === 'investisseur' ? 'Investisseur' : 'Acquéreur';
   const c = contactFor(l, type); if (!['Client', 'En cours'].includes(c.statut)) c.statut = 'RDV fixé';
   const bien = (l.annonce_id && byId('biens', l.annonce_id)) || (l.annonce_ref && db.biens.find(x => x.ref === l.annonce_ref)) || null;
-  const t = { id: uid(), created: now, webId: l.id, fait: 'À faire', date: l.rdv_date, heure: l.rdv_heure, duree: num(l.rdv_duree) || { estimation: 60, visite: 45, appel: 30 }[kind] || 45, contactId: c.id, notes: l.message || '' };
+  const en = l.langue === 'en', t = { id: uid(), created: now, webId: l.id, fait: 'À faire', date: l.rdv_date, heure: l.rdv_heure, duree: num(l.rdv_duree) || { estimation: 60, visite: 45, visio: 30, appel: 30 }[kind] || 45, contactId: c.id,
+    notes: (en ? 'Contact anglophone (réservé sur le site anglais) : échanger en anglais.\n' : '') + (l.message || '') };
   if (kind === 'estimation') {
     const e = { id: uid(), created: now, ...ENT.estimations.defaults(), statut: 'RDV fixé', webId: l.id, contactId: c.id, dateRdv: l.rdv_date, heure: l.rdv_heure, adresse: l.adresse || '',
       type: TYPES_BIEN.includes(l.type_bien) ? l.type_bien : 'Maison', commune: l.commune_bien || ENT.estimations.defaults().commune, surface: l.surface || '',
       titre: `${l.type_bien || 'Bien'} — ${l.commune_bien || l.adresse || 'adresse à préciser'} (${cName(c)})`, notes: (l.message || '') + (l.estimation_basse ? `\nFourchette vue en ligne : ${eur(l.estimation_basse)} – ${eur(l.estimation_haute)}` : '') };
     db.estimations.push(e);
     Object.assign(t, { titre: `Estimation — ${cName(c)}`, type: 'Estimation', estimationId: e.id, lieu: [l.adresse, l.commune_bien].filter(Boolean).join(', ') });
-  } else if (kind === 'visite') {
-    db.visites.push({ id: uid(), created: now, ...ENT.visites.defaults(), webId: l.id, statut: 'Planifiée', bienId: bien ? bien.id : '', acquereurId: c.id, date: l.rdv_date, heure: l.rdv_heure });
-    Object.assign(t, { titre: `Visite — ${bien ? LABEL.biens(bien) : 'bien ' + (l.annonce_ref || '')} — ${cName(c)}`, type: 'Visite', bienId: bien ? bien.id : '', lieu: bien ? [bien.adresse, bien.commune].filter(Boolean).join(', ') : '' });
+  } else if (kind === 'visite' || kind === 'visio') {
+    const vis = kind === 'visio';
+    db.visites.push({ id: uid(), created: now, ...ENT.visites.defaults(), webId: l.id, statut: 'Planifiée', bienId: bien ? bien.id : '', acquereurId: c.id, date: l.rdv_date, heure: l.rdv_heure,
+      ...(vis ? { type: 'Visite virtuelle', duree: t.duree, retour: 'Visite en visio réservée sur le site (appel vidéo WhatsApp).' } : {}) });
+    Object.assign(t, { titre: `${vis ? 'Visite en visio' : 'Visite'} — ${bien ? LABEL.biens(bien) : 'bien ' + (l.annonce_ref || '')} — ${cName(c)}`, type: 'Visite', bienId: bien ? bien.id : '',
+      lieu: vis ? 'Visio (WhatsApp vidéo)' + (l.telephone ? ' · ' + l.telephone : '') : bien ? [bien.adresse, bien.commune].filter(Boolean).join(', ') : '' });
   } else Object.assign(t, { titre: `Appel — ${cName(c)}`, type: 'Appel', lieu: l.telephone ? 'Tél. ' + l.telephone : '' });
+  if (en) t.titre += ' (EN)';
   db.taches.push(t);
-  log(c.id, 'RDV', `Rendez-vous réservé sur le site : ${RDV_LABEL[kind] || 'RDV'} le ${fdate(l.rdv_date)} à ${String(l.rdv_heure).replace(':', 'h')}${bien ? ' — ' + LABEL.biens(bien) : ''}`);
+  log(c.id, 'RDV', `Rendez-vous réservé sur le site${en ? ' anglais' : ''} : ${RDV_LABEL[kind] || 'RDV'} le ${fdate(l.rdv_date)} à ${String(l.rdv_heure).replace(':', 'h')}${bien ? ' — ' + LABEL.biens(bien) : ''}`);
   return true;
 }
 const ALERT_TAGS = { jardin: 'Jardin ou extérieur', garage: 'Garage ou stationnement', mer: 'Proche de la mer', pp: 'Plain-pied', invest: 'Potentiel locatif', '3ch': '3 chambres et plus' };
@@ -985,7 +996,7 @@ async function autoInbox() {
 }
 /* ---------- Réglages ---------- */
 const DISPO_JOURS = [[1, 'Lundi'], [2, 'Mardi'], [3, 'Mercredi'], [4, 'Jeudi'], [5, 'Vendredi'], [6, 'Samedi'], [0, 'Dimanche']];
-const DISPO_TYPES = [['estimation', 'Estimation à domicile'], ['visite', 'Visite d\'un bien'], ['appel', 'Appel ou visio']];
+const DISPO_TYPES = [['estimation', 'Estimation à domicile'], ['visite', 'Visite d\'un bien'], ['visio', 'Visite en visio (acquéreurs à distance)'], ['appel', 'Appel ou visio']];
 function renderSettings(v) {
   const s = db.settings;
   const F = [['societe', 'Nom commercial'], ['nom', 'Votre nom'], ['statut', 'Statut'], ['rsac', 'RSAC'], ['reseau', 'Réseau (mandant)'], ['adresse', 'Adresse'], ['tel', 'Téléphone'], ['email', 'E-mail'], ['siret', 'SIRET'], ['carteT', 'Carte professionnelle du réseau n°'], ['garantie', 'Garantie financière (réseau)'], ['rcp', 'Assurance RCP']];
@@ -1201,7 +1212,14 @@ function genDescription(b) {
 function portalText(b) {
   return `${b.annonceTitre || LABEL.biens(b)}\n\n${b.annonceDescription || genDescription(b)}\n\n— Surface : ${b.surface || '?'} m² | Pièces : ${b.pieces || '?'} | Chambres : ${b.chambres || '?'}${b.terrain ? ' | Terrain : ' + b.terrain + ' m²' : ''}\n— DPE : ${b.dpe || '?'} | GES : ${b.ges || '?'}\n— Prix : ${eur(b.prixVente || b.prix)}`;
 }
-function siteUrl(b) { return new URL('../annonce/?id=' + encodeURIComponent(b.id), location.href).href; }
+function siteUrl(b, en) { return new URL((en ? '../en/property/' : '../annonce/') + '?id=' + encodeURIComponent(b.id), location.href).href; }
+/* numéro au format WhatsApp : 06… (10 chiffres) = France, 07… (11 chiffres) = Royaume-Uni, 00… = indicatif international */
+const waNum = t => { let d = String(t || '').replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); else if (/^0\d{10}$/.test(d)) d = '44' + d.slice(1); else if (/^0\d{9}$/.test(d)) d = '33' + d.slice(1); return d; };
+const isEn = c => c && c.langue === 'Anglais';
+const TYPE_EN = { Maison: 'House', Appartement: 'Flat', Immeuble: 'Whole building', Terrain: 'Land', Local: 'Commercial premises' };
+const enBien = b => `${TYPE_EN[b.type] || 'Property'}${b.chambres ? ', ' + b.chambres + ' bedroom' + (b.chambres > 1 ? 's' : '') : ''} in ${b.commune || 'the Cotentin'}${b.ref ? ' (ref. ' + b.ref + ')' : ''}`;
+const eurEn = n => n ? '€' + Math.round(num(n)).toLocaleString('en-GB') : 'price on request';
+const telIntl = t => { const d = String(t || '').replace(/\D/g, ''); return /^0\d{9}$/.test(d) ? '+33 ' + d.slice(1).replace(/(\d)(\d{2})(\d{2})(\d{2})(\d{2})/, '$1 $2 $3 $4 $5') : t || ''; };
 function renderAnnonceTab(el, b) {
   if (!b.ref) b.ref = nextRef();
   const d = { publie: 'Non', statutAnnonce: 'À vendre', datePublication: today(), honorairesAnnonce: annonceHono(b), exclusiviteAnnonce: (byId('mandats', b.mandatId) || {}).typeMandat === 'Exclusif' ? 'Oui' : 'Non', prixVente: b.prix, annonceTitre: b.titre, photos: b.photo || '', ...b };
@@ -1287,7 +1305,9 @@ function renderTravaux(el, o) {
 }
 
 /* ---------- Modèles d'e-mails ---------- */
-function renderEmails(el, c) {
+function renderEmails(el, c, lang) {
+  const en = (lang || (isEn(c) ? 'en' : 'fr')) === 'en';
+  if (en) return renderEmailsEn(el, c);
   const s = db.settings, sig = `\n\nBien cordialement,\n${s.nom || ''}\n${s.societe}\n${s.tel || ''}`;
   const m = db.recherches.find(x => x.contactId === c.id && x.statut === 'Active');
   const proposes = m ? db.biens.filter(b => matches(m, b)) : [];
@@ -1303,10 +1323,38 @@ function renderEmails(el, c) {
     ['Relance', 'Où en est votre projet ?', `Bonjour${c.prenom ? ' ' + c.prenom : ''},\n\nJe me permets de revenir vers vous au sujet de votre projet immobilier. Je reste à votre disposition pour en parler.`],
     ['Félicitations + avis', 'Félicitations !', `Bonjour${c.prenom ? ' ' + c.prenom : ''},\n\nFélicitations pour cette belle étape ! Ce fut un plaisir de vous accompagner.\n\nSi vous avez été satisfait(e), un avis m'aiderait beaucoup : [lien vers votre fiche d'avis].\n\nEt n'hésitez pas à me recommander autour de vous !`]
   ];
-  el.innerHTML = `${!c.email ? '<p class="late">Pas d\'e-mail sur cette fiche.</p>' : ''}<ul class="list">${T.map((t, i) => `<li><div class="grow"><b>${t[0]}</b><br><small>${esc(t[1])}</small></div><button class="btn sm" data-cp="${i}">Copier</button>${c.telephone ? `<a class="btn sm" data-mail="${i}" target="_blank" rel="noopener" href="https://wa.me/${esc(String(c.telephone).replace(/\D/g, '').replace(/^0/, '33'))}?text=${encodeURIComponent(t[2] + sig)}">WhatsApp</a>` : ''}<a class="btn sm primary" data-mail="${i}" href="mailto:${encodeURIComponent(c.email || '')}?subject=${encodeURIComponent(t[1])}&body=${encodeURIComponent(t[2] + sig)}">Ouvrir dans ma messagerie</a></li>`).join('')}</ul>
+  emailList(el, c, T, sig, 'fr');
+}
+/* mêmes modèles, en anglais, pour les contacts anglophones (acquéreurs ou vendeurs britanniques) */
+function renderEmailsEn(el, c) {
+  const s = db.settings, sig = `\n\nKind regards,\n${s.nom || ''}\n${s.societe}\n${telIntl(s.tel)}`, hi = `Hello${c.prenom ? ' ' + c.prenom : ''},\n\n`;
+  const m = db.recherches.find(x => x.contactId === c.id && x.statut === 'Active');
+  const proposes = m ? db.biens.filter(b => matches(m, b)) : [];
+  const vis = db.visites.filter(x => x.acquereurId === c.id && x.statut === 'Planifiée' && x.date >= today()).sort((a, b) => a.date.localeCompare(b.date))[0], vb = vis && byId('biens', vis.bienId);
+  const est = db.estimations.filter(e => e.contactId === c.id).pop(), mv = db.mandats.find(x => x.vendeurId === c.id && x.statut !== 'Vendu');
+  const when = vis ? new Date(vis.date + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + (vis.heure ? ' at ' + vis.heure + ' French time' : '') : '……';
+  const virt = vis && vis.type === 'Visite virtuelle';
+  const T = [
+    ['Accusé de réception (EN)', 'Your property plans in the Cotentin', hi + 'Thank you for getting in touch. I suggest a first 15-minute call to talk through your plans (budget, what you are looking for, financing, timing). I speak English, and France is one hour ahead of the UK.\n\nWhen would suit you this week?'],
+    ['Sélection de biens (EN)', 'Properties for you', hi + 'Here are the properties that match your search:\n\n' + (proposes.map(b => `• ${enBien(b)}${b.surface ? ', ' + b.surface + ' m² (' + Math.round(b.surface * 10.7639).toLocaleString('en-GB') + ' sq ft)' : ''}, ${eurEn(b.prix)}${b.publie === 'Oui' ? '\n  ' + siteUrl(b, 1) : ''}`).join('\n') || '• (nothing matching at the moment: I will let you know as soon as something comes up)') + '\n\nLet me know which ones you would like to view, in person or by live video call.'],
+    ['Confirmation de visite (EN)', virt ? 'Your video viewing is confirmed' : 'Your viewing is confirmed', hi + (virt
+      ? `I am pleased to confirm your live video viewing on ${when}${vb ? ' of ' + enBien(vb) : ''}. I will call you on WhatsApp video at that time: have your questions ready, and I will show you every room and the outside.`
+      : `I am pleased to confirm our appointment on ${when} to view ${vb ? enBien(vb) + (vb.adresse ? ', ' + vb.adresse : '') : 'the property'}.\n\nIf you have a mortgage agreement in principle, please bring it along. See you soon!`)],
+    ['Après estimation (EN)', 'The valuation of your property', hi + `Thank you for having me. As agreed, please find attached the written valuation of your property (avis de valeur)${est && est.prixBas ? ': a range of ' + eurEn(est.prixBas) + ' to ' + eurEn(est.prixHaut) + ', with a recommended asking price of ' + eurEn(est.prixConseille) : ''}.\n\nI am happy to talk it through and present my marketing plan, by phone or video call.`],
+    ['Mandat signé — merci (EN)', 'Thank you for your trust', hi + `Thank you for your trust. Next steps: photos, writing the listing, advertising, and first contacts with the buyers I am already working with.\n\nYou will receive a progress report every ${db.settings.crJours} days${mv ? ' (agency agreement no. ' + (mv.numero || '') + ')' : ''}, and I can send you a video of each viewing if you are in the UK.`],
+    ['Offre reçue (vendeur, EN)', 'An offer on your property', hi + 'I am pleased to pass on an offer for your property: €______ including agency fees, financing: ______.\n\nI will call you to discuss it; the offer is valid until ______.'],
+    ['Relance (EN)', 'How are your plans going?', hi + 'I am getting back in touch about your property plans. I am happy to talk whenever suits you, by phone, WhatsApp or video call.'],
+    ['Félicitations + avis (EN)', 'Congratulations!', hi + 'Congratulations on this big step! It was a pleasure to help you.\n\nIf you were happy with my service, a review would help me a lot: [link to your review page].\n\nAnd please do recommend me to friends and family!']
+  ];
+  emailList(el, c, T, sig, 'en');
+}
+function emailList(el, c, T, sig, lang) {
+  el.innerHTML = `<div class="toolbar" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><span class="muted small">${lang === 'en' ? 'Modèles en anglais' + (isEn(c) ? ' (contact anglophone)' : '') : 'Modèles en français'}</span><button class="btn sm" data-lang="${lang === 'en' ? 'fr' : 'en'}">${lang === 'en' ? 'Voir en français' : 'Voir en anglais'}</button></div>
+    ${!c.email ? '<p class="late">Pas d\'e-mail sur cette fiche.</p>' : ''}<ul class="list">${T.map((t, i) => `<li><div class="grow"><b>${t[0]}</b><br><small>${esc(t[1])}</small></div><button class="btn sm" data-cp="${i}">Copier</button>${c.telephone ? `<a class="btn sm" data-mail="${i}" target="_blank" rel="noopener" href="https://wa.me/${esc(waNum(c.telephone))}?text=${encodeURIComponent(t[2] + sig)}">WhatsApp</a>` : ''}<a class="btn sm primary" data-mail="${i}" href="mailto:${encodeURIComponent(c.email || '')}?subject=${encodeURIComponent(t[1])}&body=${encodeURIComponent(t[2] + sig)}">Ouvrir dans ma messagerie</a></li>`).join('')}</ul>
     <p class="muted">L'envoi est noté automatiquement dans l'historique du contact.</p>`;
   $$('[data-cp]', el).forEach(b => b.onclick = () => { const t = T[+b.dataset.cp]; copyText(t[1] + '\n\n' + t[2] + sig).then(ok => toast(ok ? 'Copié' : 'Copie impossible')); });
   $$('[data-mail]', el).forEach(a => a.addEventListener('click', () => { log(c.id, 'E-mail', T[+a.dataset.mail][0]); save(); }));
+  $('[data-lang]', el).onclick = e => renderEmails(el, c, e.currentTarget.dataset.lang);
 }
 
 /* ---------- Registre des mandats ---------- */

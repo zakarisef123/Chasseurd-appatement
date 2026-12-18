@@ -17,6 +17,12 @@
   to = "/annonce/"
   status = 301
 
+# version anglaise : page introuvable en anglais (règle non forcée, les pages existantes restent servies)
+[[redirects]]
+  from = "/en/*"
+  to = "/en/404.html"
+  status = 404
+
 # fichiers serveur et sources non publics
 [[redirects]]
   from = "/server.js"
