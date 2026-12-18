@@ -9,6 +9,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const rdv = require('./netlify/rdv.cjs');
 
 const ROOT = __dirname;
 const DATA = path.resolve(process.env.DATA_DIR || path.join(ROOT, 'data'));
@@ -78,16 +79,17 @@ function leadFlood(ip) {
 const clip = (v, n = 2000) => String(v ?? '').slice(0, n);
 
 /* ---------- annonces publiques ---------- */
-const EXTRA = ['quartier', 'cp', 'chambres', 'sdb', 'salleEau', 'wc', 'garages', 'parkings', 'cuisine', 'etat', 'environnement', 'taxeFonciere', 'disponibilite', 'consoEnergie', 'emissionsGES', 'depensesEnergie', 'refReseau', 'urlReseau', 'lat', 'lng', 'chauffage', 'annee'];
+const EXTRA = ['video', 'visite', 'quartier', 'cp', 'chambres', 'sdb', 'salleEau', 'wc', 'garages', 'parkings', 'cuisine', 'etat', 'environnement', 'taxeFonciere', 'disponibilite', 'consoEnergie', 'emissionsGES', 'depensesEnergie', 'refReseau', 'urlReseau', 'lat', 'lng', 'chauffage', 'annee'];
 function publicAnnonces() {
   const db = readJSON(DB_FILE, null);
   if (!db || !Array.isArray(db.biens)) return [];
   return db.biens.filter(b => b.publie === 'Oui').map(b => ({
     id: b.id, ref: b.ref || '', titre: b.annonceTitre || b.titre || '', type: b.type || '', commune: b.commune || '',
     surface: b.surface || '', pieces: b.pieces || '', chambres: b.chambres || '', terrain: b.terrain || '', dpe: b.dpe || '', ges: b.ges || '',
-    prix: b.prixVente || '', honoraires: b.honorairesAnnonce || '', statut: b.statutAnnonce || 'À vendre', description: b.annonceDescription || '',
+    prix: b.prixVente || b.prix || '', honoraires: b.honorairesAnnonce || '', statut: b.statutAnnonce || 'À vendre', description: b.annonceDescription || '',
     atouts: b.pointsForts || '', photos: String(b.photos || '').split(/\n+/).map(s => s.trim()).filter(Boolean), exclusivite: b.exclusiviteAnnonce || '',
     datePublication: b.datePublication || '', annee: b.annee || '', chauffage: b.chauffage || '', etage: b.etage || '', charges: b.chargesCopro || '', lots: b.lotsCopro || '',
+    lat: b.lat || '', lng: b.lng || '',
     ...Object.fromEntries(EXTRA.filter(k => b[k] !== undefined && b[k] !== '').map(k => [k, b[k]]))
   })).sort((a, b) => (b.datePublication || '').localeCompare(a.datePublication || ''));
 }
@@ -101,15 +103,32 @@ async function api(req, res, url) {
 
   if (p === '/api/annonces' && m === 'GET') return send(res, 200, publicAnnonces(), { 'Cache-Control': 'public, max-age=60' });
 
+  /* créneaux libres pour la prise de rendez-vous en ligne (calculés depuis l'agenda du CRM) */
+  if (p === '/api/slots' && m === 'GET') {
+    const type = url.searchParams.get('type') || 'estimation';
+    if (!rdv.TYPES[type]) return send(res, 400, { error: 'Type de rendez-vous inconnu' });
+    return send(res, 200, rdv.slots(readJSON(DB_FILE, null), readJSON(INBOX_FILE, []), type));
+  }
+
   if (p === '/api/leads' && m === 'POST') {
     if (leadFlood(ip)) return send(res, 429, { error: 'Trop de demandes' });
     const b = parseBody(await readBody(req, 50e3), req.headers['content-type']);
     if (b['bot-field']) return send(res, 200, { ok: true });
     if (!b.email && !b.telephone) return send(res, 400, { error: 'Coordonnées manquantes' });
-    const keep = ['type', 'prenom', 'nom', 'email', 'telephone', 'budget', 'type_bien', 'secteurs', 'commune_bien', 'surface', 'message', 'annonce_ref', 'annonce_id'];
+    const keep = ['kind', 'type', 'prenom', 'nom', 'email', 'telephone', 'budget', 'type_bien', 'secteurs', 'commune_bien', 'surface', 'message', 'annonce_ref', 'annonce_id', 'adresse', 'delai', 'pieces', 'etat', 'atouts', 'estimation_basse', 'estimation_haute', 'creneau', 'projet', 'financement'];
     const lead = { id: crypto.randomUUID(), recu: new Date().toISOString(), source: 'Site web' };
     for (const k of keep) if (b[k]) lead[k] = clip(b[k]);
-    const inbox = readJSON(INBOX_FILE, []); inbox.push(lead); writeJSON(INBOX_FILE, inbox.slice(-2000));
+    if (lead.kind && !['rdv', 'alerte'].includes(lead.kind)) delete lead.kind;
+    if (lead.kind === 'alerte' && b.criteres) { try { lead.criteres = JSON.stringify(JSON.parse(clip(b.criteres, 4000))); } catch (_) { /* critères illisibles : l'alerte garde le message */ } }
+    const inbox = readJSON(INBOX_FILE, []);
+    if (lead.kind === 'rdv') {
+      const type = String(b.rdv_type || ''), date = String(b.rdv_date || ''), heure = String(b.rdv_heure || '');
+      if (!rdv.TYPES[type] || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(heure)) return send(res, 400, { error: 'Rendez-vous invalide' });
+      const db = readJSON(DB_FILE, null);
+      if (!rdv.isFree(db, inbox, type, date, heure)) return send(res, 409, { error: 'Ce créneau n\'est plus disponible' });
+      Object.assign(lead, { rdv_type: type, rdv_date: date, rdv_heure: heure, rdv_duree: String(rdv.settings(db).types[type].duree) });
+    }
+    inbox.push(lead); writeJSON(INBOX_FILE, inbox.slice(-2000));
     return send(res, 200, { ok: true });
   }
 
@@ -152,7 +171,7 @@ async function api(req, res, url) {
 /* ---------- fichiers statiques ---------- */
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml' };
-const BLOCKED = /^\/(data|node_modules|\.git|site-src)(\/|$)|^\/(server\.js|package(-lock)?\.json|\.env.*)$/;
+const BLOCKED = /^\/(data|node_modules|\.git|site-src|netlify)(\/|$)|^\/(server\.js|package(-lock)?\.json|\.env.*)$/;
 function serveStatic(req, res, url) {
   let p = decodeURIComponent(url.pathname);
   let file;

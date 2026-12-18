@@ -1,10 +1,11 @@
 /*
  * API du CRM sur Netlify (même contrat que server.js) :
  * données dans Netlify Blobs, connexion par mot de passe (variable ADMIN_PASSWORD,
- * ou mot de passe changé depuis le CRM), demandes du site, photos, sauvegardes quotidiennes.
+ * ou mot de passe changé depuis le CRM), demandes du site, rendez-vous en ligne, photos, sauvegardes quotidiennes.
  */
 import { getStore } from '@netlify/blobs';
 import crypto from 'node:crypto';
+import rdv from '../rdv.cjs';
 
 export const config = { path: ['/api/*', '/uploads/*'] };
 
@@ -44,7 +45,15 @@ async function tooMany(s, ip) {
   return { blocked: a.length >= 8, fail: async () => { a.push(Date.now()); await s.setJSON(k, a); } };
 }
 
-const EXTRA = ['quartier', 'cp', 'chambres', 'sdb', 'salleEau', 'wc', 'garages', 'parkings', 'cuisine', 'etat', 'environnement', 'taxeFonciere', 'disponibilite', 'consoEnergie', 'emissionsGES', 'depensesEnergie', 'refReseau', 'urlReseau', 'lat', 'lng', 'chauffage', 'annee'];
+/* anti-abus des formulaires du site : 8 envois par quart d'heure et par adresse IP */
+async function leadFlood(s, ip) {
+  const k = 'leads/ip/' + hmac('lead', ip || '?').slice(0, 24);
+  const a = ((await s.get(k, { type: 'json' })) || []).filter(t => Date.now() - t < 15 * 60e3);
+  if (a.length >= 8) return true;
+  a.push(Date.now()); await s.setJSON(k, a); return false;
+}
+
+const EXTRA = ['video', 'visite', 'quartier', 'cp', 'chambres', 'sdb', 'salleEau', 'wc', 'garages', 'parkings', 'cuisine', 'etat', 'environnement', 'taxeFonciere', 'disponibilite', 'consoEnergie', 'emissionsGES', 'depensesEnergie', 'refReseau', 'urlReseau', 'lat', 'lng', 'chauffage', 'annee'];
 function publicAnnonces(db) {
   if (!db || !Array.isArray(db.biens)) return [];
   return db.biens.filter(b => b.publie === 'Oui').map(b => ({
@@ -86,15 +95,34 @@ export default async (req, context) => {
       return json(200, publicAnnonces(db), { 'Cache-Control': 'public, max-age=30' });
     }
 
+    /* créneaux libres pour la prise de rendez-vous en ligne (calculés depuis l'agenda du CRM) */
+    if (p === '/api/slots' && m === 'GET') {
+      if (!(await configured(s))) return json(503, { error: 'CRM en ligne non activé' }); // le site propose alors des créneaux indicatifs
+      const type = url.searchParams.get('type') || 'estimation';
+      if (!rdv.TYPES[type]) return json(400, { error: 'Type de rendez-vous inconnu' });
+      const [db, inbox] = await Promise.all([s.get('db', { type: 'json' }), s.get('inbox', { type: 'json' })]);
+      return json(200, rdv.slots(db, inbox || [], type));
+    }
+
     if (p === '/api/leads' && m === 'POST') {
       if (!(await configured(s))) return json(503, { error: 'CRM en ligne non activé' }); // le site bascule sur Netlify Forms
       const b = await readBody(req);
       if (b['bot-field']) return json(200, { ok: true });
       if (!b.email && !b.telephone) return json(400, { error: 'Coordonnées manquantes' });
-      const keep = ['type', 'prenom', 'nom', 'email', 'telephone', 'budget', 'type_bien', 'secteurs', 'commune_bien', 'surface', 'message', 'annonce_ref', 'annonce_id', 'adresse', 'delai', 'pieces', 'etat', 'atouts', 'estimation_basse', 'estimation_haute', 'creneau', 'projet', 'financement'];
+      if (await leadFlood(s, ip)) return json(429, { error: 'Trop de demandes, merci de réessayer plus tard' });
+      const keep = ['kind', 'type', 'prenom', 'nom', 'email', 'telephone', 'budget', 'type_bien', 'secteurs', 'commune_bien', 'surface', 'message', 'annonce_ref', 'annonce_id', 'adresse', 'delai', 'pieces', 'etat', 'atouts', 'estimation_basse', 'estimation_haute', 'creneau', 'projet', 'financement'];
       const lead = { id: crypto.randomUUID(), recu: new Date().toISOString(), source: 'Site web' };
       for (const k of keep) if (b[k]) lead[k] = clip(b[k]);
+      if (lead.kind && !['rdv', 'alerte'].includes(lead.kind)) delete lead.kind;
+      if (lead.kind === 'alerte' && b.criteres) { try { lead.criteres = JSON.stringify(JSON.parse(clip(b.criteres, 4000))); } catch (_) { /* critères illisibles : l'alerte garde le message */ } }
       const inbox = (await s.get('inbox', { type: 'json' })) || [];
+      if (lead.kind === 'rdv') {
+        const type = String(b.rdv_type || ''), date = String(b.rdv_date || ''), heure = String(b.rdv_heure || '');
+        if (!rdv.TYPES[type] || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(heure)) return json(400, { error: 'Rendez-vous invalide' });
+        const db = await s.get('db', { type: 'json' });
+        if (!rdv.isFree(db, inbox, type, date, heure)) return json(409, { error: 'Ce créneau n\'est plus disponible' });
+        Object.assign(lead, { rdv_type: type, rdv_date: date, rdv_heure: heure, rdv_duree: String(rdv.settings(db).types[type].duree) });
+      }
       inbox.push(lead); await s.setJSON('inbox', inbox.slice(-2000));
       return json(200, { ok: true });
     }

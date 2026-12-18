@@ -1,127 +1,115 @@
-<!--{"title":"Ismaïl Oujdi — Conseiller immobilier à Cherbourg-en-Cotentin | Vente, achat, estimation","desc":"Vendre, acheter ou faire chercher un bien à Cherbourg-en-Cotentin et dans le Nord-Cotentin : estimation gratuite, biens à vendre, recherche sur mesure et investissement avec Ismaïl Oujdi.","nav":"","head":"<link rel=\"stylesheet\" href=\"/assets/vendor/leaflet/leaflet.css\"><script src=\"/assets/vendor/leaflet/leaflet.js\" defer></script>"}-->
-<section class="hero" style="padding:0">
+<!--{"title":"Ismaïl Oujdi, conseiller immobilier à Cherbourg-en-Cotentin | Vendre, acheter, estimer","desc":"Vendre au juste prix, acheter au bon endroit : estimation gratuite, biens à vendre, prise de rendez-vous en ligne et recherche sur mesure à Cherbourg-en-Cotentin et dans tout le Nord-Cotentin.","nav":"","hero":true,"preload":"/assets/biens/io-cherbourg-50130/03.webp","head":"<link rel=\"stylesheet\" href=\"/assets/vendor/leaflet/leaflet.css\"><script src=\"/assets/vendor/leaflet/leaflet.js\" defer></script>"}-->
+<section class="hero">
   <div class="bg" style="background-image:url('/assets/biens/io-cherbourg-50130/03.webp')"></div>
   <div class="wrap">
-    <span class="pill" style="background:rgba(255,255,255,.14);color:#fff">Conseiller immobilier · Cherbourg-en-Cotentin</span>
-    <h1 style="margin-top:.4em">Votre projet immobilier dans le Cotentin, <em>simple et bien accompagné.</em></h1>
-    <p class="lead">Vendre au juste prix, trouver la bonne maison, investir sereinement. Un conseiller local et disponible vous suit de la première visite jusqu'à la remise des clés.</p>
-    <form class="search" id="home-search" role="search">
-      <div class="tabs" role="tablist"><button type="button" class="on" data-mode="acheter">Acheter</button><button type="button" data-mode="estimer">Estimer / vendre</button><button type="button" data-mode="chercher">Faire chercher pour moi</button></div>
-      <div class="row">
-        <div class="f"><label for="hs-q">Ville ou secteur</label><input id="hs-q" name="q" list="dl-communes" placeholder="Cherbourg, La Hague, Valognes…" autocomplete="off"><datalist id="dl-communes"></datalist></div>
-        <div class="f"><label for="hs-t">Type de bien</label><select id="hs-t" name="type"><option value="">Tous</option><option>Maison</option><option>Appartement</option><option>Immeuble</option><option>Terrain</option></select></div>
-        <div class="f" data-only="acheter chercher"><label for="hs-m">Budget max</label><select id="hs-m" name="max"><option value="">Sans limite</option><option value="150000">150 000 €</option><option value="200000">200 000 €</option><option value="250000">250 000 €</option><option value="300000">300 000 €</option><option value="400000">400 000 €</option></select></div>
-        <button class="btn acc" type="submit"><span data-lbl>Rechercher</span> →</button>
+    <p class="kick"><img src="/assets/img/ismail-oujdi-avatar.webp" alt="" width="34" height="34">Ismaïl Oujdi · Conseiller immobilier dans le Cotentin</p>
+    <h1>Vendez au juste prix. <em>Achetez au bon endroit.</em></h1>
+    <p class="lead">Estimation gratuite, vente suivie de A à Z et recherche de biens à Cherbourg-en-Cotentin et dans tout le Nord-Cotentin.</p>
+    <form class="qs" data-qs="home" role="search" action="/estimation/">
+      <div class="qs-tabs" role="tablist" aria-label="Votre projet">
+        <button type="button" role="tab" aria-selected="true" class="on" data-mode="vendre">Vendre</button>
+        <button type="button" role="tab" aria-selected="false" data-mode="acheter">Acheter</button>
       </div>
+      <div class="qs-field">
+        <div class="qs-bar">{{ico:search}}<input type="search" name="q" autocomplete="off" enterkeyhint="search" aria-label="Commune ou recherche" aria-autocomplete="list" placeholder="Commune du bien, ex. Tourlaville"><button class="x" type="button" hidden aria-label="Effacer">{{ico:x}}</button><button class="btn acc" type="submit">Estimer</button></div>
+        <div class="sug" role="listbox" hidden></div>
+      </div>
+      <div class="qs-chips" aria-live="polite"></div>
+      <p class="qs-help" data-help="vendre">Fourchette indicative en 1 minute, puis avis de valeur écrit, gratuit et sans engagement.</p>
+      <p class="qs-help" data-help="acheter" hidden>Écrivez comme vous parlez : « maison jardin Tourlaville 250 000 », « T2 Cherbourg », « vue mer ».</p>
     </form>
-    <div class="hero-trust"><div><b>5 ans +</b>sur le marché du Cotentin</div><div><b>48 h</b>pour un avis de valeur écrit</div><div><b>1 interlocuteur</b>du mandat à l'acte</div></div>
+    <div class="hero-trust"><span>{{ico:check}} Estimation gratuite</span><span>{{ico:shield}} Réseau Les Porteclés</span><span>{{ico:handshake}} Un seul interlocuteur, du mandat à l'acte</span></div>
   </div>
+  <a class="scroll-cue" href="#parcours" aria-label="Découvrir la suite"></a>
 </section>
 
-<div class="wrap">
-  <div class="intents">
-    <a class="intent" href="/estimation/"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/></svg></span><h3>Estimer mon bien</h3><p>Une fourchette en 1 minute, un avis de valeur précis après visite.</p><span class="go">Estimer gratuitement →</span></a>
-    <a class="intent" href="/vendre/"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.41 0l8.59-8.59a1 1 0 0 0 0-1.41z"/><circle cx="7" cy="7" r="1.5"/></svg></span><h3>Vendre</h3><p>Photos soignées, large diffusion, acheteurs au financement vérifié.</p><span class="go">Ma méthode →</span></a>
-    <a class="intent" href="/acheter/"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></svg></span><h3>Acheter</h3><p>Les biens disponibles, sur carte, avec réservation de visite.</p><span class="go">Voir les biens →</span></a>
-    <a class="intent" href="/recherche-sur-mesure/"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span><h3>Faire chercher</h3><p>Je cherche pour vous, y compris les biens pas encore publiés.</p><span class="go">Confier ma recherche →</span></a>
-  </div>
-</div>
+<section class="paths-wrap" id="parcours"><div class="wrap"><div class="paths">
+  <a class="path main reveal" href="/estimation/" data-wizard="vendre"><span class="pi">{{ico:key}}</span><h3>Je vends</h3><p>Combien vaut mon bien, en combien de temps vendre, et comment s'y prendre.</p><span class="go">Faire le point en 3 questions</span></a>
+  <a class="path reveal" href="/acheter/" data-wizard="acheter" style="--d:.08s"><span class="pi">{{ico:home}}</span><h3>J'achète</h3><p>Les biens qui correspondent à mon projet, et une alerte pour ne rien manquer.</p><span class="go">Trouver mon bien en 3 questions</span></a>
+  <a class="path reveal" href="/investir/" data-wizard="investir" style="--d:.16s"><span class="pi">{{ico:trend}}</span><h3>J'investis</h3><p>Secteur, type de bien, rentabilité : une stratégie claire avant d'acheter.</p><span class="go">Mon projet en 3 questions</span></a>
+</div></div></section>
 
-<section data-hide-empty>
-  <div class="wrap">
-    <div class="sh"><div><span class="eyebrow">À vendre en ce moment</span><h2>Les derniers biens</h2></div>
-      <div style="display:flex;gap:10px;align-items:center"><div class="arrows"><button data-rail-prev="#rail-home" aria-label="Précédent">←</button><button data-rail-next="#rail-home" aria-label="Suivant">→</button></div><a class="btn ghost" href="/acheter/">Tous les biens</a></div></div>
-    <div class="rail" id="rail-home" data-annonces="dispo" data-limit="10"></div>
-  </div>
-</section>
-
-<section class="sec-alt">
-  <div class="wrap minimap-wrap">
-    <div>
-      <span class="eyebrow">Carte interactive</span>
-      <h2>Tous mes biens, sur la carte du Cotentin</h2>
-      <p class="muted">Repérez en un coup d'œil où se trouvent les <b data-minimap-count>—</b> biens à vendre, comparez les prix moyens au m² par commune et passez en vue satellite pour découvrir l'environnement.</p>
-      <a class="btn" href="/carte/">Ouvrir la carte</a>
+<section><div class="wrap sell">
+  <div class="reveal">
+    <span class="eyebrow">Vendre avec Ismaïl</span>
+    <h2>Le bon prix dès le départ, et un suivi jusqu'à l'acte.</h2>
+    <p class="lead">Une estimation fondée sur les ventes réelles de votre quartier, une annonce soignée, des acheteurs au financement vérifié et un compte-rendu après chaque visite.</p>
+    <div class="stats three">
+      <div><b data-count="{{stat_vendus}}" data-stat="vendus">{{stat_vendus}}</b><span>biens vendus ou sous compromis récemment</span></div>
+      <div><b data-count="48" data-suffix=" h">48 h</b><span>pour un avis de valeur écrit après visite</span></div>
+      <div><b data-count="5" data-prefix="+">+5</b><span>ans d'expérience sur le marché local</span></div>
     </div>
-    <div class="minimap" data-minimap aria-label="Aperçu de la carte des biens"></div>
+    <ul class="checks"><li>Estimation gratuite et sans engagement</li><li>Honoraires affichés, dus uniquement à la signature de l'acte</li><li>Diffusion sur les grands portails et auprès de mes acquéreurs</li></ul>
+    <div class="acts"><a class="btn acc lg" href="/estimation/">Estimer en ligne</a><a class="btn ghost lg" href="/vendre/">Ma méthode</a></div>
   </div>
-</section>
+  <div class="card shadow bk-card reveal" id="rdv" style="--d:.1s"><div data-booking data-types="estimation,appel" data-type="estimation"></div></div>
+</div></section>
 
-<section class="sec-alt">
-  <div class="wrap agent">
-    <div class="portrait reveal">
-      <div class="ph"><img src="/assets/img/ismail-oujdi.webp" alt="Ismaïl Oujdi, conseiller immobilier à Cherbourg-en-Cotentin" width="480" height="600" loading="lazy"></div>
-      <div class="float f1"><span class="dot"></span><div><b>Disponible</b><small class="muted">7j/7, réponse rapide</small></div></div>
-      <div class="float f2"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg><div><b>BTS Professions</b><small class="muted">immobilières</small></div></div>
-    </div>
-    <div class="reveal">
-      <span class="eyebrow">Votre conseiller</span>
-      <h2>Bonjour, je suis Ismaïl.</h2>
-      <p class="muted" style="font-size:1.08rem">Conseiller immobilier à Cherbourg-en-Cotentin, je mets à votre service plus de 5 ans d'expérience du marché local, acquise en agence puis en indépendant. Aujourd'hui, je vous accompagne au sein du réseau Les Porteclés.</p>
-      <ul class="checks"><li>Un accompagnement sur mesure, que vous soyez vendeur ou acquéreur</li><li>Présent à chaque étape, de la première prise de contact jusqu'à la signature</li><li>Réactif, disponible, et transparent sur les prix comme sur les honoraires</li></ul>
-      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="/conseiller/">Mieux me connaître</a><a class="btn ghost" href="/contact/">Prendre rendez-vous</a></div>
-    </div>
+<section class="sec-alt"><div class="wrap">
+  <div class="sh"><div><span class="eyebrow">Ma méthode</span><h2>Vendre sereinement, en 4 étapes</h2><p class="muted">Vous savez à tout moment où en est votre vente : compte-rendu après chaque visite et point régulier.</p></div><a class="btn acc" href="/estimation/">Estimer mon bien</a></div>
+  <div class="steps">
+    <div class="reveal"><h3>Estimation</h3><p>Visite, étude des ventes récentes du quartier et avis de valeur écrit sous 48 h.</p></div>
+    <div class="reveal" style="--d:.08s"><h3>Mise en valeur</h3><p>Photos soignées, annonce claire, diffusion sur les principaux portails et auprès de mes acquéreurs.</p></div>
+    <div class="reveal" style="--d:.16s"><h3>Visites qualifiées</h3><p>Acheteurs sélectionnés, financement vérifié, compte-rendu après chaque visite.</p></div>
+    <div class="reveal" style="--d:.24s"><h3>Signature</h3><p>Négociation, compromis, suivi avec le notaire jusqu'à l'acte authentique.</p></div>
   </div>
-</section>
+</div></section>
 
-<section>
-  <div class="wrap">
-    <div class="sh"><div><span class="eyebrow">Ce que je fais pour vous</span><h2>Un conseiller, quatre façons de vous aider</h2></div></div>
-    <div class="grid g4">
-      <div class="feat reveal"><div class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></div><h3>Vente</h3><p>Estimation argumentée, mise en valeur, diffusion sur les grands portails, visites qualifiées et négociation.</p><a class="go" href="/vendre/">Vendre →</a></div>
-      <div class="feat reveal"><div class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div><h3>Recherche sur mesure</h3><p>Vous me décrivez le bien idéal : je sélectionne, visite en premier et négocie pour vous.</p><a class="go" href="/recherche-sur-mesure/">En savoir plus →</a></div>
-      <div class="feat reveal"><div class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg></div><h3>Investissement</h3><p>Immeubles de rapport, T2 étudiants ou saisonniers : rentabilité chiffrée avant chaque visite.</p><a class="go" href="/investir/">Investir →</a></div>
-      <div class="feat reveal"><div class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div><h3>Vente rapide</h3><p>Succession, mutation, bien à rénover : mise en relation avec des acquéreurs investisseurs.</p><a class="go" href="/vendre/#rapide">Vente rapide →</a></div>
-    </div>
+<section data-hide-empty><div class="wrap">
+  <div class="sh"><div><span class="eyebrow">Ils ont vendu avec moi</span><h2>Ventes récentes</h2></div><a class="btn ghost" href="/vendre/">Vendre à mon tour</a></div>
+  <div class="cards" data-annonces="vendus" data-limit="3"></div>
+</div></section>
+
+<section class="sec-alt" id="avis"><div class="wrap">
+  <div class="sh"><div><span class="eyebrow">Avis clients</span><h2>Ils m'ont fait confiance</h2><span class="ex-note">{{ico:help}} Exemples de mise en page : les vrais avis Google et Porteclés seront affichés ici.</span></div></div>
+  <div class="reviews">
+    <div class="rv reveal"><div class="who"><span class="a">MC</span><div><b>Marie C.</b><br><small>Vente · Cherbourg</small></div></div><span class="stars" aria-label="5 sur 5">★★★★★</span><p>« Vendu rapidement et au prix estimé. Très réactif, toujours disponible pour répondre à nos questions. »</p></div>
+    <div class="rv reveal" style="--d:.08s"><div class="who"><span class="a">TL</span><div><b>Thomas L.</b><br><small>Achat · Montebourg</small></div></div><span class="stars" aria-label="5 sur 5">★★★★★</span><p>« Un vrai accompagnement : il nous a aidés à négocier et a suivi le dossier jusqu'au notaire. »</p></div>
+    <div class="rv reveal" style="--d:.16s"><div class="who"><span class="a">SB</span><div><b>Sophie B.</b><br><small>Vente · Le Vast</small></div></div><span class="stars" aria-label="5 sur 5">★★★★★</span><p>« Des visites bien préparées et un suivi régulier. Je recommande sans hésiter. »</p></div>
   </div>
-</section>
+</div></section>
 
-<section class="sec-alt">
-  <div class="wrap">
-    <div class="sh"><div><span class="eyebrow">Vendre</span><h2>Vendre sereinement, en 4 étapes</h2><p class="muted">Vous savez à tout moment où en est votre vente : compte-rendu après chaque visite et point régulier.</p></div><a class="btn acc" href="/estimation/">Estimer mon bien</a></div>
-    <div class="steps">
-      <div class="reveal"><h3>Estimation</h3><p>Visite, étude des ventes récentes du quartier et avis de valeur écrit sous 48 h.</p></div>
-      <div class="reveal"><h3>Mise en valeur</h3><p>Photos soignées, annonce claire, diffusion sur les principaux portails et auprès de mes acquéreurs.</p></div>
-      <div class="reveal"><h3>Visites qualifiées</h3><p>Acheteurs sélectionnés, financement vérifié, compte-rendu après chaque visite.</p></div>
-      <div class="reveal"><h3>Signature</h3><p>Négociation, compromis, suivi avec le notaire jusqu'à l'acte authentique.</p></div>
-    </div>
+<section data-hide-empty><div class="wrap">
+  <div class="sh"><div><span class="eyebrow">À vendre en ce moment</span><h2>Les biens du moment</h2></div>
+    <div class="sh-acts"><div class="arrows"><button type="button" data-rail-prev="#rail-home" aria-label="Biens précédents">{{ico:left}}</button><button type="button" data-rail-next="#rail-home" aria-label="Biens suivants">{{ico:right}}</button></div><a class="btn ghost" href="/acheter/">Tous les biens</a></div></div>
+  <div class="rail" id="rail-home" data-annonces="dispo" data-limit="10"></div>
+</div></section>
+
+<section class="sec-alt"><div class="wrap minimap-wrap">
+  <div class="reveal">
+    <span class="eyebrow">Carte interactive</span>
+    <h2>Tous les biens, sur la carte du Cotentin</h2>
+    <p class="muted">Repérez en un coup d'œil où se trouvent les <b data-minimap-count>{{stat_dispo}}</b> biens à vendre, comparez les prix moyens au m² par commune et passez en vue satellite pour découvrir l'environnement.</p>
+    <a class="btn" href="/carte/">{{ico:map}} Ouvrir la carte</a>
   </div>
-</section>
+  <div class="minimap reveal" data-minimap aria-label="Aperçu de la carte des biens"></div>
+</div></section>
 
-<section data-hide-empty>
-  <div class="wrap">
-    <div class="sh"><div><span class="eyebrow">Ils ont vendu avec moi</span><h2>Ventes récentes</h2></div><a class="btn ghost" href="/vendre/">Vendre à mon tour</a></div>
-    <div class="cards" data-annonces="vendus" data-limit="3"></div>
+<section><div class="wrap">
+  <div class="sh"><div><span class="eyebrow">Les communes</span><h2>Le Nord-Cotentin, commune par commune</h2><p class="muted">Ambiance, atouts, prix indicatifs et biens disponibles dans chaque secteur.</p></div><a class="btn ghost" href="/secteurs/">Les 12 communes</a></div>
+  {{communes_grid_home}}
+</div></section>
+
+<section class="sec-alt"><div class="wrap agent">
+  <div class="portrait reveal">
+    <div class="ph"><img src="/assets/img/ismail-oujdi.webp" alt="Ismaïl Oujdi, conseiller immobilier à Cherbourg-en-Cotentin" width="480" height="600" loading="lazy"></div>
+    <div class="float f1"><span class="dot"></span><div><b>Disponible</b><small class="muted">7j/7, réponse rapide</small></div></div>
+    <div class="float f2">{{ico:grad}}<div><b>BTS Professions</b><small class="muted">immobilières</small></div></div>
   </div>
-</section>
-
-<section class="sec-alt">
-  <div class="wrap">
-    <div class="sh"><div><span class="eyebrow">Avis clients</span><h2>Ils m'ont fait confiance</h2><p class="muted">Exemples de mise en page : les vrais avis (Google, Porteclés) seront affichés ici.</p></div></div>
-    <div class="reviews">
-      <div class="rv reveal"><div class="who"><span class="a">MC</span><div><b>Marie C.</b><br><small>Vente · Cherbourg</small></div></div><span class="stars">★★★★★</span><p>« Vendu rapidement et au prix estimé. Très réactif, toujours disponible pour répondre à nos questions. »</p></div>
-      <div class="rv reveal"><div class="who"><span class="a">TL</span><div><b>Thomas L.</b><br><small>Achat · Montebourg</small></div></div><span class="stars">★★★★★</span><p>« Un vrai accompagnement : il nous a aidés à négocier et a suivi le dossier jusqu'au notaire. »</p></div>
-      <div class="rv reveal"><div class="who"><span class="a">SB</span><div><b>Sophie B.</b><br><small>Vente · Le Vast</small></div></div><span class="stars">★★★★★</span><p>« Des visites bien préparées et un suivi régulier. Je recommande sans hésiter. »</p></div>
-    </div>
+  <div class="reveal">
+    <span class="eyebrow">Votre conseiller</span>
+    <h2>Bonjour, je suis Ismaïl.</h2>
+    <p class="lead">Conseiller immobilier à Cherbourg-en-Cotentin, je mets à votre service plus de 5 ans d'expérience du marché local, acquise en agence puis en indépendant. Aujourd'hui, je vous accompagne au sein du réseau Les Porteclés.</p>
+    <ul class="checks"><li>Un accompagnement sur mesure, que vous soyez vendeur ou acquéreur</li><li>Présent à chaque étape, de la première prise de contact jusqu'à la signature</li><li>Réactif, disponible et transparent sur les prix comme sur les honoraires</li></ul>
+    <div class="acts"><a class="btn" href="/conseiller/">Mieux me connaître</a><a class="btn ghost" href="/contact/#rdv">{{ico:cal}} Prendre rendez-vous</a></div>
   </div>
-</section>
+</div></section>
 
-<section>
-  <div class="wrap">
-    <div class="sh"><div><span class="eyebrow">Secteurs</span><h2>Tout le Nord-Cotentin</h2></div><a class="btn ghost" href="/secteurs/">Voir les secteurs</a></div>
-    <div class="chips">
-      <a class="chip" href="/acheter/?q=Cherbourg">Cherbourg-en-Cotentin</a><a class="chip" href="/acheter/?q=Tourlaville">Tourlaville</a><a class="chip" href="/acheter/?q=La%20Glacerie">La Glacerie</a><a class="chip" href="/acheter/?q=Hague">La Hague</a><a class="chip" href="/acheter/?q=Pieux">Les Pieux</a><a class="chip" href="/acheter/?q=Rozel">Le Rozel</a><a class="chip" href="/acheter/?q=Valognes">Valognes</a><a class="chip" href="/acheter/?q=Montebourg">Montebourg</a><a class="chip" href="/acheter/?q=Vast">Le Vast</a><a class="chip" href="/acheter/?q=Barfleur">Val de Saire</a><a class="chip" href="/acheter/?q=Bricquebec">Bricquebec</a>
-    </div>
-  </div>
-</section>
-
-<section style="padding-top:0">
-  <div class="wrap"><div class="cta-band">
-    <div><h2>Combien vaut votre bien ?</h2><p>Une première fourchette en 1 minute, puis un avis de valeur précis, gratuit et sans engagement.</p></div>
-    <div class="acts"><a class="btn acc" href="/estimation/">Estimer gratuitement</a><a class="btn ghost" href="{{telHref}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg> {{tel}}</a></div>
-  </div></div>
-</section>
+<section><div class="wrap"><div class="cta-band reveal">
+  <div><h2>Combien vaut votre bien ?</h2><p>Une première fourchette en 1 minute, puis un avis de valeur précis, gratuit et sans engagement.</p></div>
+  <div class="acts"><a class="btn acc lg" href="/estimation/">Estimer gratuitement</a><a class="btn ghost lg" href="{{telHref}}">{{ico:phone}} {{tel}}</a></div>
+</div></div></section>
 
 <form name="contact" data-netlify="true" netlify-honeypot="bot-field" hidden>
-  <input name="type"><input name="prenom"><input name="nom"><input name="email"><input name="telephone"><input name="budget"><input name="type_bien"><input name="secteurs"><input name="commune_bien"><input name="surface"><textarea name="message"></textarea><input name="annonce_ref"><input name="annonce_id"><input name="bot-field">
+  <input name="type"><input name="kind"><input name="prenom"><input name="nom"><input name="email"><input name="telephone"><input name="budget"><input name="type_bien"><input name="secteurs"><input name="commune_bien"><input name="surface"><textarea name="message"></textarea><input name="annonce_ref"><input name="annonce_id"><input name="adresse"><input name="rdv_type"><input name="rdv_date"><input name="rdv_heure"><input name="rdv_duree"><input name="criteres"><input name="bot-field">
 </form>

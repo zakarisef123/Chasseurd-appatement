@@ -178,7 +178,6 @@
   "honoraires": "Honoraires : 15 000 € TTC à la charge de l'acquéreur, soit 5,66 % du prix hors honoraires (265 000 €).",
   "description": "Dans un environnement calme et verdoyant, découvrez cette magnifique maison située dans un véritable havre de paix, bénéficiant d'une vue exceptionnelle à 180° sur la vallée de Quincampoix.\n\nD'une belle superficie, cette maison offre des volumes généreux et une distribution idéale pour une famille :\n\n5 chambres 2 salles d'eau Grande terrasse dominant la vallée avec vue totalement dégagée Poêle à bois pour des soirées chaleureuses Panneaux solaires générant environ 2 300 € de revenus annuels\n\nLe sous-sol complet constitue un véritable atout avec une hauteur sous plafond de 3 mètres et une porte sectionnelle motorisée. Il permet d'accueillir facilement plusieurs véhicules, un camping-car, un van, un bateau ou encore un atelier.\n\nÀ l'extérieur, vous profiterez d'un vaste jardin arboré comprenant un espace potager ainsi que plusieurs arbres fruitiers, dont un kiwitier et un figuier.\n\nCette propriété séduira les amoureux de nature, d'espace et de tranquillité, tout en restant à proximité des commodités.",
   "photos": [
-   "/assets/biens/io-cherbourg-50130/01.webp",
    "/assets/biens/io-cherbourg-50130/02.webp",
    "/assets/biens/io-cherbourg-50130/03.webp",
    "/assets/biens/io-cherbourg-50130/04.webp",
@@ -188,7 +187,8 @@
    "/assets/biens/io-cherbourg-50130/08.webp",
    "/assets/biens/io-cherbourg-50130/09.webp",
    "/assets/biens/io-cherbourg-50130/10.webp",
-   "/assets/biens/io-cherbourg-50130/11.webp"
+   "/assets/biens/io-cherbourg-50130/11.webp",
+   "/assets/biens/io-cherbourg-50130/01.webp"
   ],
   "dpe": "C",
   "consoEnergie": "151",

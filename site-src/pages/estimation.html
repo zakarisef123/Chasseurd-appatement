@@ -1,13 +1,13 @@
-<!--{"title":"Estimation immobilière gratuite à Cherbourg-en-Cotentin et dans le Cotentin | Ismaïl Oujdi","desc":"Estimez votre maison ou appartement dans le Cotentin : fourchette indicative en 1 minute, puis avis de valeur écrit, gratuit et sans engagement, sous 48 h.","nav":"vendre"}-->
-<section class="phero" style="padding:0">
+<!--{"title":"Estimation immobilière gratuite à Cherbourg-en-Cotentin et dans le Cotentin | Ismaïl Oujdi","desc":"Estimez votre maison ou appartement dans le Cotentin : fourchette indicative en 1 minute, puis avis de valeur écrit, gratuit et sans engagement, sous 48 h.","nav":"estimer"}-->
+<section class="phero">
   <div class="wrap est-wrap">
     <div>
-      <div class="crumbs"><a href="/">Accueil</a> › <a href="/vendre/">Vendre</a> › Estimation</div>
+      <nav class="crumbs" aria-label="Fil d'Ariane"><a href="/">Accueil</a><span aria-hidden="true">/</span><a href="/vendre/">Vendre</a><span aria-hidden="true">/</span><span>Estimation</span></nav>
       <span class="pill">Gratuit · Sans engagement</span>
-      <h1 style="margin-top:.4em">Combien vaut <span style="color:var(--brand)">votre bien</span> aujourd'hui ?</h1>
+      <h1 style="margin-top:.4em">Combien vaut <span style="color:var(--acc)">votre bien</span> aujourd'hui ?</h1>
       <p class="lead">Obtenez une première fourchette en 1 minute. Ensuite, je viens voir votre bien et vous remets un <b>avis de valeur écrit sous 48 h</b>, appuyé sur les ventes réelles de votre quartier.</p>
       <ul class="checks" style="margin-top:20px"><li>Analyse des ventes comparables (données publiques DVF et ventes du réseau)</li><li>Prise en compte de l'état, de l'exposition, des travaux et du DPE</li><li>Conseils concrets pour vendre au meilleur prix</li><li>Aucune obligation de signer un mandat ensuite</li></ul>
-      <div class="hero-trust" style="color:var(--muted)"><div><b style="color:var(--ink)">1 min</b>fourchette en ligne</div><div><b style="color:var(--ink)">48 h</b>avis de valeur écrit</div><div><b style="color:var(--ink)">0 €</b>sans engagement</div></div>
+      <div class="stats three" style="margin-top:26px"><div><b>1 min</b><span>fourchette en ligne</span></div><div><b>48 h</b><span>avis de valeur écrit</span></div><div><b>0 €</b><span>sans engagement</span></div></div>
     </div>
     <div class="est" id="estimator">
       <div class="prog"><i></i><i></i><i></i><i></i></div>
@@ -24,15 +24,20 @@
         <div class="range-out" id="e-range">—</div><small class="muted" id="e-m2"></small>
         <div class="gauge"><span></span></div><div class="glab"><span>Bas</span><span>Médian</span><span>Haut</span></div></div>
         <div class="note"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg> Fourchette statistique calculée à partir de prix au m² moyens. Seul l'avis de valeur après visite tient compte de votre bien réel.</div>
-        <form class="form" data-lead>
+        <div class="est-next">
+          <h4>Pour un prix précis, je viens voir votre bien</h4>
+          <div data-booking data-types="estimation" data-type="estimation" data-from-estimator data-compact></div>
+          <details class="est-call"><summary>Je préfère être rappelé</summary>
+          <form class="form" data-lead>
           <input type="hidden" name="type" value="vendeur"><input type="hidden" name="type_bien"><input type="hidden" name="commune_bien"><input type="hidden" name="surface"><input type="hidden" name="message"><p hidden><input name="bot-field"></p>
-          <div class="two"><input name="prenom" required placeholder="Prénom" autocomplete="given-name"><input name="telephone" type="tel" required placeholder="Téléphone" autocomplete="tel"></div>
-          <input name="email" type="email" placeholder="E-mail (pour recevoir l'avis écrit)" autocomplete="email">
-          <button class="btn acc block" type="submit">Recevoir mon avis de valeur précis</button>
+          <div class="two"><input name="prenom" required placeholder="Prénom" autocomplete="given-name" aria-label="Prénom"><input name="telephone" type="tel" required placeholder="Téléphone" autocomplete="tel" aria-label="Téléphone"></div>
+          <input name="email" type="email" placeholder="E-mail (pour recevoir l'avis écrit)" autocomplete="email" aria-label="E-mail">
+          <button class="btn ghost block" type="submit">Être rappelé</button>
           <p class="consent">Gratuit et sans engagement. Vos données servent uniquement à traiter votre demande.</p>
           <div class="form-ok">Merci ! Je vous rappelle sous 24 h pour convenir d'une visite.</div>
-        </form></div>
-      <div class="stepnav"><button type="button" class="btn ghost" id="e-prev">← Retour</button><button type="button" class="btn" id="e-next">Continuer →</button></div>
+          </form></details>
+        </div></div>
+      <div class="stepnav"><button type="button" class="btn ghost" id="e-prev">{{ico:left}} Retour</button><button type="button" class="btn" id="e-next">Continuer {{ico:right}}</button></div>
     </div>
   </div>
 </section>
@@ -42,7 +47,7 @@
     <div class="sh"><div><span class="eyebrow">En ligne ou après visite ?</span><h2>Deux niveaux d'estimation</h2></div></div>
     <div class="vs">
       <div class="card"><h3>Fourchette en ligne</h3><p class="muted">Immédiate, utile pour se situer.</p><ul class="checks"><li>Résultat en 1 minute</li><li>Basée sur les prix moyens du secteur</li><li class="x">Ne voit ni l'état réel, ni l'exposition, ni les travaux</li><li class="x">Marge d'erreur importante</li></ul></div>
-      <div class="card hl"><span class="tag">Recommandé</span><h3>Avis de valeur après visite</h3><p class="muted">Gratuit, écrit, argumenté.</p><ul class="checks"><li>Visite de votre bien par votre conseiller</li><li>Comparaison avec les ventes récentes du quartier</li><li>Prix de mise en vente conseillé et stratégie</li><li>Remis sous 48 h, sans engagement</li></ul><a class="btn acc" href="/contact/?sujet=estimation">Demander une visite d'estimation</a></div>
+      <div class="card hl"><span class="tag">Recommandé</span><h3>Avis de valeur après visite</h3><p class="muted">Gratuit, écrit, argumenté.</p><ul class="checks"><li>Visite de votre bien par votre conseiller</li><li>Comparaison avec les ventes récentes du quartier</li><li>Prix de mise en vente conseillé et stratégie</li><li>Remis sous 48 h, sans engagement</li></ul><a class="btn acc" href="/contact/?sujet=estimation#rdv">Réserver une visite d'estimation</a></div>
     </div>
   </div>
 </section>

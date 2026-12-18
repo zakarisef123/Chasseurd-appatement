@@ -33,7 +33,10 @@ const VENTE_STATUTS = ['Compromis à signer', 'Compromis signé', 'Délai de ré
 const FINANCEMENTS = ['', 'Comptant', 'Accord de principe bancaire', 'Prêt à obtenir', 'Vente préalable à réaliser', 'Non vérifié'];
 const DPE = ['', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'Non soumis'];
 const OP_STATUTS = ['Étude', 'Offre', 'Compromis', 'Acquis', 'Travaux', 'En vente', 'Sous compromis revente', 'Vendu', 'Abandonné'];
-const TASK_TYPES = ['Appel', 'Visite', 'Estimation', 'RDV vendeur', 'RDV acquéreur', 'Relance', 'Compte-rendu vendeur', 'Signature', 'Administratif'];
+const TASK_TYPES = ['Appel', 'Visite', 'Estimation', 'RDV vendeur', 'RDV acquéreur', 'Relance', 'Compte-rendu vendeur', 'Signature', 'Administratif', 'Indisponible'];
+/* Rendez-vous en ligne : horaires proposés sur le site (mêmes valeurs par défaut que netlify/rdv.cjs) */
+const DISPO_DEFAUT = () => ({ actif: true, jours: { 1: [['09:00', '12:00'], ['14:00', '19:00']], 2: [['09:00', '12:00'], ['14:00', '19:00']], 3: [['09:00', '12:00'], ['14:00', '19:00']], 4: [['09:00', '12:00'], ['14:00', '19:00']], 5: [['09:00', '12:00'], ['14:00', '19:00']], 6: [['09:00', '12:00']] },
+  types: { estimation: { actif: true, duree: 60 }, visite: { actif: true, duree: 45 }, appel: { actif: true, duree: 30 } }, delaiMin: 24, horizon: 21, pas: 30, pause: 15, feries: true });
 const INTER_TYPES = ['Appel', 'E-mail', 'SMS', 'WhatsApp', 'RDV', 'Visite', 'Note'];
 const FACT_STATUTS = ['Brouillon', 'Envoyée', 'Payée', 'Annulée'];
 const DOCS_VENTE = ['Titre de propriété', 'Pièce d\'identité vendeur(s)', 'DPE', 'Diagnostics complets (DDT)', 'État des risques (ERP)', 'Taxe foncière', 'Plans / Carrez', 'Règlement de copro + 3 PV d\'AG', 'Pré-état daté / état daté', 'Assainissement', 'Attestation de financement acquéreur', 'Offre de prêt'];
@@ -46,7 +49,7 @@ function emptyDb() {
   const d = { v: 2 }; COLS.forEach(c => d[c] = []);
   d.settings = { societe: 'Ismaïl Oujdi Immobilier', nom: 'Ismaïl Oujdi', adresse: 'Cherbourg-en-Cotentin (50100)', tel: '06 21 13 68 32', email: 'ismail.oujdi@immobilier.email',
     statut: 'Agent commercial indépendant (EI)', rsac: '878 351 204 — RSAC de Cherbourg', reseau: 'SAS Immobilier Email — réseau Les Porteclés', siret: '', carteT: '', rcp: '', garantie: '',
-    pctHono: 5, minHono: 5000, tauxReversion: 70, tvaAgent: 0, dureeMandat: 3, crJours: 15, tauxNotaireMdB: 3, objectifMandats: 3, objectifCA: 60000, pin: '' };
+    pctHono: 5, minHono: 5000, tauxReversion: 70, tvaAgent: 0, dureeMandat: 3, crJours: 15, tauxNotaireMdB: 3, objectifMandats: 3, objectifCA: 60000, pin: '', dispo: DISPO_DEFAUT() };
   return d;
 }
 /* Deux modes : "server" (node server.js : base partagée, annonces publiées en ligne, demandes web en direct)
@@ -58,6 +61,8 @@ function normalize() {
   if (!db.v) migrateV1();
   for (const k in base) if (!db[k]) db[k] = base[k];
   db.settings = { ...base.settings, ...db.settings };
+  const dd = DISPO_DEFAUT(), ds = db.settings.dispo = { ...dd, ...(db.settings.dispo || {}) };
+  ds.jours = ds.jours && typeof ds.jours === 'object' ? ds.jours : dd.jours; ds.types = { ...dd.types, ...(ds.types || {}) };
   if (db.settings.societe === 'Cotentin Chasse Immo') db.settings.societe = base.settings.societe;
 }
 /* Ancienne version (chasseur / marchand) : les mandats de recherche deviennent des recherches acquéreurs, les étapes des biens sont converties. */
@@ -77,8 +82,8 @@ async function loadServer() {
   await refreshInbox();
 }
 async function refreshInbox() {
-  if (MODE !== 'server') return;
-  try { const r = await fetch('/api/inbox'); if (r.status === 401) return sessionExpired(); if (r.ok) serverInbox = await r.json(); updateCounts(); } catch (_) {}
+  if (MODE === 'server') try { const r = await fetch('/api/inbox'); if (r.status === 401) return sessionExpired(); if (r.ok) serverInbox = await r.json(); updateCounts(); } catch (_) {}
+  await autoInbox();
 }
 function save() {
   if (MODE === 'local') { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { alert('Stockage du navigateur plein : exportez une sauvegarde et passez en mode serveur.'); } }
@@ -170,7 +175,8 @@ function matches(r, b) {
   if (r.budgetMax) { if (prix > num(r.budgetMax) * 1.08) return null; score += 30; why.push('budget'); }
   if (r.typeBien && r.typeBien !== 'Indifférent') { if (b.type !== r.typeBien) return null; score += 20; why.push('type'); }
   const secteurs = (r.secteurs || '').toLowerCase().split(/[,;]/).map(s => s.trim()).filter(Boolean);
-  if (secteurs.length) { if (!secteurs.some(s => (b.commune || '').toLowerCase().includes(s) || s.includes((b.commune || '~').toLowerCase()))) return null; score += 25; why.push('secteur'); }
+  const loc = [b.commune, b.quartier].filter(Boolean).map(x => x.toLowerCase());
+  if (secteurs.length) { if (!secteurs.some(s => loc.some(x => x.includes(s) || s.includes(x)))) return null; score += 25; why.push('secteur'); }
   if (r.surfaceMin) { if (b.surface && num(b.surface) < num(r.surfaceMin)) return null; score += 15; why.push('surface'); }
   if (r.piecesMin) { if (b.pieces && num(b.pieces) < num(r.piecesMin)) return null; score += 10; why.push('pièces'); }
   return { score: Math.min(100, score || 50), why };
@@ -483,7 +489,7 @@ const ENT = {
     fields: [
       { k: 'titre', l: 'Titre', full: true }, { k: 'type', l: 'Type', t: 'select', o: TASK_TYPES },
       { k: 'fait', l: 'Statut', t: 'select', o: ['À faire', 'Fait'] },
-      { k: 'date', l: 'Date', t: 'date' }, { k: 'heure', l: 'Heure', t: 'time' },
+      { k: 'date', l: 'Date', t: 'date' }, { k: 'heure', l: 'Heure', t: 'time' }, { k: 'duree', l: 'Durée (minutes)', t: 'number', ph: 'ex. 45' },
       { k: 'contactId', l: 'Contact', ...ref('contacts') }, { k: 'bienId', l: 'Bien', ...ref('biens') },
       { k: 'mandatId', l: 'Mandat', ...ref('mandats') }, { k: 'venteId', l: 'Dossier de vente', ...ref('ventes') },
       { k: 'lieu', l: 'Lieu', full: true }, { k: 'notes', l: 'Notes', t: 'textarea', full: true }
@@ -622,13 +628,13 @@ function drawCalendar(el, r, st, redraw) {
   for (let i = 0; i < 42; i++) {
     const d = new Date(start); d.setDate(start.getDate() + i); const ds = d.toLocaleDateString('sv-SE');
     const evs = r.filter(t => t.date === ds).sort((a, b) => (a.heure || '').localeCompare(b.heure || ''));
-    cells += `<div class="d ${d.getMonth() !== m - 1 ? 'out' : ''} ${ds === today() ? 'today' : ''}" data-d="${ds}"><span class="n">${d.getDate()}</span>${evs.map(t => `<span class="ev ${t.fait === 'Fait' ? 'done' : ''}" data-id="${t.id}" title="${esc(t.titre)}">${esc(t.heure || '')} ${esc(t.titre)}</span>`).join('')}</div>`;
+    cells += `<div class="d ${d.getMonth() !== m - 1 ? 'out' : ''} ${ds === today() ? 'today' : ''}" data-d="${ds}"><span class="n">${d.getDate()}</span>${evs.map(t => `<span class="ev ${t.fait === 'Fait' ? 'done' : ''} ${t.type === 'Indisponible' ? 'off' : ''} ${t.webId ? 'web' : ''}" data-id="${t.id}" title="${esc((t.heure ? t.heure + (t.duree ? '–' + endTime(t.heure, t.duree) : '') + ' ' : '') + t.titre)}${t.webId ? ' (réservé sur le site)' : ''}">${esc(t.heure || '')} ${esc(t.titre)}</span>`).join('')}</div>`;
   }
   const upcoming = r.filter(t => t.fait !== 'Fait').sort((a, b) => (a.date + (a.heure || '')).localeCompare(b.date + (b.heure || ''))).slice(0, 12);
   el.innerHTML = `<div class="grid" style="grid-template-columns:1fr 300px;align-items:start"><div>
     <div class="toolbar"><button class="btn sm" data-m="-1">‹</button><b style="min-width:150px;text-align:center;text-transform:capitalize">${label}</b><button class="btn sm" data-m="1">›</button><button class="btn sm" data-m="0">Aujourd'hui</button></div>
     <div class="cal">${['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map(d => `<div class="h">${d}</div>`).join('')}${cells}</div></div>
-    <div class="panel"><h2>À venir</h2><ul class="list">${upcoming.map(t => `<li data-id="${t.id}" style="cursor:pointer"><div class="grow"><b>${esc(t.titre)}</b><br><small class="${t.date < today() ? 'late' : ''}">${fdate(t.date)} ${esc(t.heure || '')} · ${esc(t.type)}</small></div></li>`).join('') || '<li class="muted">Rien de prévu.</li>'}</ul></div></div>`;
+    <div class="panel"><h2>À venir</h2><ul class="list">${upcoming.map(t => `<li data-id="${t.id}" style="cursor:pointer"><div class="grow"><b>${esc(t.titre)}</b><br><small class="${t.date < today() ? 'late' : ''}">${fdate(t.date)} ${esc(t.heure || '')}${t.heure && t.duree ? '–' + endTime(t.heure, t.duree) : ''} · ${esc(t.type)}</small>${t.webId ? ' <span class="pill blue">Réservé sur le site</span>' : ''}</div></li>`).join('') || '<li class="muted">Rien de prévu.</li>'}</ul></div></div>`;
   $$('[data-m]', el).forEach(b => b.onclick = () => { const k = +b.dataset.m; if (!k) st.month = today().slice(0, 7); else { const d = new Date(y, m - 1 + k, 1); st.month = d.toLocaleDateString('sv-SE').slice(0, 7); } redraw(); });
   $$('.d', el).forEach(d => d.onclick = e => { if (e.target.closest('.ev')) return; openForm('taches', null, { date: d.dataset.d }); });
   $$('.ev,[data-id]', el).forEach(x => x.onclick = e => { e.stopPropagation(); openForm('taches', byId('taches', x.dataset.id)); });
@@ -732,14 +738,34 @@ function renderTimeline(el, c) {
 /* ---------- Rapprochements ---------- */
 function renderMatching(el, r) {
   const list = db.biens.map(b => ({ b, x: matches(r, b) })).filter(x => x.x).sort((a, c) => c.x.score - a.x.score);
-  const c = byId('contacts', r.contactId);
-  el.innerHTML = `<p class="muted">Critères : ${esc(r.typeBien || '')} · ≤ ${eur(r.budgetMax)} · ${esc(r.secteurs || 'tous secteurs')} · ≥ ${r.surfaceMin || 0} m² · ≥ ${r.piecesMin || 0} p.</p>` +
-    (list.length ? `<ul class="list">${list.map(x => `<li><div class="grow"><b>${esc(LABEL.biens(x.b))}</b><br><small>${esc(x.b.commune || '')} · ${x.b.surface || '?'} m² · ${eur(x.b.prix)} · ${esc(x.b.etape)}</small></div>
-      <span class="pill green">${x.x.score} %</span><button class="btn sm" data-propose="${x.b.id}">Proposer</button><button class="btn sm" data-visit="${x.b.id}">+ Visite</button><button class="btn sm" data-open="biens:${x.b.id}">Ouvrir</button></li>`).join('')}</ul>` : '<p>Aucun bien du portefeuille ne correspond pour l\'instant. Pensez à la prospection ciblée sur ses secteurs.</p>');
+  const c = byId('contacts', r.contactId) || {}, sent = new Set(r.envoyes || []);
+  el.innerHTML = `<p class="muted">Critères : ${esc(r.typeBien || '')} · ${r.budgetMin ? eur(r.budgetMin) + ' à ' : '≤ '}${eur(r.budgetMax)} · ${esc(r.secteurs || 'tous secteurs')} · ≥ ${r.surfaceMin || 0} m² · ≥ ${r.piecesMin || 0} p.${r.criteres ? '<br>' + esc(r.criteres).replace(/\n/g, ' · ') : ''}</p>` +
+    (list.length ? `<div class="toolbar" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><b>Envoyer une sélection à ${esc(cName(c) || 'l\'acquéreur')}</b><div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn sm primary" data-send="mail">Par e-mail</button><button class="btn sm" data-send="sms">SMS</button><button class="btn sm" data-send="wa">WhatsApp</button><button class="btn sm" data-send="copy">Copier le message</button></div></div>
+      <ul class="list">${list.map(x => `<li><input type="checkbox" data-pick="${x.b.id}" ${!sent.has(x.b.id) ? 'checked' : ''} aria-label="Inclure dans la sélection"><div class="grow"><b>${esc(LABEL.biens(x.b))}</b>${sent.has(x.b.id) ? ' <span class="pill">déjà envoyé</span>' : ''}${x.b.publie === 'Oui' ? '' : ' <span class="pill amber">pas en ligne</span>'}<br><small>${esc(x.b.commune || '')} · ${x.b.surface || '?'} m² · ${eur(x.b.prix)} · ${esc(x.b.etape)}</small></div>
+      <span class="pill green">${x.x.score} %</span><button class="btn sm" data-propose="${x.b.id}">Proposer</button><button class="btn sm" data-visit="${x.b.id}">+ Visite</button><button class="btn sm" data-open="biens:${x.b.id}">Ouvrir</button></li>`).join('')}</ul>
+      ${r.dernierEnvoi ? `<p class="muted small">Dernière sélection envoyée le ${fdate(r.dernierEnvoi)}.</p>` : ''}` : '<p>Aucun bien du portefeuille ne correspond pour l\'instant. Pensez à la prospection ciblée sur ses secteurs.</p>');
   $$('[data-propose]', el).forEach(bt => bt.onclick = () => { const b = byId('biens', bt.dataset.propose); log(r.contactId, 'Note', 'Bien proposé : ' + LABEL.biens(b));
-    const txt = `Bonjour ${c?.prenom || ''},\n\nUn bien correspond à votre recherche : ${LABEL.biens(b)} à ${b.commune || ''}, ${b.surface || '?'} m², ${eur(b.prix)}.\n${b.publie === 'Oui' ? siteUrl(b) + '\n' : ''}\nSouhaitez-vous le visiter ?\n\n${db.settings.nom}\n${db.settings.tel}`;
+    const txt = `Bonjour ${c.prenom || ''},\n\nUn bien correspond à votre recherche : ${LABEL.biens(b)} à ${b.commune || ''}, ${b.surface || '?'} m², ${eur(b.prix)}.\n${b.publie === 'Oui' ? siteUrl(b) + '\n' : ''}\nSouhaitez-vous le visiter ?\n\n${db.settings.nom}\n${db.settings.tel}`;
     navigator.clipboard?.writeText(txt).catch(() => {}); save(); toast('Proposition notée — message copié (SMS / e-mail)'); });
   $$('[data-visit]', el).forEach(bt => bt.onclick = () => openForm('visites', null, { bienId: bt.dataset.visit, acquereurId: r.contactId, date: addDays(today(), 1) }));
+  const pick = () => $$('[data-pick]:checked', el).map(i => byId('biens', i.dataset.pick)).filter(Boolean);
+  const msg = bs => `Bonjour ${c.prenom || ''},\n\n${bs.length > 1 ? `Voici ${bs.length} biens qui correspondent` : 'Voici un bien qui correspond'} à votre recherche :\n\n` +
+    bs.map(b => `- ${b.annonceTitre || LABEL.biens(b)} (${b.quartier || b.commune || ''}) : ${eur(b.prixVente || b.prix)}${b.surface ? ', ' + b.surface + ' m²' : ''}${b.publie === 'Oui' ? '\n  ' + siteUrl(b) : ''}`).join('\n') +
+    `\n\nJe peux organiser les visites quand vous le souhaitez.\n\n${db.settings.nom}\n${db.settings.tel}`;
+  $$('[data-send]', el).forEach(bt => bt.onclick = () => {
+    const bs = pick(), how = bt.dataset.send, tel = String(c.telephone || '').replace(/\D/g, '');
+    if (!bs.length) return toast('Cochez au moins un bien');
+    const txt = msg(bs);
+    if (how === 'mail') { if (!c.email) return toast('Aucun e-mail sur la fiche du contact'); location.href = `mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent(`Votre recherche : ${bs.length} bien${bs.length > 1 ? 's' : ''} pour vous`)}&body=${encodeURIComponent(txt)}`; }
+    else if (how === 'sms') { if (!tel) return toast('Aucun téléphone sur la fiche du contact'); location.href = `sms:${tel}?&body=${encodeURIComponent(txt)}`; }
+    else if (how === 'wa') { if (!tel) return toast('Aucun téléphone sur la fiche du contact'); window.open(`https://wa.me/${tel.replace(/^0/, '33')}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener'); }
+    else navigator.clipboard?.writeText(txt).catch(() => {});
+    r.envoyes = [...new Set([...(r.envoyes || []), ...bs.map(b => b.id)])]; r.dernierEnvoi = today();
+    log(r.contactId, { mail: 'E-mail', sms: 'SMS', wa: 'WhatsApp' }[how] || 'Note', `Sélection envoyée (${bs.length} bien${bs.length > 1 ? 's' : ''}) : ${bs.map(b => b.ref || LABEL.biens(b)).join(', ')}`);
+    db.taches.filter(t => t.rechercheId === r.id && t.fait !== 'Fait' && /^Envoyer une sélection/.test(t.titre || '')).forEach(t => t.fait = 'Fait');
+    save(); toast(how === 'copy' ? 'Message copié, envoi noté dans l\'historique' : 'Sélection notée dans l\'historique du contact'); renderMatching(el, r);
+  });
 }
 function renderBuyersFor(el, b) {
   const list = db.recherches.filter(r => r.statut === 'Active').map(r => ({ r, x: matches(r, b) })).filter(x => x.x).sort((a, c) => c.x.score - a.x.score);
@@ -840,7 +866,7 @@ async function removeInbox(i) {
   else { all.splice(i, 1); localStorage.setItem('cci_inbox', JSON.stringify(all)); }
   updateCounts();
 }
-const leadKind = l => l.type === 'vendeur' ? (/estimation/i.test(l.message || '') ? 'Estimation en ligne' : 'Vendeur') : l.annonce_id || l.annonce_ref ? (/visite/i.test(l.message || '') ? 'Demande de visite' : 'Question sur un bien') : l.type === 'investisseur' ? 'Investisseur' : /alerte/i.test(l.message || '') ? 'Alerte e-mail' : 'Acquéreur';
+const leadKind = l => l.kind === 'rdv' ? ({ estimation: 'RDV estimation', visite: 'RDV visite', appel: 'RDV appel' }[l.rdv_type] || 'Rendez-vous') : l.kind === 'alerte' ? 'Alerte e-mail' : l.type === 'vendeur' ? (/estimation/i.test(l.message || '') ? 'Estimation en ligne' : 'Vendeur') : l.annonce_id || l.annonce_ref ? (/visite/i.test(l.message || '') ? 'Demande de visite' : 'Question sur un bien') : l.type === 'investisseur' ? 'Investisseur' : /alerte/i.test(l.message || '') ? 'Alerte e-mail' : 'Acquéreur';
 async function renderInbox(v) {
   await refreshInbox();
   const list = inbox();
@@ -872,7 +898,84 @@ async function renderInbox(v) {
   $$('[data-rm]', v).forEach(b => b.onclick = async () => { if (!confirm('Supprimer cette demande ?')) return; await removeInbox(+b.dataset.rm); renderInbox(v); });
   $('#manual', v).onclick = () => openForm('contacts', null, { source: 'Site web' });
 }
+/* ---------- Rendez-vous et alertes pris sur le site ----------
+   Ajoutés automatiquement à l'agenda (tâche + estimation ou visite) et aux acquéreurs (recherche active),
+   une seule fois grâce à l'identifiant de la demande (webId). */
+const RDV_LABEL = { estimation: 'Estimation', visite: 'Visite', appel: 'Appel' };
+const endTime = (h, d) => { const [a, b] = String(h || '').split(':').map(Number); if (Number.isNaN(a) || !num(d)) return ''; const t = a * 60 + (b || 0) + num(d); return String(Math.floor(t / 60) % 24).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+function findContact(l) {
+  const tel = String(l.telephone || '').replace(/\D/g, ''), em = String(l.email || '').toLowerCase();
+  return db.contacts.find(x => (em && (x.email || '').toLowerCase() === em) || (tel.length >= 9 && x.telephone && x.telephone.replace(/\D/g, '').slice(-9) === tel.slice(-9)));
+}
+function contactFor(l, type) {
+  let c = findContact(l);
+  if (!c) { c = { id: uid(), created: new Date().toISOString(), type, statut: 'Nouveau', source: 'Site web', prenom: l.prenom || '', nom: l.nom || '', email: l.email || '', telephone: l.telephone || '', adresse: l.adresse || '', rgpd: 'Oui',
+    projet: type === 'Investisseur' ? 'Investissement locatif' : type === 'Acquéreur' ? 'Résidence principale' : '', budget: num(String(l.budget || '').replace(/\s/g, '')) || '' }; db.contacts.push(c); }
+  else ['prenom', 'nom', 'email', 'telephone', 'adresse'].forEach(k => { if (!c[k] && l[k]) c[k] = l[k]; });
+  return c;
+}
+function importRdv(l) {
+  if (db.taches.some(t => t.webId === l.id)) return false;
+  const now = new Date().toISOString(), kind = l.rdv_type;
+  const type = kind === 'estimation' || l.type === 'vendeur' ? 'Vendeur' : l.type === 'investisseur' ? 'Investisseur' : 'Acquéreur';
+  const c = contactFor(l, type); if (!['Client', 'En cours'].includes(c.statut)) c.statut = 'RDV fixé';
+  const bien = (l.annonce_id && byId('biens', l.annonce_id)) || (l.annonce_ref && db.biens.find(x => x.ref === l.annonce_ref)) || null;
+  const t = { id: uid(), created: now, webId: l.id, fait: 'À faire', date: l.rdv_date, heure: l.rdv_heure, duree: num(l.rdv_duree) || { estimation: 60, visite: 45, appel: 30 }[kind] || 45, contactId: c.id, notes: l.message || '' };
+  if (kind === 'estimation') {
+    const e = { id: uid(), created: now, ...ENT.estimations.defaults(), statut: 'RDV fixé', webId: l.id, contactId: c.id, dateRdv: l.rdv_date, heure: l.rdv_heure, adresse: l.adresse || '',
+      type: TYPES_BIEN.includes(l.type_bien) ? l.type_bien : 'Maison', commune: l.commune_bien || ENT.estimations.defaults().commune, surface: l.surface || '',
+      titre: `${l.type_bien || 'Bien'} — ${l.commune_bien || l.adresse || 'adresse à préciser'} (${cName(c)})`, notes: (l.message || '') + (l.estimation_basse ? `\nFourchette vue en ligne : ${eur(l.estimation_basse)} – ${eur(l.estimation_haute)}` : '') };
+    db.estimations.push(e);
+    Object.assign(t, { titre: `Estimation — ${cName(c)}`, type: 'Estimation', estimationId: e.id, lieu: [l.adresse, l.commune_bien].filter(Boolean).join(', ') });
+  } else if (kind === 'visite') {
+    db.visites.push({ id: uid(), created: now, ...ENT.visites.defaults(), webId: l.id, statut: 'Planifiée', bienId: bien ? bien.id : '', acquereurId: c.id, date: l.rdv_date, heure: l.rdv_heure });
+    Object.assign(t, { titre: `Visite — ${bien ? LABEL.biens(bien) : 'bien ' + (l.annonce_ref || '')} — ${cName(c)}`, type: 'Visite', bienId: bien ? bien.id : '', lieu: bien ? [bien.adresse, bien.commune].filter(Boolean).join(', ') : '' });
+  } else Object.assign(t, { titre: `Appel — ${cName(c)}`, type: 'Appel', lieu: l.telephone ? 'Tél. ' + l.telephone : '' });
+  db.taches.push(t);
+  log(c.id, 'RDV', `Rendez-vous réservé sur le site : ${RDV_LABEL[kind] || 'RDV'} le ${fdate(l.rdv_date)} à ${String(l.rdv_heure).replace(':', 'h')}${bien ? ' — ' + LABEL.biens(bien) : ''}`);
+  return true;
+}
+const ALERT_TAGS = { jardin: 'Jardin ou extérieur', garage: 'Garage ou stationnement', mer: 'Proche de la mer', pp: 'Plain-pied', invest: 'Potentiel locatif', '3ch': '3 chambres et plus' };
+function importAlerte(l) {
+  if (db.recherches.some(r => r.webId === l.id)) return false;
+  let k = {}; try { k = JSON.parse(l.criteres || '{}') || {}; } catch (_) {}
+  const now = new Date().toISOString(), c = contactFor(l, l.type === 'investisseur' ? 'Investisseur' : 'Acquéreur');
+  const communes = Array.isArray(k.communes) && k.communes.length ? k.communes : String(l.secteurs || '').split(/[,;]/).map(x => x.trim()).filter(Boolean);
+  const typ = k.type || l.type_bien;
+  const r = { id: uid(), created: now, ...ENT.recherches.defaults(), webId: l.id, alerte: 'Oui', contactId: c.id, titre: `Alerte e-mail — ${cName(c) !== '(sans nom)' ? cName(c) : l.email}`,
+    typeBien: TYPES_BIEN.includes(typ) ? typ : 'Indifférent', budgetMin: num(k.budgetMin) || '', budgetMax: num(k.budgetMax) || num(l.budget) || '', surfaceMin: num(k.surfaceMin) || '', piecesMin: num(k.piecesMin) || '',
+    secteurs: communes.join(', '), criteres: [k.chambresMin ? k.chambresMin + ' chambres minimum' : '', ...(k.tags || []).map(t => ALERT_TAGS[t] || t), k.texte ? `Recherche saisie : « ${k.texte} »` : ''].filter(Boolean).join('\n'),
+    notes: (l.message || '') + (l.annonce_id ? `\nCréée depuis l'annonce ${l.annonce_ref || l.annonce_id}.` : '') };
+  db.recherches.push(r);
+  const n = db.biens.filter(b => matches(r, b)).length;
+  db.taches.push({ id: uid(), created: now, webId: l.id, titre: `Envoyer une sélection à ${cName(c) !== '(sans nom)' ? cName(c) : l.email}${n ? ` (${n} bien${n > 1 ? 's' : ''} compatible${n > 1 ? 's' : ''})` : ''}`, type: 'Relance', fait: 'À faire', date: today(), contactId: c.id, rechercheId: r.id });
+  log(c.id, 'Note', 'Alerte e-mail créée sur le site : ' + (l.message || ''));
+  return true;
+}
+let autoBusy = false;
+async function flushServer() { clearTimeout(saveTimer); for (let i = 0; i < 40; i++) { if (!saving) { await pushServer(); if (!dirty) return true; } await new Promise(r => setTimeout(r, 300)); } return false; }
+async function autoInbox() {
+  if (autoBusy || !db) return 0; autoBusy = true;
+  try {
+    const all = inbox(), done = []; let n = 0;
+    for (const l of all) {
+      if (l.kind === 'rdv' && l.rdv_date && l.rdv_heure) { if (importRdv(l)) n++; done.push(l); }
+      else if (l.kind === 'alerte' && (l.email || l.telephone)) { if (importAlerte(l)) n++; done.push(l); }
+    }
+    if (!done.length) return 0;
+    if (MODE === 'server') {
+      dirty = true; if (!(await flushServer())) return 0; // pas encore enregistré : nouvel essai au prochain rafraîchissement, sans doublon
+      for (const l of done) { try { await fetch('/api/inbox/' + encodeURIComponent(l.id), { method: 'DELETE' }); } catch (_) {} }
+      serverInbox = serverInbox.filter(x => !done.includes(x));
+    } else { save(); localStorage.setItem('cci_inbox', JSON.stringify(all.filter(x => !done.includes(x)))); }
+    updateCounts();
+    if (n) { toast(n > 1 ? `${n} demandes du site ajoutées à l'agenda et aux acquéreurs` : 'Nouvelle demande du site ajoutée à l\'agenda'); if (['dashboard', 'taches', 'recherches', 'inbox'].includes(current) && $('#modal').hidden) route(); }
+    return n;
+  } finally { autoBusy = false; }
+}
 /* ---------- Réglages ---------- */
+const DISPO_JOURS = [[1, 'Lundi'], [2, 'Mardi'], [3, 'Mercredi'], [4, 'Jeudi'], [5, 'Vendredi'], [6, 'Samedi'], [0, 'Dimanche']];
+const DISPO_TYPES = [['estimation', 'Estimation à domicile'], ['visite', 'Visite d\'un bien'], ['appel', 'Appel ou visio']];
 function renderSettings(v) {
   const s = db.settings;
   const F = [['societe', 'Nom commercial'], ['nom', 'Votre nom'], ['statut', 'Statut'], ['rsac', 'RSAC'], ['reseau', 'Réseau (mandant)'], ['adresse', 'Adresse'], ['tel', 'Téléphone'], ['email', 'E-mail'], ['siret', 'SIRET'], ['carteT', 'Carte professionnelle du réseau n°'], ['garantie', 'Garantie financière (réseau)'], ['rcp', 'Assurance RCP']];
@@ -883,6 +986,20 @@ function renderSettings(v) {
     <h2 class="mt">Honoraires, commissions et objectifs</h2><p class="muted small">Vérifiez la part de reversion et le barème avec votre contrat réseau : les valeurs par défaut sont des exemples.</p><form class="form" id="hf">${H.map(([k, l]) => `<label>${l}<input type="number" step="any" name="${k}" value="${esc(s[k])}"></label>`).join('')}</form>
     <div class="form-actions"><span></span><button class="btn primary" id="s-save">Enregistrer</button></div></div>
     <div>
+      <div class="panel" style="margin-bottom:18px" id="dispo"><h2>Rendez-vous en ligne</h2>
+        <p class="muted">Sur le site, vos visiteurs réservent un créneau libre de votre agenda : le rendez-vous arrive directement dans l'Agenda, avec la fiche contact. Les tâches avec une heure, les visites planifiées et les estimations bloquent les créneaux. Pour vous rendre indisponible, créez une tâche « Indisponible » (sans heure : toute la journée).</p>
+        <form class="form" id="dfm">
+          <label class="chk"><input type="checkbox" name="actif" ${s.dispo.actif !== false ? 'checked' : ''}> Prise de rendez-vous en ligne activée</label>
+          <label class="chk"><input type="checkbox" name="feries" ${s.dispo.feries !== false ? 'checked' : ''}> Fermé les jours fériés</label>
+          ${DISPO_JOURS.map(([n, l]) => `<label>${l}<input name="j${n}" value="${esc((s.dispo.jours[n] || []).map(x => x.join('-')).join(', '))}" placeholder="Fermé"></label>`).join('')}
+          ${DISPO_TYPES.map(([k, l]) => `<label>${l} : durée (min)<input type="number" min="15" step="5" name="du_${k}" value="${esc(s.dispo.types[k].duree)}"></label><label class="chk"><input type="checkbox" name="ac_${k}" ${s.dispo.types[k].actif !== false ? 'checked' : ''}> Proposé sur le site</label>`).join('')}
+          <label>Délai minimum avant un rendez-vous (heures)<input type="number" min="0" name="delaiMin" value="${esc(s.dispo.delaiMin)}"></label>
+          <label>Réservable jusqu'à (jours)<input type="number" min="1" max="90" name="horizon" value="${esc(s.dispo.horizon)}"></label>
+          <label>Un créneau toutes les (minutes)<input type="number" min="10" step="5" name="pas" value="${esc(s.dispo.pas)}"></label>
+          <label>Battement entre deux rendez-vous (minutes)<input type="number" min="0" step="5" name="pause" value="${esc(s.dispo.pause)}"></label>
+        </form>
+        <p class="muted small">Horaires au format 09:00-12:00, 14:00-19:00. Laissez vide un jour fermé.</p>
+        <div class="form-actions"><span class="muted small" id="d-prev"></span><button class="btn primary" id="d-save">Enregistrer les disponibilités</button></div></div>
       <div class="panel" style="margin-bottom:18px"><h2>Mode de fonctionnement</h2>${MODE === 'server' ? '<p><b>Mode serveur</b> : données partagées entre vos appareils, sauvegarde automatique quotidienne sur le serveur, annonces publiées en direct.</p><button class="btn" id="logout">Se déconnecter</button></div><div class="panel" style="margin-bottom:18px"><h2>Mot de passe</h2><p class="muted">Changer le mot de passe déconnecte vos autres appareils.</p><form class="form" id="pwf" style="grid-template-columns:1fr"><label>Mot de passe actuel<input type="password" name="current" autocomplete="current-password" required></label><label>Nouveau mot de passe (8 caractères min.)<input type="password" name="next" minlength="8" autocomplete="new-password" required></label></form><div class="form-actions"><span></span><button class="btn primary" id="pw-save">Changer le mot de passe</button></div>' : '<p><b>Mode local</b> : données enregistrées dans ce navigateur uniquement. Pour travailler sur plusieurs appareils et publier les annonces en direct, lancez le serveur (voir README).</p>'}</div>
       ${MODE === 'local' ? `<div class="panel"><h2>Code d'accès</h2><p class="muted">Protège l'ouverture du CRM sur cet appareil. Ce n'est pas un chiffrement : pour plusieurs utilisateurs ou appareils, passez à une base en ligne sécurisée.</p>
         <div class="toolbar"><input type="password" id="pin" placeholder="${s.pin ? 'Nouveau code' : 'Définir un code'}" inputmode="numeric"><button class="btn" id="pin-save">${s.pin ? 'Changer' : 'Activer'}</button>${s.pin ? '<button class="btn danger" id="pin-off">Désactiver</button>' : ''}</div></div>` : ''}
@@ -892,6 +1009,23 @@ function renderSettings(v) {
       <div class="panel mt"><h2>Exports CSV (Excel)</h2><div class="toolbar">${Object.keys(ENT).map(k => `<button class="btn sm" data-csv="${k}">${ENT[k].title}</button>`).join('')}</div></div>
       <div class="panel mt"><h2>Zone sensible</h2><div class="toolbar"><button class="btn" id="demo">Recharger les données de démo</button><button class="btn danger" id="wipe">Tout effacer</button></div></div>
     </div></div>`;
+  const dPrev = async () => { const el = $('#d-prev', v); if (!el) return;
+    if (MODE !== 'server') { el.textContent = 'Les créneaux sont proposés en direct une fois le CRM en ligne (mode serveur).'; return; }
+    await flushServer();
+    try { const j = await (await fetch('/api/slots?type=estimation', { cache: 'no-store' })).json(); const f = (j.jours || []).slice(0, 2).map(x => new Date(x.d + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }) + ' : ' + x.h.slice(0, 4).join(', ')).join(' · ');
+      el.textContent = f ? 'Prochains créneaux d\'estimation : ' + f : 'Aucun créneau libre sur la période.'; } catch (_) { el.textContent = ''; } };
+  dPrev();
+  $('#d-save', v).onclick = () => {
+    const o = formData($('#dfm', v)), bad = [], jours = {};
+    const tm = x => { const m = /^(\d{1,2})(?:[:h](\d{2})?)?$/i.exec(String(x || '').trim()); return m && +m[1] < 24 && +(m[2] || 0) < 60 ? m[1].padStart(2, '0') + ':' + (m[2] || '00') : ''; };
+    DISPO_JOURS.forEach(([n, l]) => { const raw = String(o['j' + n] || '').trim(); if (!raw) return;
+      const r = raw.split(/[,;]+/).map(x => x.trim()).filter(Boolean).map(x => x.split(/\s*[-–]\s*|\s+à\s+/)).map(([a, b]) => [tm(a), tm(b)]);
+      if (r.some(([a, b]) => !a || !b || a >= b)) bad.push(l); else jours[n] = r; });
+    if (bad.length) return toast('Horaires à corriger : ' + bad.join(', '));
+    s.dispo = { actif: !!o.actif, jours, types: Object.fromEntries(DISPO_TYPES.map(([k]) => [k, { actif: !!o['ac_' + k], duree: Math.max(15, num(o['du_' + k]) || 45) }])),
+      delaiMin: Math.max(0, num(o.delaiMin)), horizon: Math.min(90, Math.max(1, num(o.horizon) || 21)), pas: Math.max(10, num(o.pas) || 30), pause: Math.max(0, num(o.pause)), feries: !!o.feries };
+    save(); toast('Disponibilités enregistrées'); renderSettings(v);
+  };
   $('#s-save', v).onclick = () => { Object.assign(s, formData($('#sf', v))); const h = formData($('#hf', v)); for (const k in h) s[k] = num(h[k]); save(); toast('Réglages enregistrés'); };
   const pw = $('#pw-save', v); if (pw) pw.onclick = async () => { const f = formData($('#pwf', v)); if ((f.next || '').length < 8) return toast('8 caractères minimum'); const r = await fetch('/api/password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(f) }); const j = await r.json().catch(() => ({})); if (!r.ok) return toast(j.error || 'Erreur'); $('#pwf', v).reset(); toast('Mot de passe changé'); };
   const lo = $('#logout', v); if (lo) lo.onclick = async () => { await fetch('/api/logout', { method: 'POST' }); location.reload(); };
@@ -1029,7 +1163,9 @@ const ANNONCE_FIELDS = [
   { k: 'etage', l: 'Étage (appartement)' }, { k: 'chargesCopro', l: 'Charges copro / an (€)', t: 'number' },
   { k: 'lotsCopro', l: 'Nb de lots copro' }, { k: 'exclusiviteAnnonce', l: 'Bandeau exclusivité', t: 'select', o: ['Non', 'Oui'] },
   { k: 'annonceDescription', l: 'Description', t: 'textarea', full: true },
-  { k: 'photos', l: 'Photos (une URL par ligne — la 1re est la photo principale)', t: 'textarea', full: true }
+  { k: 'photos', l: 'Photos (une URL par ligne — la 1re est la photo principale)', t: 'textarea', full: true },
+  { k: 'video', l: 'Vidéo (lien YouTube ou Vimeo)', full: true, ph: 'https://www.youtube.com/watch?v=…' },
+  { k: 'visite', l: 'Visite virtuelle (lien Matterport, Nodalview…)', full: true, ph: 'https://my.matterport.com/show/?m=…' }
 ];
 /* Mention légale des honoraires dans l'annonce (arrêté du 10 janvier 2017) */
 function annonceHono(b) { const m = byId('mandats', b.mandatId); if (!m) return 'Prix honoraires d\'agence inclus — détail sur demande.'; const c = mandatCalc({ ...m, prix: m.prix || b.prix });
@@ -1192,7 +1328,7 @@ function quickAdd() {
 
 /* ---------- Démo ---------- */
 /* ---------- Annonces du site ↔ portefeuille ---------- */
-const EXTRA_KEYS = ['quartier', 'cp', 'chambres', 'sdb', 'salleEau', 'wc', 'garages', 'parkings', 'cuisine', 'etat', 'environnement', 'taxeFonciere', 'disponibilite', 'consoEnergie', 'emissionsGES', 'depensesEnergie', 'refReseau', 'urlReseau', 'lat', 'lng', 'chauffage', 'annee'];
+const EXTRA_KEYS = ['quartier', 'cp', 'chambres', 'sdb', 'salleEau', 'wc', 'garages', 'parkings', 'cuisine', 'etat', 'environnement', 'taxeFonciere', 'disponibilite', 'consoEnergie', 'emissionsGES', 'depensesEnergie', 'refReseau', 'urlReseau', 'lat', 'lng', 'chauffage', 'annee', 'video', 'visite'];
 const pickExtra = b => Object.fromEntries(EXTRA_KEYS.filter(k => b[k] !== undefined && b[k] !== '').map(k => [k, b[k]]));
 const etapeOfStatut = s => /vendu/i.test(s || '') ? 'Vendu' : /compromis|acte/i.test(s || '') ? 'Compromis' : 'En vente';
 function annonceToBien(a, b) {
@@ -1305,7 +1441,7 @@ function start() {
   addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
   addEventListener('storage', e => { if (e.key === 'cci_inbox') { updateCounts(); if (current === 'inbox') route(); } });
 }
-function afterStart() { if (pendingImport) { pendingImport = false; importSiteAnnonces(true); } }
+function afterStart() { if (pendingImport) { pendingImport = false; importSiteAnnonces(true); } if (MODE === 'local') { autoInbox(); setInterval(autoInbox, 30000); } }
 async function boot() {
   let status = null;
   try { const r = await fetch('/api/status', { cache: 'no-store' }); if (r.ok && (r.headers.get('content-type') || '').includes('json')) status = await r.json(); } catch (_) {}

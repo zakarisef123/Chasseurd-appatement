@@ -75,6 +75,8 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .cal .d.out{background:#fbfaf6;color:#b0bac3}.cal .d.today .n{background:var(--sea);color:#fff;border-radius:99px;padding:0 6px}
 .cal .ev{display:block;background:var(--sea-l);color:var(--sea);border-radius:4px;padding:1px 5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cal .ev.done{opacity:.45;text-decoration:line-through}
+.cal .ev.off{background:repeating-linear-gradient(135deg,#eef0f2 0 6px,#e3e6ea 6px 12px);color:var(--muted)}.cal .ev.web{background:var(--amber-l);color:var(--amber);font-weight:600}
+.small{font-size:.8rem}
 .timeline{border-left:2px solid var(--line);margin-left:6px;padding-left:16px}
 .timeline .it{position:relative;margin-bottom:14px}.timeline .it::before{content:"";position:absolute;left:-22px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--sea)}
 .timeline small{color:var(--muted)}
