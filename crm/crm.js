@@ -9,6 +9,13 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const today = () => new Date().toISOString().slice(0, 10);
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
 const num = v => parseFloat(v) || 0;
+/* copie dans le presse-papiers, avec repli pour les navigateurs qui refusent l'API (page non sécurisée, ancien Safari) */
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (_) {
+    const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.append(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (_) {} ta.remove(); return ok;
+  }
+}
 const eur = n => (isFinite(n) ? Math.round(n).toLocaleString('fr-FR') : '0') + ' €';
 const pct = n => (isFinite(n) ? n.toFixed(1).replace('.', ',') : '0') + ' %';
 const fdate = d => d ? new Date(d + 'T00:00').toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
@@ -79,11 +86,11 @@ function loadLocal() { try { db = JSON.parse(localStorage.getItem(KEY)); } catch
 async function loadServer() {
   const r = await fetch('/api/db', { credentials: 'same-origin' }); if (!r.ok) throw new Error('db');
   db = await r.json(); const fresh = !db; normalize(); if (fresh) save();
-  await refreshInbox();
+  await refreshInbox(false); // les RDV et alertes du site sont importés par afterStart(), une fois les annonces chargées
 }
-async function refreshInbox() {
+async function refreshInbox(auto = true) {
   if (MODE === 'server') try { const r = await fetch('/api/inbox'); if (r.status === 401) return sessionExpired(); if (r.ok) serverInbox = await r.json(); updateCounts(); } catch (_) {}
-  await autoInbox();
+  if (auto !== false) await autoInbox();
 }
 function save() {
   if (MODE === 'local') { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { alert('Stockage du navigateur plein : exportez une sauvegarde et passez en mode serveur.'); } }
@@ -628,13 +635,13 @@ function drawCalendar(el, r, st, redraw) {
   for (let i = 0; i < 42; i++) {
     const d = new Date(start); d.setDate(start.getDate() + i); const ds = d.toLocaleDateString('sv-SE');
     const evs = r.filter(t => t.date === ds).sort((a, b) => (a.heure || '').localeCompare(b.heure || ''));
-    cells += `<div class="d ${d.getMonth() !== m - 1 ? 'out' : ''} ${ds === today() ? 'today' : ''}" data-d="${ds}"><span class="n">${d.getDate()}</span>${evs.map(t => `<span class="ev ${t.fait === 'Fait' ? 'done' : ''} ${t.type === 'Indisponible' ? 'off' : ''} ${t.webId ? 'web' : ''}" data-id="${t.id}" title="${esc((t.heure ? t.heure + (t.duree ? '–' + endTime(t.heure, t.duree) : '') + ' ' : '') + t.titre)}${t.webId ? ' (réservé sur le site)' : ''}">${esc(t.heure || '')} ${esc(t.titre)}</span>`).join('')}</div>`;
+    cells += `<div class="d ${d.getMonth() !== m - 1 ? 'out' : ''} ${ds === today() ? 'today' : ''}" data-d="${ds}"><span class="n">${d.getDate()}</span>${evs.map(t => `<span class="ev ${t.fait === 'Fait' ? 'done' : ''} ${t.type === 'Indisponible' ? 'off' : ''} ${t.webId && t.heure ? 'web' : ''}" data-id="${t.id}" title="${esc((t.heure ? t.heure + (t.duree ? '–' + endTime(t.heure, t.duree) : '') + ' ' : '') + t.titre)}${t.webId ? ' (réservé sur le site)' : ''}">${esc(t.heure || '')} ${esc(t.titre)}</span>`).join('')}</div>`;
   }
   const upcoming = r.filter(t => t.fait !== 'Fait').sort((a, b) => (a.date + (a.heure || '')).localeCompare(b.date + (b.heure || ''))).slice(0, 12);
   el.innerHTML = `<div class="grid" style="grid-template-columns:1fr 300px;align-items:start"><div>
     <div class="toolbar"><button class="btn sm" data-m="-1">‹</button><b style="min-width:150px;text-align:center;text-transform:capitalize">${label}</b><button class="btn sm" data-m="1">›</button><button class="btn sm" data-m="0">Aujourd'hui</button></div>
     <div class="cal">${['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map(d => `<div class="h">${d}</div>`).join('')}${cells}</div></div>
-    <div class="panel"><h2>À venir</h2><ul class="list">${upcoming.map(t => `<li data-id="${t.id}" style="cursor:pointer"><div class="grow"><b>${esc(t.titre)}</b><br><small class="${t.date < today() ? 'late' : ''}">${fdate(t.date)} ${esc(t.heure || '')}${t.heure && t.duree ? '–' + endTime(t.heure, t.duree) : ''} · ${esc(t.type)}</small>${t.webId ? ' <span class="pill blue">Réservé sur le site</span>' : ''}</div></li>`).join('') || '<li class="muted">Rien de prévu.</li>'}</ul></div></div>`;
+    <div class="panel"><h2>À venir</h2><ul class="list">${upcoming.map(t => `<li data-id="${t.id}" style="cursor:pointer"><div class="grow"><b>${esc(t.titre)}</b><br><small class="${t.date < today() ? 'late' : ''}">${fdate(t.date)} ${esc(t.heure || '')}${t.heure && t.duree ? '–' + endTime(t.heure, t.duree) : ''} · ${esc(t.type)}</small>${t.webId ? ` <span class="pill blue">${t.heure ? 'Réservé sur le site' : 'Alerte du site'}</span>` : ''}</div></li>`).join('') || '<li class="muted">Rien de prévu.</li>'}</ul></div></div>`;
   $$('[data-m]', el).forEach(b => b.onclick = () => { const k = +b.dataset.m; if (!k) st.month = today().slice(0, 7); else { const d = new Date(y, m - 1 + k, 1); st.month = d.toLocaleDateString('sv-SE').slice(0, 7); } redraw(); });
   $$('.d', el).forEach(d => d.onclick = e => { if (e.target.closest('.ev')) return; openForm('taches', null, { date: d.dataset.d }); });
   $$('.ev,[data-id]', el).forEach(x => x.onclick = e => { e.stopPropagation(); openForm('taches', byId('taches', x.dataset.id)); });
@@ -739,18 +746,21 @@ function renderTimeline(el, c) {
 function renderMatching(el, r) {
   const list = db.biens.map(b => ({ b, x: matches(r, b) })).filter(x => x.x).sort((a, c) => c.x.score - a.x.score);
   const c = byId('contacts', r.contactId) || {}, sent = new Set(r.envoyes || []);
-  el.innerHTML = `<p class="muted">Critères : ${esc(r.typeBien || '')} · ${r.budgetMin ? eur(r.budgetMin) + ' à ' : '≤ '}${eur(r.budgetMax)} · ${esc(r.secteurs || 'tous secteurs')} · ≥ ${r.surfaceMin || 0} m² · ≥ ${r.piecesMin || 0} p.${r.criteres ? '<br>' + esc(r.criteres).replace(/\n/g, ' · ') : ''}</p>` +
-    (list.length ? `<div class="toolbar" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><b>Envoyer une sélection à ${esc(cName(c) || 'l\'acquéreur')}</b><div style="display:flex;gap:6px;flex-wrap:wrap">
+  const crit = [r.typeBien && r.typeBien !== 'Indifférent' ? r.typeBien : 'Tous types', r.budgetMax ? (r.budgetMin ? eur(r.budgetMin) + ' à ' : '≤ ') + eur(r.budgetMax) : 'budget libre', r.secteurs || 'tous secteurs',
+    r.surfaceMin ? '≥ ' + r.surfaceMin + ' m²' : '', r.piecesMin ? '≥ ' + r.piecesMin + ' pièces' : ''].filter(Boolean);
+  const who = cName(c) !== '(sans nom)' ? cName(c) : c.email || c.telephone || 'l\'acquéreur';
+  el.innerHTML = `<p class="muted">Critères : ${crit.map(esc).join(' · ')}${r.criteres ? '<br>' + esc(r.criteres).replace(/\n/g, ' · ') : ''}</p>` +
+    (list.length ? `<div class="toolbar" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><b>Envoyer une sélection à ${esc(who)}</b><div style="display:flex;gap:6px;flex-wrap:wrap">
       <button class="btn sm primary" data-send="mail">Par e-mail</button><button class="btn sm" data-send="sms">SMS</button><button class="btn sm" data-send="wa">WhatsApp</button><button class="btn sm" data-send="copy">Copier le message</button></div></div>
       <ul class="list">${list.map(x => `<li><input type="checkbox" data-pick="${x.b.id}" ${!sent.has(x.b.id) ? 'checked' : ''} aria-label="Inclure dans la sélection"><div class="grow"><b>${esc(LABEL.biens(x.b))}</b>${sent.has(x.b.id) ? ' <span class="pill">déjà envoyé</span>' : ''}${x.b.publie === 'Oui' ? '' : ' <span class="pill amber">pas en ligne</span>'}<br><small>${esc(x.b.commune || '')} · ${x.b.surface || '?'} m² · ${eur(x.b.prix)} · ${esc(x.b.etape)}</small></div>
       <span class="pill green">${x.x.score} %</span><button class="btn sm" data-propose="${x.b.id}">Proposer</button><button class="btn sm" data-visit="${x.b.id}">+ Visite</button><button class="btn sm" data-open="biens:${x.b.id}">Ouvrir</button></li>`).join('')}</ul>
       ${r.dernierEnvoi ? `<p class="muted small">Dernière sélection envoyée le ${fdate(r.dernierEnvoi)}.</p>` : ''}` : '<p>Aucun bien du portefeuille ne correspond pour l\'instant. Pensez à la prospection ciblée sur ses secteurs.</p>');
   $$('[data-propose]', el).forEach(bt => bt.onclick = () => { const b = byId('biens', bt.dataset.propose); log(r.contactId, 'Note', 'Bien proposé : ' + LABEL.biens(b));
-    const txt = `Bonjour ${c.prenom || ''},\n\nUn bien correspond à votre recherche : ${LABEL.biens(b)} à ${b.commune || ''}, ${b.surface || '?'} m², ${eur(b.prix)}.\n${b.publie === 'Oui' ? siteUrl(b) + '\n' : ''}\nSouhaitez-vous le visiter ?\n\n${db.settings.nom}\n${db.settings.tel}`;
-    navigator.clipboard?.writeText(txt).catch(() => {}); save(); toast('Proposition notée — message copié (SMS / e-mail)'); });
+    const txt = `Bonjour${c.prenom ? ' ' + c.prenom : ''},\n\nUn bien correspond à votre recherche : ${LABEL.biens(b)} à ${b.commune || ''}, ${b.surface || '?'} m², ${eur(b.prix)}.\n${b.publie === 'Oui' ? siteUrl(b) + '\n' : ''}\nSouhaitez-vous le visiter ?\n\n${db.settings.nom}\n${db.settings.tel}`;
+    copyText(txt); save(); toast('Proposition notée — message copié (SMS / e-mail)'); });
   $$('[data-visit]', el).forEach(bt => bt.onclick = () => openForm('visites', null, { bienId: bt.dataset.visit, acquereurId: r.contactId, date: addDays(today(), 1) }));
   const pick = () => $$('[data-pick]:checked', el).map(i => byId('biens', i.dataset.pick)).filter(Boolean);
-  const msg = bs => `Bonjour ${c.prenom || ''},\n\n${bs.length > 1 ? `Voici ${bs.length} biens qui correspondent` : 'Voici un bien qui correspond'} à votre recherche :\n\n` +
+  const msg = bs => `Bonjour${c.prenom ? ' ' + c.prenom : ''},\n\n${bs.length > 1 ? `Voici ${bs.length} biens qui correspondent` : 'Voici un bien qui correspond'} à votre recherche :\n\n` +
     bs.map(b => `- ${b.annonceTitre || LABEL.biens(b)} (${b.quartier || b.commune || ''}) : ${eur(b.prixVente || b.prix)}${b.surface ? ', ' + b.surface + ' m²' : ''}${b.publie === 'Oui' ? '\n  ' + siteUrl(b) : ''}`).join('\n') +
     `\n\nJe peux organiser les visites quand vous le souhaitez.\n\n${db.settings.nom}\n${db.settings.tel}`;
   $$('[data-send]', el).forEach(bt => bt.onclick = () => {
@@ -760,7 +770,7 @@ function renderMatching(el, r) {
     if (how === 'mail') { if (!c.email) return toast('Aucun e-mail sur la fiche du contact'); location.href = `mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent(`Votre recherche : ${bs.length} bien${bs.length > 1 ? 's' : ''} pour vous`)}&body=${encodeURIComponent(txt)}`; }
     else if (how === 'sms') { if (!tel) return toast('Aucun téléphone sur la fiche du contact'); location.href = `sms:${tel}?&body=${encodeURIComponent(txt)}`; }
     else if (how === 'wa') { if (!tel) return toast('Aucun téléphone sur la fiche du contact'); window.open(`https://wa.me/${tel.replace(/^0/, '33')}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener'); }
-    else navigator.clipboard?.writeText(txt).catch(() => {});
+    else copyText(txt);
     r.envoyes = [...new Set([...(r.envoyes || []), ...bs.map(b => b.id)])]; r.dernierEnvoi = today();
     log(r.contactId, { mail: 'E-mail', sms: 'SMS', wa: 'WhatsApp' }[how] || 'Note', `Sélection envoyée (${bs.length} bien${bs.length > 1 ? 's' : ''}) : ${bs.map(b => b.ref || LABEL.biens(b)).join(', ')}`);
     db.taches.filter(t => t.rechercheId === r.id && t.fait !== 'Fait' && /^Envoyer une sélection/.test(t.titre || '')).forEach(t => t.fait = 'Fait');
@@ -778,14 +788,14 @@ function renderCR(el, m) {
   const vis = db.visites.filter(x => x.bienId === b.id && x.statut === 'Effectuée' && (x.date || '') >= since.slice(0, 10));
   const off = db.offres.filter(x => x.bienId === b.id && (x.date || '') >= since.slice(0, 10));
   const totalVis = db.visites.filter(x => x.bienId === b.id && x.statut === 'Effectuée').length;
-  const txt = `Bonjour ${v.prenom || ''},\n\nVoici le point sur la commercialisation de votre bien (${LABEL.biens(b)}) depuis le ${fdate(since.slice(0, 10)) || 'début du mandat'} :\n\n` +
+  const txt = `Bonjour${v.prenom ? ' ' + v.prenom : ''},\n\nVoici le point sur la commercialisation de votre bien (${LABEL.biens(b)}) depuis le ${fdate(since.slice(0, 10)) || 'début du mandat'} :\n\n` +
     `• ${vis.length} visite(s) sur la période (${totalVis} au total)\n` + vis.map(x => `   – ${fdate(x.date)} : ${x.avis || 'avis à venir'}${x.prixPercu ? ', prix jugé ' + x.prixPercu.toLowerCase() : ''}${x.retour ? ' — « ' + x.retour + ' »' : ''}`).join('\n') +
     `\n• ${off.length} offre(s) reçue(s)${off.length ? ' : ' + off.map(o => eur(o.montant) + ' (' + o.statut.toLowerCase() + ')').join(', ') : ''}\n` +
     `• Annonce ${b.publie === 'Oui' ? 'en ligne sur mon site' + (b.datePublication ? ' depuis le ' + fdate(b.datePublication) : '') : 'en préparation'}\n\nMon analyse : \n\nProchaines actions : \n\nJe reste à votre disposition,\n${db.settings.nom}\n${db.settings.tel}`;
   el.innerHTML = `<p class="muted">Dernier compte-rendu : <b>${fdate(lastCR(m)) || 'aucun'}</b>${crDue(m) ? ' — <span class="late">à envoyer (rythme : tous les ' + db.settings.crJours + ' jours)</span>' : ''}</p>
     <textarea id="cr-txt" rows="14" style="width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px">${esc(txt)}</textarea>
     <div class="toolbar mt"><button class="btn" id="cr-copy">Copier</button>${v.email ? `<a class="btn" id="cr-mail" href="mailto:${esc(v.email)}?subject=${encodeURIComponent('Point sur la vente de votre bien')}&body=${encodeURIComponent(txt)}">Ouvrir l'e-mail</a>` : ''}${v.telephone ? `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${esc(String(v.telephone).replace(/\D/g, '').replace(/^0/, '33'))}?text=${encodeURIComponent(txt)}">WhatsApp</a>` : ''}<button class="btn primary" id="cr-done">✓ Marquer comme envoyé</button><button class="btn" id="cr-pdf">Rapport PDF</button></div>`;
-  $('#cr-copy', el).onclick = () => navigator.clipboard.writeText($('#cr-txt', el).value).then(() => toast('Copié'));
+  $('#cr-copy', el).onclick = () => copyText($('#cr-txt', el).value).then(ok => toast(ok ? 'Copié' : 'Copie impossible : sélectionnez le texte'));
   $('#cr-done', el).onclick = () => { db.interactions.push({ id: uid(), contactId: m.vendeurId, mandatId: m.id, type: 'Compte-rendu', resume: 'Compte-rendu vendeur envoyé — ' + LABEL.biens(b), date: new Date().toISOString() }); save(); toast('Compte-rendu enregistré'); renderCR(el, m); };
   $('#cr-pdf', el).onclick = () => docRapport(m);
 }
@@ -941,10 +951,10 @@ function importAlerte(l) {
   let k = {}; try { k = JSON.parse(l.criteres || '{}') || {}; } catch (_) {}
   const now = new Date().toISOString(), c = contactFor(l, l.type === 'investisseur' ? 'Investisseur' : 'Acquéreur');
   const communes = Array.isArray(k.communes) && k.communes.length ? k.communes : String(l.secteurs || '').split(/[,;]/).map(x => x.trim()).filter(Boolean);
-  const typ = k.type || l.type_bien;
+  const typ = k.type || l.type_bien, zones = Array.isArray(k.zones) ? k.zones : [];
   const r = { id: uid(), created: now, ...ENT.recherches.defaults(), webId: l.id, alerte: 'Oui', contactId: c.id, titre: `Alerte e-mail — ${cName(c) !== '(sans nom)' ? cName(c) : l.email}`,
     typeBien: TYPES_BIEN.includes(typ) ? typ : 'Indifférent', budgetMin: num(k.budgetMin) || '', budgetMax: num(k.budgetMax) || num(l.budget) || '', surfaceMin: num(k.surfaceMin) || '', piecesMin: num(k.piecesMin) || '',
-    secteurs: communes.join(', '), criteres: [k.chambresMin ? k.chambresMin + ' chambres minimum' : '', ...(k.tags || []).map(t => ALERT_TAGS[t] || t), k.texte ? `Recherche saisie : « ${k.texte} »` : ''].filter(Boolean).join('\n'),
+    secteurs: communes.join(', '), criteres: [zones.length && zones.join(', ') !== communes.join(', ') ? 'Secteur choisi sur le site : ' + zones.join(', ') : '', k.chambresMin ? k.chambresMin + ' chambres minimum' : '', ...(k.tags || []).map(t => ALERT_TAGS[t] || t), k.texte ? `Recherche saisie : « ${k.texte} »` : ''].filter(Boolean).join('\n'),
     notes: (l.message || '') + (l.annonce_id ? `\nCréée depuis l'annonce ${l.annonce_ref || l.annonce_id}.` : '') };
   db.recherches.push(r);
   const n = db.biens.filter(b => matches(r, b)).length;
@@ -967,7 +977,7 @@ async function autoInbox() {
       dirty = true; if (!(await flushServer())) return 0; // pas encore enregistré : nouvel essai au prochain rafraîchissement, sans doublon
       for (const l of done) { try { await fetch('/api/inbox/' + encodeURIComponent(l.id), { method: 'DELETE' }); } catch (_) {} }
       serverInbox = serverInbox.filter(x => !done.includes(x));
-    } else { save(); localStorage.setItem('cci_inbox', JSON.stringify(all.filter(x => !done.includes(x)))); }
+    } else { save(); const ids = new Set(done.map(x => x.id)); localStorage.setItem('cci_inbox', JSON.stringify(inbox().filter(x => !ids.has(x.id)))); }
     updateCounts();
     if (n) { toast(n > 1 ? `${n} demandes du site ajoutées à l'agenda et aux acquéreurs` : 'Nouvelle demande du site ajoutée à l\'agenda'); if (['dashboard', 'taches', 'recherches', 'inbox'].includes(current) && $('#modal').hidden) route(); }
     return n;
@@ -991,14 +1001,17 @@ function renderSettings(v) {
         <form class="form" id="dfm">
           <label class="chk"><input type="checkbox" name="actif" ${s.dispo.actif !== false ? 'checked' : ''}> Prise de rendez-vous en ligne activée</label>
           <label class="chk"><input type="checkbox" name="feries" ${s.dispo.feries !== false ? 'checked' : ''}> Fermé les jours fériés</label>
+          <p class="sub">Horaires d'ouverture</p>
           ${DISPO_JOURS.map(([n, l]) => `<label>${l}<input name="j${n}" value="${esc((s.dispo.jours[n] || []).map(x => x.join('-')).join(', '))}" placeholder="Fermé"></label>`).join('')}
-          ${DISPO_TYPES.map(([k, l]) => `<label>${l} : durée (min)<input type="number" min="15" step="5" name="du_${k}" value="${esc(s.dispo.types[k].duree)}"></label><label class="chk"><input type="checkbox" name="ac_${k}" ${s.dispo.types[k].actif !== false ? 'checked' : ''}> Proposé sur le site</label>`).join('')}
+          <p class="muted small" style="align-self:end;margin:0 0 10px">Format 09:00-12:00, 14:00-19:00. Vide = fermé.</p>
+          <p class="sub">Rendez-vous proposés</p>
+          <div class="dtypes">${DISPO_TYPES.map(([k, l]) => `<div class="dt"><b>${l}</b><label class="chk"><input type="checkbox" name="ac_${k}" ${s.dispo.types[k].actif !== false ? 'checked' : ''}> Proposé sur le site</label><label class="dur">Durée <input type="number" min="15" step="5" name="du_${k}" value="${esc(s.dispo.types[k].duree)}" aria-label="Durée en minutes : ${l}"> min</label></div>`).join('')}</div>
+          <p class="sub">Règles de réservation</p>
           <label>Délai minimum avant un rendez-vous (heures)<input type="number" min="0" name="delaiMin" value="${esc(s.dispo.delaiMin)}"></label>
           <label>Réservable jusqu'à (jours)<input type="number" min="1" max="90" name="horizon" value="${esc(s.dispo.horizon)}"></label>
           <label>Un créneau toutes les (minutes)<input type="number" min="10" step="5" name="pas" value="${esc(s.dispo.pas)}"></label>
           <label>Battement entre deux rendez-vous (minutes)<input type="number" min="0" step="5" name="pause" value="${esc(s.dispo.pause)}"></label>
         </form>
-        <p class="muted small">Horaires au format 09:00-12:00, 14:00-19:00. Laissez vide un jour fermé.</p>
         <div class="form-actions"><span class="muted small" id="d-prev"></span><button class="btn primary" id="d-save">Enregistrer les disponibilités</button></div></div>
       <div class="panel" style="margin-bottom:18px"><h2>Mode de fonctionnement</h2>${MODE === 'server' ? '<p><b>Mode serveur</b> : données partagées entre vos appareils, sauvegarde automatique quotidienne sur le serveur, annonces publiées en direct.</p><button class="btn" id="logout">Se déconnecter</button></div><div class="panel" style="margin-bottom:18px"><h2>Mot de passe</h2><p class="muted">Changer le mot de passe déconnecte vos autres appareils.</p><form class="form" id="pwf" style="grid-template-columns:1fr"><label>Mot de passe actuel<input type="password" name="current" autocomplete="current-password" required></label><label>Nouveau mot de passe (8 caractères min.)<input type="password" name="next" minlength="8" autocomplete="new-password" required></label></form><div class="form-actions"><span></span><button class="btn primary" id="pw-save">Changer le mot de passe</button></div>' : '<p><b>Mode local</b> : données enregistrées dans ce navigateur uniquement. Pour travailler sur plusieurs appareils et publier les annonces en direct, lancez le serveur (voir README).</p>'}</div>
       ${MODE === 'local' ? `<div class="panel"><h2>Code d'accès</h2><p class="muted">Protège l'ouverture du CRM sur cet appareil. Ce n'est pas un chiffrement : pour plusieurs utilisateurs ou appareils, passez à une base en ligne sécurisée.</p>
@@ -1218,7 +1231,7 @@ function renderAnnonceTab(el, b) {
     commit(); prev(); toast(on ? (MODE === 'server' ? 'Annonce en ligne ' : 'Publiée — exportez annonces.json depuis « Annonces »') : 'Annonce retirée');
   };
   $('#gen', el).onclick = () => { if (form.annonceDescription.value && !confirm('Remplacer la description actuelle ?')) return; form.annonceDescription.value = genDescription({ ...b, ...formData(form) }); };
-  $('#copy', el).onclick = () => { navigator.clipboard.writeText(portalText({ ...b, ...formData(form) })).then(() => toast('Texte copié — collez-le sur le portail')); };
+  $('#copy', el).onclick = () => { copyText(portalText({ ...b, ...formData(form) })).then(ok => toast(ok ? 'Texte copié — collez-le sur le portail' : 'Copie impossible')); };
   $('#fiche', el).onclick = () => { commit(); docFiche(b); };
   const up = $('#ph-up', el);
   if (up) up.onchange = async () => { for (const f of up.files) { try { toast('Envoi de ' + f.name + '…'); const u = await uploadImage(f); form.photos.value = (form.photos.value.trim() ? form.photos.value.trim() + '\n' : '') + u; prev(); } catch (e) { alert(e.message); } } commit(); toast('Photos ajoutées'); up.value = ''; };
@@ -1281,18 +1294,18 @@ function renderEmails(el, c) {
   const vis = db.visites.filter(x => x.acquereurId === c.id && x.statut === 'Planifiée' && x.date >= today()).sort((a, b) => a.date.localeCompare(b.date))[0], vb = vis && byId('biens', vis.bienId);
   const est = db.estimations.filter(e => e.contactId === c.id).pop(), mv = db.mandats.find(x => x.vendeurId === c.id && x.statut !== 'Vendu');
   const T = [
-    ['Accusé de réception', 'Votre projet immobilier dans le Cotentin', `Bonjour ${c.prenom || ''},\n\nMerci pour votre demande. Je vous propose un premier échange de 15 minutes pour faire le point sur votre projet (budget, critères, financement, délais).\n\nQuelles sont vos disponibilités cette semaine ?`],
-    ['Sélection de biens', 'Des biens pour vous', `Bonjour ${c.prenom || ''},\n\nVoici les biens qui correspondent à votre recherche :\n\n${proposes.map(b => `• ${LABEL.biens(b)} — ${b.commune || ''}, ${b.surface ? b.surface + ' m², ' : ''}${eur(b.prix)}${b.publie === 'Oui' ? '\n  ' + siteUrl(b) : ''}`).join('\n') || '• (aucun bien compatible pour le moment — je vous préviens dès qu\'un bien arrive)'}\n\nDites-moi lesquels vous souhaitez visiter.`],
-    ['Confirmation de visite', 'Confirmation de votre visite', `Bonjour ${c.prenom || ''},\n\nJe vous confirme notre rendez-vous ${vis ? 'le ' + fdate(vis.date) + (vis.heure ? ' à ' + vis.heure : '') : 'le ……'} pour visiter ${vb ? LABEL.biens(vb) + (vb.adresse ? ', ' + vb.adresse : '') + ' à ' + (vb.commune || '') : 'le bien'}.\n\nPensez à apporter une simulation de financement si vous en avez une. À bientôt !`],
-    ['Après estimation', 'L\'avis de valeur de votre bien', `Bonjour ${c.prenom || ''},\n\nMerci pour votre accueil. Comme convenu, vous trouverez ci-joint l'avis de valeur de votre bien${est && est.prixBas ? ' : fourchette de ' + eur(est.prixBas) + ' à ' + eur(est.prixHaut) + ', avec un prix de présentation conseillé de ' + eur(est.prixConseille) : ''}.\n\nJe reste disponible pour en parler et vous présenter ma stratégie de mise en vente.`],
-    ['Mandat signé — merci', 'Merci pour votre confiance', `Bonjour ${c.prenom || ''},\n\nMerci pour votre confiance. Prochaines étapes : reportage photo, rédaction de l'annonce, diffusion et premiers contacts avec mes acquéreurs en recherche.\n\nVous recevrez un compte-rendu tous les ${db.settings.crJours} jours${mv ? ' (mandat n° ' + (mv.numero || '') + ')' : ''}.`],
-    ['Offre reçue (vendeur)', 'Une offre sur votre bien', `Bonjour ${c.prenom || ''},\n\nJ'ai le plaisir de vous transmettre une offre d'achat sur votre bien : ______ € honoraires inclus, financement : ______.\n\nJe vous appelle pour en parler ; l'offre est valable jusqu'au ______.`],
-    ['Relance', 'Où en est votre projet ?', `Bonjour ${c.prenom || ''},\n\nJe me permets de revenir vers vous au sujet de votre projet immobilier. Je reste à votre disposition pour en parler.`],
-    ['Félicitations + avis', 'Félicitations !', `Bonjour ${c.prenom || ''},\n\nFélicitations pour cette belle étape ! Ce fut un plaisir de vous accompagner.\n\nSi vous avez été satisfait(e), un avis m'aiderait beaucoup : [lien vers votre fiche d'avis].\n\nEt n'hésitez pas à me recommander autour de vous !`]
+    ['Accusé de réception', 'Votre projet immobilier dans le Cotentin', `Bonjour${c.prenom ? ' ' + c.prenom : ''},\n\nMerci pour votre demande. Je vous propose un premier échange de 15 minutes pour faire le point sur votre projet (budget, critères, financement, délais).\n\nQuelles sont vos disponibilités cette semaine ?`],
+    ['Sélection de biens', 'Des biens pour vous', `Bonjour${c.prenom ? ' ' + c.prenom : ''},\n\nVoici les biens qui correspondent à votre recherche :\n\n${proposes.map(b => `• ${LABEL.biens(b)} — ${b.commune || ''}, ${b.surface ? b.surface + ' m², ' : ''}${eur(b.prix)}${b.publie === 'Oui' ? '\n  ' + siteUrl(b) : ''}`).join('\n') || '• (aucun bien compatible pour le moment — je vous préviens dès qu\'un bien arrive)'}\n\nDites-moi lesquels vous souhaitez visiter.`],
+    ['Confirmation de visite', 'Confirmation de votre visite', `Bonjour${c.prenom ? ' ' + c.prenom : ''},\n\nJe vous confirme notre rendez-vous ${vis ? 'le ' + fdate(vis.date) + (vis.heure ? ' à ' + vis.heure : '') : 'le ……'} pour visiter ${vb ? LABEL.biens(vb) + (vb.adresse ? ', ' + vb.adresse : '') + ' à ' + (vb.commune || '') : 'le bien'}.\n\nPensez à apporter une simulation de financement si vous en avez une. À bientôt !`],
+    ['Après estimation', 'L\'avis de valeur de votre bien', `Bonjour${c.prenom ? ' ' + c.prenom : ''},\n\nMerci pour votre accueil. Comme convenu, vous trouverez ci-joint l'avis de valeur de votre bien${est && est.prixBas ? ' : fourchette de ' + eur(est.prixBas) + ' à ' + eur(est.prixHaut) + ', avec un prix de présentation conseillé de ' + eur(est.prixConseille) : ''}.\n\nJe reste disponible pour en parler et vous présenter ma stratégie de mise en vente.`],
+    ['Mandat signé — merci', 'Merci pour votre confiance', `Bonjour${c.prenom ? ' ' + c.prenom : ''},\n\nMerci pour votre confiance. Prochaines étapes : reportage photo, rédaction de l'annonce, diffusion et premiers contacts avec mes acquéreurs en recherche.\n\nVous recevrez un compte-rendu tous les ${db.settings.crJours} jours${mv ? ' (mandat n° ' + (mv.numero || '') + ')' : ''}.`],
+    ['Offre reçue (vendeur)', 'Une offre sur votre bien', `Bonjour${c.prenom ? ' ' + c.prenom : ''},\n\nJ'ai le plaisir de vous transmettre une offre d'achat sur votre bien : ______ € honoraires inclus, financement : ______.\n\nJe vous appelle pour en parler ; l'offre est valable jusqu'au ______.`],
+    ['Relance', 'Où en est votre projet ?', `Bonjour${c.prenom ? ' ' + c.prenom : ''},\n\nJe me permets de revenir vers vous au sujet de votre projet immobilier. Je reste à votre disposition pour en parler.`],
+    ['Félicitations + avis', 'Félicitations !', `Bonjour${c.prenom ? ' ' + c.prenom : ''},\n\nFélicitations pour cette belle étape ! Ce fut un plaisir de vous accompagner.\n\nSi vous avez été satisfait(e), un avis m'aiderait beaucoup : [lien vers votre fiche d'avis].\n\nEt n'hésitez pas à me recommander autour de vous !`]
   ];
   el.innerHTML = `${!c.email ? '<p class="late">Pas d\'e-mail sur cette fiche.</p>' : ''}<ul class="list">${T.map((t, i) => `<li><div class="grow"><b>${t[0]}</b><br><small>${esc(t[1])}</small></div><button class="btn sm" data-cp="${i}">Copier</button>${c.telephone ? `<a class="btn sm" data-mail="${i}" target="_blank" rel="noopener" href="https://wa.me/${esc(String(c.telephone).replace(/\D/g, '').replace(/^0/, '33'))}?text=${encodeURIComponent(t[2] + sig)}">WhatsApp</a>` : ''}<a class="btn sm primary" data-mail="${i}" href="mailto:${encodeURIComponent(c.email || '')}?subject=${encodeURIComponent(t[1])}&body=${encodeURIComponent(t[2] + sig)}">Ouvrir dans ma messagerie</a></li>`).join('')}</ul>
     <p class="muted">L'envoi est noté automatiquement dans l'historique du contact.</p>`;
-  $$('[data-cp]', el).forEach(b => b.onclick = () => { const t = T[+b.dataset.cp]; navigator.clipboard.writeText(t[1] + '\n\n' + t[2] + sig).then(() => toast('Copié')); });
+  $$('[data-cp]', el).forEach(b => b.onclick = () => { const t = T[+b.dataset.cp]; copyText(t[1] + '\n\n' + t[2] + sig).then(ok => toast(ok ? 'Copié' : 'Copie impossible')); });
   $$('[data-mail]', el).forEach(a => a.addEventListener('click', () => { log(c.id, 'E-mail', T[+a.dataset.mail][0]); save(); }));
 }
 
@@ -1428,6 +1441,7 @@ function seedDemo() {
     .forEach(([c, t, r], i) => db.interactions.push({ id: uid(), contactId: c.id, type: t, resume: r, date: new Date(Date.now() - i * 864e5).toISOString() }));
   db.factures.push({ id: uid(), created: now, numero: `F-${new Date().getFullYear()}-001`, statut: 'Payée', destinataire: db.settings.reseau, date: d(-10), echeance: d(20), datePaiement: d(-2), libelle: 'Commission sur vente — Maison 4 pièces Cherbourg (50120)', montantTTC: Math.round(commission(8700)), tauxTVA: 0, venteId: db.ventes[1].id });
   db.settings.demo = true;
+  ['taches', 'visites', 'estimations'].forEach(k => db[k].forEach(x => { x.demo = 1; })); // fictifs : ne bloquent pas les créneaux réservables sur le site
 }
 /* ---------- Démarrage ---------- */
 function start() {
@@ -1441,7 +1455,7 @@ function start() {
   addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
   addEventListener('storage', e => { if (e.key === 'cci_inbox') { updateCounts(); if (current === 'inbox') route(); } });
 }
-function afterStart() { if (pendingImport) { pendingImport = false; importSiteAnnonces(true); } if (MODE === 'local') { autoInbox(); setInterval(autoInbox, 30000); } }
+async function afterStart() { if (pendingImport) { pendingImport = false; await importSiteAnnonces(true); } await autoInbox(); if (MODE === 'local') setInterval(autoInbox, 30000); }
 async function boot() {
   let status = null;
   try { const r = await fetch('/api/status', { cache: 'no-store' }); if (r.ok && (r.headers.get('content-type') || '').includes('json')) status = await r.json(); } catch (_) {}

@@ -60,16 +60,17 @@ function parisNow(now = new Date()) {
   return { date: `${p.year}-${p.month}-${p.day}`, wall: Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) };
 }
 
-/* plages occupées de l'agenda : [début, fin] en heure murale ; une tâche « Indisponible » sans heure bloque la journée */
+/* plages occupées de l'agenda : [début, fin] en heure murale ; une tâche « Indisponible » sans heure bloque la journée.
+   Les éléments de la démonstration du CRM (demo: 1) sont ignorés. */
 function busy(db, inbox) {
   const out = [], add = (d, h, dur) => { if (!isDate(d)) return; const t = toMin(h); if (Number.isNaN(t)) return; const a = wall(d, t); out.push([a, a + (Number(dur) || 45) * 60e3]); };
   for (const t of (db && db.taches) || []) {
-    if (t.fait === 'Fait' || !isDate(t.date)) continue;
+    if (t.fait === 'Fait' || t.demo || !isDate(t.date)) continue;
     if (!t.heure) { if (t.type === 'Indisponible') out.push([wall(t.date, 0), wall(t.date, 24 * 60)]); continue; }
     add(t.date, t.heure, t.duree || TASK_DUR[t.type] || 30);
   }
-  for (const v of (db && db.visites) || []) if (v.statut === 'Planifiée') add(v.date, v.heure, v.duree || 45);
-  for (const e of (db && db.estimations) || []) if (e.dateRdv && e.heure && !['Perdu', 'Avis remis', 'Mandat signé'].includes(e.statut)) add(e.dateRdv, e.heure, e.duree || 60);
+  for (const v of (db && db.visites) || []) if (v.statut === 'Planifiée' && !v.demo) add(v.date, v.heure, v.duree || 45);
+  for (const e of (db && db.estimations) || []) if (e.dateRdv && e.heure && !e.demo && !['Perdu', 'Avis remis', 'Mandat signé'].includes(e.statut)) add(e.dateRdv, e.heure, e.duree || 60);
   for (const l of inbox || []) if (l.kind === 'rdv') add(l.rdv_date, l.rdv_heure, l.rdv_duree);
   return out;
 }

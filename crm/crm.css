@@ -69,7 +69,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .late{color:var(--red);font-weight:600}
 .bar{height:8px;border-radius:99px;background:var(--bg);overflow:hidden}.bar i{display:block;height:100%;background:var(--sea)}
 .bars .r{display:grid;grid-template-columns:120px 1fr 40px;gap:10px;align-items:center;margin-bottom:8px;font-size:.85rem}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .cal .h{background:#fbfaf6;padding:8px;font-size:.75rem;font-weight:600;color:var(--muted);text-align:center}
 .cal .d{background:#fff;min-height:105px;padding:6px;font-size:.8rem;cursor:pointer}
 .cal .d.out{background:#fbfaf6;color:#b0bac3}.cal .d.today .n{background:var(--sea);color:#fff;border-radius:99px;padding:0 6px}
@@ -77,6 +77,12 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .cal .ev.done{opacity:.45;text-decoration:line-through}
 .cal .ev.off{background:repeating-linear-gradient(135deg,#eef0f2 0 6px,#e3e6ea 6px 12px);color:var(--muted)}.cal .ev.web{background:var(--amber-l);color:var(--amber);font-weight:600}
 .small{font-size:.8rem}
+.form .sub{grid-column:1/-1;margin:8px 0 -2px;font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.dtypes{grid-column:1/-1;display:grid;gap:8px}
+.dt{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px 18px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:#fbfaf6}
+.dt b{font-size:.9rem;color:var(--ink)}
+.form .dt .dur{flex-direction:row;align-items:center;gap:6px;font-weight:500;white-space:nowrap}.form .dt .dur input{width:80px}
+@media (max-width:560px){.dt{grid-template-columns:1fr auto}.dt b{grid-column:1/-1}}
 .timeline{border-left:2px solid var(--line);margin-left:6px;padding-left:16px}
 .timeline .it{position:relative;margin-bottom:14px}.timeline .it::before{content:"";position:absolute;left:-22px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--sea)}
 .timeline small{color:var(--muted)}

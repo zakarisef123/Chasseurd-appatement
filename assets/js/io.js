@@ -88,6 +88,8 @@ function norm(a){
     badge:sold?['sold',soldLabel]:ex?['ex','Exclusivité']:/offre/i.test(st)?['off',st]:/nouveau/i.test(st)?['new','Nouveauté']:null};
 }
 const SECT=CONF.secteurs||[];
+/* communes réelles d'une sélection de lieux (un secteur devient la liste de ses communes) : c'est ce que le CRM compare aux biens */
+const zoneList=ps=>[...new Set(ps.flatMap(p=>p.sect?p.sect.communes:[p.label]))];
 function sectMatch(a,s){
   const q=nk(a.quartier),c=a.commune||'',qs=s.quartiers||[],cs=s.communes||[];
   if(qs.length){if(qs.some(x=>q.includes(nk(x))))return true;return cs.includes(c)&&!q}
@@ -416,8 +418,8 @@ if(app)(async()=>{
   const af=$('form[data-alert]',el.alert);
   af.addEventListener('submit',async e=>{e.preventDefault();const c=crit(),fd=new FormData(af);if(fd.get('bot-field'))return;
     const btn=$('button[type=submit]',af);btn.disabled=true;
-    const crit3={type:c.type,communes:c.lieux.map(p=>p.label),budgetMin:c.min||0,budgetMax:c.max||0,surfaceMin:c.surf||0,chambresMin:c.ch||0,piecesMin:c.pieces||0,tags:c.tags.filter(t=>t!=='dispo'),texte:el.q.value.trim()};
-    const r=await postLead({kind:'alerte',type:'acheteur',email:fd.get('email'),type_bien:c.type,budget:c.max?String(c.max):'',secteurs:crit3.communes.join(', '),criteres:JSON.stringify(crit3),message:'Alerte e-mail : '+(critChips(c).filter(x=>x!=='Favoris').join(' · ')||'tous les biens')});
+    const crit3={type:c.type,communes:zoneList(c.lieux),zones:c.lieux.map(p=>p.label),budgetMin:c.min||0,budgetMax:c.max||0,surfaceMin:c.surf||0,chambresMin:c.ch||0,piecesMin:c.pieces||0,tags:c.tags.filter(t=>t!=='dispo'),texte:el.q.value.trim()};
+    const r=await postLead({kind:'alerte',type:'acheteur',email:fd.get('email'),type_bien:c.type,budget:c.max?String(c.max):'',secteurs:crit3.zones.join(', '),criteres:JSON.stringify(crit3),message:'Alerte e-mail : '+(critChips(c).filter(x=>x!=='Favoris').join(' · ')||'tous les biens')});
     btn.disabled=false;if(r.ok){$('input[name=email]',af).value='';$('.form-ok',af).style.display='block';toast('Alerte créée')}else toast('Envoi impossible pour le moment : merci de m\'appeler.')});
   draw();
 })();
@@ -506,7 +508,7 @@ function dpeHTML(a){
   if(!a.dpe)return '';
   return `<div class="dpe" aria-label="Classe énergie ${esc(a.dpe)}">${'ABCDEFG'.split('').map((l,i)=>`<span class="${l===a.dpe?'on':''}" style="background:${DPE[l]};width:${34+i*9}%">${l}${l===a.dpe?' : ce bien':''}</span>`).join('')}</div>${a.consoEnergie||a.ges||a.emissionsGES?`<p class="small muted">${a.consoEnergie?`Consommation : ${esc(a.consoEnergie)} kWh/m²/an (énergie primaire)`:''}${a.emissionsGES?` · Émissions : ${esc(a.emissionsGES)} kg CO₂/m²/an`:''}${a.ges?` · GES : classe ${esc(a.ges)}`:''}</p>`:''}${a.depensesEnergie?`<p class="small muted">Montant estimé des dépenses annuelles d'énergie pour un usage standard : ${esc(a.depensesEnergie)}.</p>`:''}`;
 }
-async function share(a){const url=location.origin+ficheUrl(a);try{if(navigator.share){await navigator.share({title:a.titre,url});return}await navigator.clipboard.writeText(url);toast('Lien copié')}catch(_){}}
+async function share(a){const url=location.origin+ficheUrl(a);if(navigator.share){try{await navigator.share({title:a.titre,url})}catch(_){}return}try{await navigator.clipboard.writeText(url);toast('Lien copié')}catch(_){window.prompt('Copiez le lien de l\'annonce :',url)}}
 function openViewer(photos,start=0,title=''){
   const v=document.createElement('div');v.className='fv';v.setAttribute('role','dialog');v.setAttribute('aria-modal','true');v.setAttribute('aria-label','Photos du bien');
   v.innerHTML=`<div class="fv-top"><b><span data-n>${start+1}</span> / ${photos.length}</b><button type="button" data-x>${ico('x')} Fermer</button></div>
@@ -775,7 +777,7 @@ function openWizard(kind,preset={}){
         <div class="acts">${r.length?`<a class="btn" href="/acheter/?q=${encodeURIComponent(q)}">Voir ${r.length>1?'les '+r.length+' biens':'le bien'}</a>`:''}<a class="btn ghost" href="/recherche-sur-mesure/">Confier ma recherche</a></div>
         <form class="wz-in" data-al><input name="email" type="email" required placeholder="Votre e-mail pour l'alerte" aria-label="Votre e-mail" autocomplete="email"><button class="btn acc" type="submit">${ico('bell')} Créer l'alerte</button></form></div>`;
       $('form[data-al]',box).addEventListener('submit',async e=>{e.preventDefault();const em=$('input',e.target).value.trim();if(!em)return;
-        const cr={type,communes:s?[s.nom]:[],budgetMin:0,budgetMax:max,surfaceMin:0,chambresMin:0,tags:[]};
+        const cr={type,communes:s?s.communes:[],zones:s?[s.nom]:[],budgetMin:0,budgetMax:max,surfaceMin:0,chambresMin:0,tags:[]};
         const rr=await postLead({kind:'alerte',type:'acheteur',email:em,type_bien:type,secteurs:s?s.nom:'',budget:max?String(max):'',criteres:JSON.stringify(cr),message:`Alerte e-mail (parcours « J'achète ») : ${[type||'tous types',s?s.nom:'tout le Nord-Cotentin',max?'jusqu\'à '+fr(max)+' €':'budget libre'].join(', ')}`});
         if(rr.ok){e.target.outerHTML='<div class="form-ok" style="display:block">Alerte créée. Je vous écris dès qu\'un bien correspond.</div>';toast('Alerte créée')}});
     }else{
