@@ -7,22 +7,23 @@ HTML/CSS/JS sans framework, un générateur Python pour les pages, une fonction 
 
 | URL | Rôle |
 |---|---|
-| `/` | Accueil : recherche, biens à vendre, présentation, services, méthode, ventes récentes, secteurs |
-| `/acheter/` | Biens à vendre : filtres, carte, favoris, fiche en volet, demande de visite avec créneau |
+| `/` | Accueil orienté vendeurs : recherche « Vendre / Acheter », parcours guidés, prise de rendez-vous, biens du moment, ventes récentes, communes |
+| `/acheter/` | Recherche intelligente en langage naturel (« maison jardin Tourlaville 250 000 »), liste et carte côte à côte, filtres, favoris, alerte e-mail |
 | `/carte/` | Carte interactive du Nord-Cotentin : tous les biens (à vendre / vendus), limites des 151 communes, prix moyens au m², vue plan / satellite |
-| `/annonce/?id=…` | Fiche bien complète : galerie, DPE, honoraires, calcul de mensualité |
-| `/estimation/` | Estimation en ligne en 4 étapes (fourchette indicative + demande d'avis de valeur) |
+| `/annonce/?id=…` | Fiche bien : galerie plein écran (balayage sur mobile), vidéo et visite virtuelle, autour du bien, DPE, simulateur de financement, réservation de visite, biens similaires, bien précédent / suivant |
+| `/secteurs/<commune>/` | 12 pages communes (Cherbourg, Tourlaville, La Hague, Valognes…) : ambiance, prix indicatif, carte, biens du secteur, FAQ, communes voisines |
+| `/estimation/` | Estimation en ligne en 4 étapes (fourchette indicative) puis rendez-vous d'estimation à domicile |
 | `/vendre/` | Vendre avec Ismaïl : méthode, mandat, accompagnement |
 | `/recherche-sur-mesure/` | Recherche personnalisée pour les acquéreurs (alerte) |
 | `/investir/` | Investissement locatif + simulateur de rentabilité |
 | `/honoraires/` | Barème et calculateur d'honoraires |
-| `/secteurs/` | Communes couvertes |
+| `/secteurs/` | Les 12 communes principales et toutes les communes couvertes |
 | `/conseiller/` | Présentation, statut, réseau |
 | `/contact/` | Contact (sujet pré-rempli via `?sujet=`) |
 | `/faq/`, `/mentions-legales/` | FAQ, mentions légales (**à compléter**) |
 
 ### Modifier le site
-Les pages sont écrites dans `site-src/pages/*.html` ; l'en-tête, le menu, le pied de page, les balises SEO et les coordonnées sont dans `site-src/build.py` (dictionnaire `CONF`).
+Les pages sont écrites dans `site-src/pages/*.html` ; l'en-tête, le menu, le pied de page, les balises SEO et les coordonnées sont dans `site-src/build.py` (dictionnaire `CONF`). Les 12 pages communes sont générées depuis `site-src/communes.py` (textes, prix indicatifs, points forts, FAQ, photos libres de droits avec leurs crédits).
 ```bash
 python3 site-src/build.py
 ```
@@ -46,6 +47,8 @@ régénère toutes les pages, `sitemap.xml` et `robots.txt`. Styles : `assets/cs
 - **Agenda / tâches**, **Contacts** (historique, modèles d'e-mails, WhatsApp), **Commissions** (factures au réseau).
 - **Tableau de bord** : objectifs du mois (mandats, CA), « À traiter », agenda 7 jours, relances, entonnoir, origine des clients, commissions sur 12 mois.
 - **Demandes web** : chaque formulaire du site (estimation, visite, recherche, contact) est transformé en un clic en contact + estimation / visite / recherche + tâche.
+- **Rendez-vous en ligne** : dans *Réglages → Rendez-vous en ligne*, Ismaïl fixe ses horaires par jour, les rendez-vous proposés (estimation 60 min, visite 45 min, appel 30 min), le délai minimum et le battement entre deux rendez-vous. Le site ne propose que les créneaux libres de son agenda (tâches avec heure, visites planifiées, estimations) ; une tâche « Indisponible » sans heure bloque la journée, les jours fériés sont fermés. Un créneau réservé arrive tout seul dans l'Agenda avec la fiche contact (et l'estimation ou la visite).
+- **Alertes acquéreurs** : une alerte créée sur le site devient une recherche acquéreur avec ses critères et une tâche « Envoyer une sélection » ; dans l'onglet *Biens compatibles*, Ismaïl coche les biens et les envoie en un clic (e-mail, SMS, WhatsApp ou copie), l'envoi est noté dans l'historique.
 - **Réglages** : identité (RSAC, réseau), barème, taux de reversion, durée des mandats, fréquence des comptes-rendus, objectifs, sauvegardes, exports CSV.
 
 ## Mise en ligne
@@ -54,12 +57,15 @@ régénère toutes les pages, `sitemap.xml` et `robots.txt`. Styles : `assets/cs
 1. Netlify → *Site configuration → Environment variables* : ajouter `ADMIN_PASSWORD` (portée *Functions*, marquée secrète), puis redéployer.
 2. Le CRM s'ouvre sur `/crm/` avec ce mot de passe, identique sur téléphone et ordinateur (installable comme une application). Le mot de passe peut ensuite être changé dans *Réglages*.
 3. Sauvegarde automatique quotidienne (60 jours) ; les annonces publiées dans le CRM apparaissent immédiatement sur le site ; les formulaires du site arrivent dans « Demandes web ».
+4. La prise de rendez-vous du site devient « en temps réel » : `/api/slots` calcule les créneaux libres depuis l'agenda du CRM (`netlify/rdv.cjs`, partagé avec `server.js`) et un créneau déjà pris est refusé.
 
-Tant que `ADMIN_PASSWORD` n'est pas défini, le CRM fonctionne en **mode local** (données dans le navigateur) et le site lit `annonces.json`.
+Tant que `ADMIN_PASSWORD` n'est pas défini, le CRM fonctionne en **mode local** (données dans le navigateur), le site lit `annonces.json`, les formulaires passent par Netlify Forms et la prise de rendez-vous propose des créneaux indicatifs (confirmés ensuite par téléphone).
 
 **Autre hébergement** : `ADMIN_PASSWORD="…" node server.js` (variables `PORT`, `DATA_DIR`).
 
 **Annonces** : `annonces.json` contient les 13 biens repris de la page Les Porteclés (photos dans `assets/biens/<id>/`). Le CRM les importe automatiquement (bouton « Synchroniser depuis le site » sur la page Annonces).
+
+**Vidéo et visite virtuelle** : champs *Vidéo* (lien YouTube ou Vimeo) et *Visite virtuelle* (Matterport, Kuula, Nodalview…) dans l'annonce du CRM ; ils s'affichent sur la fiche du bien.
 
 **Carte** : fonds Esri (plan topographique et satellite, sans clé d'API), Leaflet et MarkerCluster embarqués dans `assets/vendor/leaflet/`, limites communales IGN simplifiées dans `assets/data/cotentin-communes.geojson`.
 

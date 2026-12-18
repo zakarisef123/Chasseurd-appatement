@@ -72,6 +72,7 @@ function fetchAnnonces(){
   })());
 }
 function norm(a){
+  ['video','visite'].forEach(k=>{if(a[k]&&!/^https:\/\/[^\s"'<>]+$/i.test(String(a[k]).trim()))a[k]='';else if(a[k])a[k]=String(a[k]).trim()}); // liens https uniquement
   const txt=nk([a.titre,a.description,a.atouts].join(' ')),st=String(a.statut||'À vendre');
   const sold=/vendu|compromis|acte/i.test(st),soldLabel=/vendu/i.test(st)?'Vendu':'Sous compromis',ex=/exclu/i.test(st)||a.exclusivite==='Oui';
   const tags=[];
