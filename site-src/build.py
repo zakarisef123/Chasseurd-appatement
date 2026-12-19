@@ -21,6 +21,7 @@ from communes import COMMUNES, PHOTOS  # noqa: E402
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = {'fr': ROOT / 'site-src' / 'pages', 'en': ROOT / 'site-src' / 'pages-en'}
 SITE_URL = 'https://cotentin-chasse-immo.netlify.app'  # à remplacer par le nom de domaine définitif
+CREDIT = {'name': 'NextValueDigital', 'url': 'https://nextvaluedigital.com/'}  # agence qui a réalisé le site (pied de page)
 
 CONF = {
     'nom': 'Ismaïl Oujdi',
@@ -260,6 +261,7 @@ def footer(lang, alt):
  </div>
  <div class="legal"><span>© <span data-year></span> Ismaïl Oujdi, agent commercial indépendant en immobilier (EI), mandataire de SAS Immobilier Email (réseau Les Porteclés) · RSAC {c['rsac']}.</span>
  <span><a href="/honoraires/">Barème des honoraires</a> · <a href="/mentions-legales/">Mentions légales et confidentialité</a> · <a href="{alt}" hreflang="en" lang="en" data-keep-query>English version</a></span></div>
+ <div class="made-by">Site créé par <a href="{CREDIT['url']}" target="_blank" rel="noopener">{CREDIT['name']}</a></div>
 </div></footer>
 <div class="fab"><a href="{c['whatsapp']}" rel="noopener" target="_blank" aria-label="{s['wa_aria']}">{ico('chat')}</a></div>'''
     return f'''<footer class="foot"><div class="wrap">
@@ -274,6 +276,7 @@ def footer(lang, alt):
  </div>
  <div class="legal"><span>© <span data-year></span> Ismaïl Oujdi, independent estate agent (EI, sole trader), agent of SAS Immobilier Email (Les Porteclés network) · RSAC Cherbourg 878 351 204.</span>
  <span><a href="/en/fees/">Fee scale</a> · <a href="/en/legal/">Legal notice and privacy</a> · <a href="{alt}" hreflang="fr" lang="fr" data-keep-query>Version française</a></span></div>
+ <div class="made-by">Website created by <a href="{CREDIT['url']}" target="_blank" rel="noopener">{CREDIT['name']}</a></div>
 </div></footer>
 <div class="fab"><a href="{c['whatsapp']}" rel="noopener" target="_blank" aria-label="{s['wa_aria']}">{ico('chat')}</a></div>'''
 
