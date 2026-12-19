@@ -1512,7 +1512,7 @@ async function boot() {
     if (!status.authed) {
       $('#lock').hidden = false; $('#app').hidden = true;
       $('#lock-pin').type = 'password'; $('#lock-pin').placeholder = 'Mot de passe'; $('#lock-pin').removeAttribute('inputmode');
-      $('.lock-box p').textContent = status.configured ? 'Entrez votre mot de passe' : 'Définissez la variable ADMIN_PASSWORD sur le serveur pour activer le CRM.';
+      $('.lock-box p').textContent = status.configured ? 'Entrez votre mot de passe' : (status.hint || 'Définissez la variable ADMIN_PASSWORD sur le serveur pour activer le CRM.');
       $('#lock-form').onsubmit = async e => { e.preventDefault();
         const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('#lock-pin').value }) });
         if (!r.ok) { $('#lock-err').textContent = (await r.json().catch(() => ({}))).error || 'Erreur'; return; }

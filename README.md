@@ -80,6 +80,17 @@ Tant que `ADMIN_PASSWORD` n'est pas défini, le CRM fonctionne en **mode local**
 
 **Autre hébergement** : `ADMIN_PASSWORD="…" node server.js` (variables `PORT`, `DATA_DIR`).
 
+**Pied de page** : la mention « Site créé par NextValueDigital » (lien vers nextvaluedigital.com) se règle dans `CREDIT` en haut de `site-src/build.py`.
+
+**WordPress (extension à téléverser)** : `wordpress/cotentin-immo.zip` contient tout le site (FR et EN) et le CRM, avec l'API réécrite en PHP (même fonctionnement que sur Netlify).
+1. Dans l'administration WordPress : *Extensions → Ajouter → Téléverser une extension*, choisir `cotentin-immo.zip`, puis *Installer* et *Activer*. Le site remplace aussitôt le thème à la racine du domaine ; `/wp-admin` reste accessible.
+2. Menu *Site immobilier* : définir le mot de passe du CRM (les administrateurs WordPress connectés l'ouvrent aussi sans mot de passe) et l'adresse qui reçoit un e-mail à chaque demande ou rendez-vous (bouton d'e-mail de test ; si rien n'arrive, installer une extension SMTP).
+3. Mise à jour : refaire `python3 -B site-src/build.py` puis `python3 -B wordpress/build.py`, et téléverser le nouveau zip (« Remplacer la version installée »). Les données sont conservées.
+- Données : `wp-content/uploads/cotentin-immo-data-…/` (base du CRM, demandes, sauvegardes quotidiennes 60 jours, noms de fichiers aléatoires, accès web bloqué) et photos du CRM dans `wp-content/uploads/cotentin-immo-photos/`.
+- Les adresses du site (canonical, hreflang, sitemap, robots.txt) prennent automatiquement le nom de domaine du WordPress ; si WordPress est réglé sur « ne pas indexer », le site entier est aussi exclu des moteurs.
+- Conditions : WordPress 6.0+ à la racine du domaine (pas dans un sous-dossier), PHP 7.4+, permaliens activés (fait automatiquement à l'activation). Si l'hébergeur refuse le zip (taille maximale, environ 11 Mo), le décompresser et envoyer le dossier `cotentin-immo` dans `wp-content/plugins/` par FTP.
+- Code de l'extension : `wordpress/cotentin-immo/` (routeur des pages, API, créneaux de rendez-vous, page de réglages).
+
 **Annonces** : `annonces.json` contient les 13 biens repris de la page Les Porteclés (photos dans `assets/biens/<id>/`). Le CRM les importe automatiquement (bouton « Synchroniser depuis le site » sur la page Annonces).
 
 **Vidéo et visite virtuelle** : champs *Vidéo* (lien YouTube ou Vimeo) et *Visite virtuelle* (Matterport, Kuula, Nodalview…) dans l'annonce du CRM ; ils s'affichent sur la fiche du bien.
