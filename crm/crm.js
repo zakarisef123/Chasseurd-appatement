@@ -199,7 +199,7 @@ const ENT = {
       { k: 'type', l: 'Type', t: 'select', o: CONTACT_TYPES }, { k: 'statut', l: 'Statut', t: 'select', o: LEAD_STATUTS },
       { k: 'prenom', l: 'Prénom' }, { k: 'nom', l: 'Nom' },
       { k: 'telephone', l: 'Téléphone', t: 'tel' }, { k: 'email', l: 'E-mail', t: 'email' },
-      { k: 'societe', l: 'Société / étude' }, { k: 'source', l: 'Source', t: 'select', o: SOURCES },
+      { k: 'societe', l: 'Société / étude' }, { k: 'source', l: 'Source', t: 'select', o: SOURCES }, { k: 'canal', l: 'Arrivé sur le site via', ph: 'ex. Google, Facebook / Instagram' },
       { k: 'adresse', l: 'Adresse', full: true },
       { k: 'projet', l: 'Projet', t: 'select', o: ['', ...PROJETS] }, { k: 'budget', l: 'Budget (€)', t: 'number' },
       { k: 'financement', l: 'Financement', t: 'select', o: FINANCEMENTS }, { k: 'relance', l: 'Prochaine relance', t: 'date' },
@@ -546,7 +546,7 @@ function nextInvoice() { const y = new Date().getFullYear(); const n = db.factur
 
 /* ---------- Navigation ---------- */
 const NAV = [
-  ['dashboard', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>', 'Tableau de bord'], ['inbox', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>', 'Demandes web'],
+  ['dashboard', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>', 'Tableau de bord'], ['inbox', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>', 'Demandes web'], ['tunnel', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg>', 'Tunnel du site'],
   ['-', '', 'Vendeurs'], ['prospects', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>', 'Prospection'], ['estimations', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/></svg>', 'Estimations'], ['mandats', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h6"/></svg>', 'Mandats de vente'], ['biens', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>', 'Portefeuille'], ['annonces', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>', 'Annonces'],
   ['-', '', 'Acquéreurs'], ['recherches', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>', 'Acquéreurs'], ['visites', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>', 'Visites'], ['offres', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>', 'Offres'],
   ['-', '', 'Ventes & suivi'], ['ventes', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>', 'Dossiers de vente'], ['taches', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>', 'Agenda'], ['contacts', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>', 'Contacts'], ['factures', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8M12 17.5v-11"/></svg>', 'Commissions'],
@@ -573,6 +573,7 @@ function route() {
   const v = $('#view');
   if (current === 'dashboard') renderDashboard(v);
   else if (current === 'inbox') renderInbox(v);
+  else if (current === 'tunnel') renderTunnel(v);
   else if (current === 'reglages') renderSettings(v);
   else if (current === 'annonces') renderAnnonces(v);
   else if (ENT[current]) renderList(v, current);
@@ -873,6 +874,145 @@ function caChart() {
     <p class="muted" style="margin:10px 0 0"><span style="color:var(--sea)">■</span> Commissions sur actes signés &nbsp; <span style="color:var(--gold)">■</span> Prévues (dossiers en cours) &nbsp;—&nbsp; Total signé : <b>${eur(total)}</b> HT</p>`;
 }
 
+/* ---------- Tunnel du site ----------
+   Mesure d'audience anonyme du site (GET /api/stats : totaux par jour, sans cookie ni identifiant) :
+   d'où viennent les visiteurs, où ils s'arrêtent, combien envoient une demande ; puis ce que deviennent
+   dans le CRM les contacts arrivés par le site. */
+const TUN_PERIODS = [[7, '7 jours'], [30, '30 jours'], [90, '3 mois'], [365, '12 mois']];
+const TUN_PAGES = { accueil: 'Accueil', vendre: 'Vendre', estimation: 'Estimation', honoraires: 'Honoraires', acheter: 'Biens à vendre', annonce: 'Fiches des biens', carte: 'Carte des biens', investir: 'Investir', 'recherche-sur-mesure': 'Recherche sur mesure', secteurs: 'Secteurs', commune: 'Pages des communes', conseiller: 'Votre conseiller', contact: 'Contact et rendez-vous', faq: 'Questions fréquentes', guide: 'Guide d\'achat (anglais)', 'mentions-legales': 'Mentions légales', 404: 'Page introuvable', autre: 'Autres pages' };
+const TUN_LEADS = [['rdv-estimation', 'Rendez-vous d\'estimation'], ['estimation', 'Estimation par e-mail ou rappel'], ['vendeur', 'Message vendeur'], ['rdv-visite', 'Visite d\'un bien'], ['rdv-visio', 'Visite en visio'], ['rdv-appel', 'Rendez-vous téléphonique'], ['alerte', 'Alerte e-mail'], ['recherche', 'Recherche sur mesure'], ['acheteur', 'Message acquéreur'], ['investisseur', 'Message investisseur'], ['autre', 'Autre demande']];
+const TUN_WZ = { vendre: 'Je vends', acheter: 'J\'achète', investir: 'J\'investis' };
+const nfr = n => Math.round(n || 0).toLocaleString('fr-FR');
+const npl = (n, w, ws = w + 's') => nfr(n) + ' ' + (n > 1 ? ws : w);
+const tunRate = (a, b) => b ? pct(a / b * 100) : '—';
+function tunSum(days) {
+  const t = { pv: 0, en: 0, v: {}, e: {}, lp: {}, rf: {}, f: {}, c: {}, dc: {} };
+  for (const d of days) {
+    t.pv += +d.pv || 0; t.en += +d.en || 0;
+    for (const k of ['v', 'e', 'lp', 'rf', 'f', 'c', 'dc']) for (const [x, n] of Object.entries(d[k] || {})) t[k][x] = (t[k][x] || 0) + (+n || 0);
+  }
+  const f = t.f, sum = o => Object.values(o).reduce((a, b) => a + b, 0);
+  t.visits = sum(t.e);
+  t.leads = Object.entries(f).filter(([k]) => k.startsWith('lead:')).reduce((a, [, n]) => a + n, 0);
+  t.direct = (f.tel || 0) + (f.wa || 0) + (f.mail || 0);
+  return t;
+}
+function tunDelta(cur, prev) {
+  if (!prev) return cur ? '<span class="delta up">nouveau</span>' : '';
+  const d = Math.round((cur - prev) / prev * 100);
+  return d ? `<span class="delta ${d > 0 ? 'up' : 'down'}" title="Par rapport à la période précédente">${d > 0 ? '+' : '−'}${Math.abs(d)} %</span>` : '<span class="delta">=</span>';
+}
+/* barres horizontales d'une même couleur : étapes d'un parcours (taux de passage dans le libellé) ou classement */
+function tunBars(rows, steps) {
+  const max = Math.max(1, ...rows.map(r => r[1]));
+  return `<div class="tbars">${rows.map(([l, n, sub], i) => `<div class="tb-r"><div class="tb-l"><span>${esc(l)}</span>${steps && i ? `<small>${tunRate(n, rows[i - 1][1])} de l'étape précédente</small>` : sub ? `<small>${esc(sub)}</small>` : ''}</div><div class="tb-b"><i style="width:${n ? Math.max(1.5, n / max * 100) : 0}%"></i></div><b class="tb-n">${nfr(n)}</b></div>`).join('')}</div>`;
+}
+/* évolution : colonnes par jour (7 et 30 jours), par semaine (3 mois) ou par mois (12 mois) */
+function tunBuckets(days) {
+  const n = days.length, out = [];
+  if (n <= 31) days.forEach(d => out.push({ from: d.day, to: d.day, days: [d] }));
+  else if (n <= 120) for (let i = 0; i < n; i += 7) { const g = days.slice(i, i + 7); out.push({ from: g[0].day, to: g[g.length - 1].day, days: g }); }
+  else { const by = {}; days.forEach(d => (by[d.day.slice(0, 7)] ||= []).push(d)); Object.values(by).forEach(g => out.push({ from: g[0].day, to: g[g.length - 1].day, days: g, month: true })); }
+  return out.map(b => { const t = tunSum(b.days); return { ...b, visits: t.visits, leads: t.leads }; });
+}
+const tunLabel = (b, short) => b.month ? new Date(b.from + 'T12:00').toLocaleDateString('fr-FR', { month: short ? 'short' : 'long', year: short ? undefined : 'numeric' })
+  : b.from === b.to ? new Date(b.from + 'T12:00').toLocaleDateString('fr-FR', short ? { day: 'numeric', month: 'short' } : { weekday: 'long', day: 'numeric', month: 'long' })
+  : `${short ? '' : 'semaine du '}${new Date(b.from + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}`;
+function tunColumns(bk, key, title) {
+  const max = Math.max(1, ...bk.map(b => b[key])), every = bk.length <= 14 ? 1 : Math.ceil(bk.length / 7);
+  return `<div class="tch"><div class="tch-h"><b>${title}</b><small class="muted">max. ${nfr(max)}</small></div>
+    <div class="tch-plot">${bk.map((b, i) => `<div class="tch-c" tabindex="0" data-i="${i}" aria-label="${esc(tunLabel(b))} : ${nfr(b.visits)} visite(s), ${nfr(b.leads)} demande(s)"><i style="height:${b[key] ? Math.max(2, b[key] / max * 100) : 0}%"></i></div>`).join('')}</div>
+    <div class="tch-x">${bk.map((b, i) => `<span>${i % every === 0 || i === bk.length - 1 && bk.length <= 14 ? esc(tunLabel(b, true)) : ''}</span>`).join('')}</div></div>`;
+}
+/* ce que deviennent dans le CRM les contacts arrivés par le site sur la période */
+function tunCrm(N) {
+  const from = addDays(today(), -(N - 1)), cs = db.contacts.filter(c => c.source === 'Site web' && (c.created || '').slice(0, 10) >= from), ids = new Set(cs.map(c => c.id));
+  const es = db.estimations.filter(e => ids.has(e.contactId)), ms = db.mandats.filter(m => ids.has(m.vendeurId)), vi = db.visites.filter(x => ids.has(x.acquereurId));
+  const key = c => String((c && c.canal) || 'Non renseigné').replace(/\s*\(.*\)\s*$/, '');
+  const by = {}; const add = (c, k) => { const o = by[key(c)] ||= { c: 0, e: 0, m: 0, v: 0 }; o[k]++; };
+  cs.forEach(c => add(c, 'c')); es.forEach(e => add(byId('contacts', e.contactId), 'e')); ms.forEach(m => add(byId('contacts', m.vendeurId), 'm')); vi.forEach(x => add(byId('contacts', x.acquereurId), 'v'));
+  const rows = Object.entries(by).sort((a, b) => b[1].m - a[1].m || b[1].c - a[1].c);
+  return `<div class="panel mt"><h2>Ce que deviennent les contacts du site</h2><p class="muted" style="margin-top:-6px">Contacts créés dans le CRM avec la source « Site web » sur la période, et la suite de leur parcours.</p>
+    ${cs.length ? `<div class="grid g2"><div>${tunBars([['Contacts venus du site', cs.length], ['Estimations', es.length], ['Mandats signés', ms.length]], true)}<p class="muted small-note">Côté acquéreurs : ${nfr(vi.length)} visite(s) organisée(s) pour ${nfr(cs.filter(c => ['Acquéreur', 'Investisseur'].includes(c.type)).length)} acquéreur(s) venus du site.</p></div>
+      <div class="table-wrap"><table class="tun-t"><thead><tr><th>Arrivés via</th><th class="right">Contacts</th><th class="right">Estimations</th><th class="right">Mandats</th></tr></thead><tbody>${rows.map(([k, o]) => `<tr><td>${esc(k)}</td><td class="right">${o.c}</td><td class="right">${o.e}</td><td class="right"><b>${o.m}</b></td></tr>`).join('')}</tbody></table></div></div>`
+      : '<p class="muted">Aucun contact créé depuis les demandes du site sur cette période. Les demandes se traitent dans « Demandes web » (bouton Traiter).</p>'}</div>`;
+}
+async function renderTunnel(v) {
+  const st = viewState.tunnel ||= { days: 30 }, N = st.days, tok = st.tok = (st.tok || 0) + 1;
+  const old = $('#tun-body', v);
+  if (old) old.style.opacity = '.45'; // nouvelle période : l'affichage précédent reste visible pendant le chargement
+  else v.innerHTML = `<div class="page-head"><div><h1>${NAV.find(x => x[0] === 'tunnel')[1]} Tunnel du site</h1><p>D'où viennent vos visiteurs, où ils s'arrêtent, et combien deviennent des clients.</p></div>
+      <div class="seg" id="tun-p" role="group" aria-label="Période">${TUN_PERIODS.map(([d, l]) => `<button data-d="${d}" aria-pressed="${d === N}" class="${d === N ? 'on' : ''}">${l}</button>`).join('')}</div></div><div id="tun-body"><div class="panel muted">Chargement…</div></div>`;
+  $$('#tun-p button', v).forEach(b => { b.classList.toggle('on', +b.dataset.d === N); b.setAttribute('aria-pressed', String(+b.dataset.d === N)); b.onclick = () => { st.days = +b.dataset.d; renderTunnel(v); }; });
+  let data = null;
+  if (MODE === 'server') { try { const r = await fetch('/api/stats?days=' + 2 * N, { cache: 'no-store' }); if (r.status === 401) return sessionExpired(); if (r.ok) data = await r.json(); } catch (_) {} }
+  if (tok !== st.tok || current !== 'tunnel') return;
+  const body = $('#tun-body', v); if (!body) return;
+  body.style.opacity = '';
+  let self = true; try { self = localStorage.getItem('io_nostat') !== '0'; } catch (_) {}
+  const note = `<div class="panel mt tun-note"><label class="tun-sw"><input type="checkbox" id="tun-self" ${self ? 'checked' : ''}> Ne pas compter mes propres visites du site sur cet appareil</label>
+    <p class="muted">Mesure anonyme et sans cookie : aucune adresse IP ni aucun identifiant n'est enregistré, seuls des totaux par jour sont conservés (25 mois). Les robots ne sont pas comptés. Une « visite » commence quand quelqu'un arrive sur le site depuis l'extérieur ; les chiffres restent indicatifs (un même visiteur qui revient le lendemain compte deux fois, certains bloqueurs empêchent la mesure).</p></div>`;
+  const bindNote = () => { const cb = $('#tun-self', body); if (cb) cb.onchange = () => { try { localStorage.setItem('io_nostat', cb.checked ? '1' : '0'); } catch (_) {} toast(cb.checked ? 'Vos visites ne sont pas comptées' : 'Vos visites sont comptées'); }; };
+  if (!data || !Array.isArray(data.days)) {
+    body.innerHTML = `<div class="panel" style="background:var(--blue-l);border-color:#c9dcf0"><b>Statistiques du site indisponibles ici.</b> Elles s'affichent quand le CRM est connecté au site en ligne : sur Netlify (une fois le mot de passe ADMIN_PASSWORD défini), avec l'extension WordPress ou avec le serveur (node server.js). Les compteurs démarrent dès la mise en ligne.</div>${tunCrm(N)}${note}`;
+    return bindNote();
+  }
+  const all = data.days, cur = tunSum(all.slice(-N)), prev = tunSum(all.slice(0, Math.max(0, all.length - N))), f = cur.f, F = k => f[k] || 0;
+  const kpi = (lbl, val, d, sub) => `<div class="panel kpi"><div class="lbl">${lbl}</div><div class="val">${val}${d}</div><div class="sub">${sub}</div></div>`;
+  const rate = cur.visits ? cur.leads / cur.visits * 100 : 0, prate = prev.visits ? prev.leads / prev.visits * 100 : 0;
+  const seller = [['Visites du site', cur.visits], ['Affichages de la page Estimation', cur.v.estimation || 0], ['Estimations commencées', F('est_start')], ['Fourchettes de prix affichées', F('est_result')], ['Demandes de vendeurs', F('seg:v')], ['dont rendez-vous d\'estimation', F('lead:rdv-estimation')]];
+  const buyer = [['Visites du site', cur.visits], ['Fiches de biens consultées', cur.v.annonce || 0], ['Biens ajoutés aux favoris', F('fav')], ['Demandes d\'acquéreurs', F('seg:a')], ['dont visites réservées', F('lead:rdv-visite') + F('lead:rdv-visio')]];
+  /* à retenir : le plus gros décrochage côté vendeurs, la meilleure source, la part de l'anglais */
+  const tips = [];
+  const drop = seller.slice(2).map((r, i) => [seller[i + 1], r]).filter(([a]) => a[1] >= 10).map(([a, b]) => [a[0], b[0], b[1] / a[1]]).sort((x, y) => x[2] - y[2])[0];
+  if (drop) tips.push(`Plus gros décrochage côté vendeurs : de « ${drop[0]} » à « ${drop[1]} » (${pct(drop[2] * 100)} seulement passent l'étape).`);
+  const best = Object.keys(cur.e).filter(s => cur.e[s] >= 10).map(s => [s, (cur.c[s] || 0) / cur.e[s]]).sort((a, b) => b[1] - a[1])[0];
+  if (best && best[1] > 0) tips.push(`Source qui convertit le mieux : ${best[0]}, ${pct(best[1] * 100)} des visites se terminent par une demande.`);
+  if (cur.pv >= 20 && cur.en) tips.push(`${pct(cur.en / cur.pv * 100)} des pages vues le sont en anglais (clientèle britannique).`);
+  if (F('nudge_show') >= 10) tips.push(`L'invitation discrète (estimation ou alerte) a été vue ${nfr(F('nudge_show'))} fois et cliquée dans ${tunRate(F('nudge_click:vendre') + F('nudge_click:acheter'), F('nudge_show:vendre') + F('nudge_show:acheter'))} des cas.`);
+  const srcs = [...new Set([...Object.keys(cur.e), ...Object.keys(cur.c), ...Object.keys(cur.dc)])].map(s => [s, cur.e[s] || 0, cur.c[s] || 0, cur.dc[s] || 0]).sort((a, b) => b[1] - a[1] || b[2] - a[2]);
+  const top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n);
+  const types = TUN_LEADS.map(([k, l]) => [l, F('lead:' + k)]).filter(x => x[1]);
+  const wz = Object.keys(TUN_WZ).map(k => [TUN_WZ[k], F('wz_start:' + k), F('wz_done:' + k)]).filter(x => x[1]);
+  const nud = [['Invitation « Estimer mon bien »', F('nudge_show:vendre'), F('nudge_click:vendre')], ['Invitation « Créer une alerte »', F('nudge_show:acheter'), F('nudge_click:acheter')]].filter(x => x[1]);
+  const bk = tunBuckets(all.slice(-N));
+  body.innerHTML = `<div class="grid g4">
+      ${kpi('Visites', nfr(cur.visits), tunDelta(cur.visits, prev.visits), `${npl(cur.pv, 'page vue', 'pages vues')}`)}
+      ${kpi('Demandes reçues', nfr(cur.leads), tunDelta(cur.leads, prev.leads), `${npl(F('seg:v'), 'vendeur')} · ${npl(F('seg:a'), 'acquéreur')}`)}
+      ${kpi('Taux de demande', cur.visits ? pct(rate) : '—', prev.visits && cur.visits ? `<span class="delta ${rate >= prate ? 'up' : 'down'}" title="Par rapport à la période précédente">${rate >= prate ? '+' : '−'}${Math.abs(rate - prate).toFixed(1).replace('.', ',')} pt</span>` : '', 'part des visites qui envoient une demande')}
+      ${kpi('Appels, WhatsApp, e-mails', nfr(cur.direct), tunDelta(cur.direct, prev.direct), `${npl(F('tel'), 'appel')} · ${nfr(F('wa'))} WhatsApp · ${npl(F('mail'), 'e&#8209;mail')}`)}
+    </div>
+    ${tips.length ? `<div class="panel mt tun-tips"><h2>À retenir</h2><ul>${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
+    <div class="grid g2 mt">
+      <div class="panel"><h2>Parcours vendeur</h2>${tunBars(seller, true)}</div>
+      <div class="panel"><h2>Parcours acquéreur</h2>${tunBars(buyer, true)}</div>
+    </div>
+    <div class="panel mt tun-ev"><h2>Évolution</h2>${tunColumns(bk, 'visits', 'Visites')}${tunColumns(bk, 'leads', 'Demandes reçues')}<div class="tch-tip" role="tooltip" hidden></div>
+      <details class="tun-det"><summary>Voir les chiffres</summary><div class="table-wrap"><table class="tun-t"><thead><tr><th>Période</th><th class="right">Visites</th><th class="right">Demandes</th></tr></thead><tbody>${bk.map(b => `<tr><td>${esc(tunLabel(b))}</td><td class="right">${nfr(b.visits)}</td><td class="right">${nfr(b.leads)}</td></tr>`).join('')}</tbody></table></div></details></div>
+    <div class="panel mt"><h2>D'où viennent les visiteurs</h2>
+      ${srcs.length ? `<div class="table-wrap"><table class="tun-t"><thead><tr><th>Source</th><th class="right">Visites</th><th class="right">Demandes</th><th class="right">Appels, WhatsApp, e-mails</th><th class="right">Taux de demande</th></tr></thead><tbody>
+      ${srcs.map(([s, e, c, dc]) => `<tr><td>${esc(s)}</td><td class="right">${nfr(e)}</td><td class="right">${nfr(c)}</td><td class="right">${nfr(dc)}</td><td class="right">${tunRate(c, e)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Pas encore de visites sur cette période.</p>'}
+      ${Object.keys(cur.rf).length ? `<p class="muted small-note">Autres sites qui vous envoient des visiteurs : ${top(cur.rf, 8).map(([h, n]) => `${esc(h)} (${n})`).join(', ')}.</p>` : ''}</div>
+    <div class="grid g2 mt">
+      <div class="panel"><h2>Pages d'arrivée</h2>${Object.keys(cur.lp).length ? tunBars(top(cur.lp, 8).map(([p, n]) => [p, n])) : '<p class="muted">Pas encore de données.</p>'}</div>
+      <div class="panel"><h2>Pages vues par rubrique</h2>${Object.keys(cur.v).length ? tunBars(top(cur.v, 10).map(([g, n]) => [TUN_PAGES[g] || g, n])) : '<p class="muted">Pas encore de données.</p>'}</div>
+    </div>
+    <div class="grid g2 mt">
+      <div class="panel"><h2>Demandes par type</h2>${types.length ? tunBars(types) : '<p class="muted">Aucune demande sur cette période.</p>'}</div>
+      <div class="panel"><h2>Parcours guidés et invitations</h2>${wz.length || nud.length ? `<div class="table-wrap"><table class="tun-t"><thead><tr><th></th><th class="right">Ouverts</th><th class="right">Terminés</th><th class="right">Taux</th></tr></thead><tbody>
+        ${wz.map(([l, a, b]) => `<tr><td>Parcours « ${esc(l)} »</td><td class="right">${nfr(a)}</td><td class="right">${nfr(b)}</td><td class="right">${tunRate(b, a)}</td></tr>`).join('')}
+        ${nud.map(([l, a, b]) => `<tr><td>${esc(l)}</td><td class="right">${nfr(a)} vues</td><td class="right">${nfr(b)} clics</td><td class="right">${tunRate(b, a)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Pas encore de données.</p>'}</div>
+    </div>
+    ${tunCrm(N)}${note}`;
+  bindNote();
+  /* infobulle des colonnes (souris et clavier) */
+  const tip = $('.tch-tip', body), panel = tip.parentElement;
+  const showTip = el => { const b = bk[+el.dataset.i]; tip.innerHTML = `<b>${nfr(b.visits)}</b> visite(s)<br><b>${nfr(b.leads)}</b> demande(s)<br><small>${esc(tunLabel(b))}</small>`; tip.hidden = false;
+    const r = el.getBoundingClientRect(), p = panel.getBoundingClientRect(); tip.style.left = Math.min(p.width - tip.offsetWidth - 8, Math.max(8, r.left - p.left + r.width / 2 - tip.offsetWidth / 2)) + 'px'; tip.style.top = (r.top - p.top - tip.offsetHeight - 8) + 'px'; $$('.tch-c', body).forEach(c => c.classList.toggle('hov', +c.dataset.i === +el.dataset.i)); };
+  const hideTip = () => { tip.hidden = true; $$('.tch-c.hov', body).forEach(c => c.classList.remove('hov')); };
+  $$('.tch-c', body).forEach(c => { c.addEventListener('pointerenter', () => showTip(c)); c.addEventListener('focus', () => showTip(c)); c.addEventListener('pointerleave', hideTip); c.addEventListener('blur', hideTip); });
+}
+
 /* ---------- Demandes web ---------- */
 function inbox() { if (MODE === 'server') return serverInbox; try { return JSON.parse(localStorage.getItem('cci_inbox') || '[]'); } catch (_) { return []; } }
 async function removeInbox(i) {
@@ -881,7 +1021,7 @@ async function removeInbox(i) {
   else { all.splice(i, 1); localStorage.setItem('cci_inbox', JSON.stringify(all)); }
   updateCounts();
 }
-const leadKind = l => l.kind === 'rdv' ? ({ estimation: 'RDV estimation', visite: 'RDV visite', visio: 'RDV visio', appel: 'RDV appel' }[l.rdv_type] || 'Rendez-vous') : l.kind === 'alerte' ? 'Alerte e-mail' : l.type === 'vendeur' ? (/estimation/i.test(l.message || '') ? 'Estimation en ligne' : 'Vendeur') : l.annonce_id || l.annonce_ref ? (/visite/i.test(l.message || '') ? 'Demande de visite' : 'Question sur un bien') : l.type === 'investisseur' ? 'Investisseur' : /alerte/i.test(l.message || '') ? 'Alerte e-mail' : 'Acquéreur';
+const leadKind = l => l.demande === 'estimation-email' ? 'Estimation par e-mail' : l.demande === 'rappel' ? 'Rappel demandé' : l.demande === 'recherche' ? 'Recherche sur mesure' : l.kind === 'rdv' ? ({ estimation: 'RDV estimation', visite: 'RDV visite', visio: 'RDV visio', appel: 'RDV appel' }[l.rdv_type] || 'Rendez-vous') : l.kind === 'alerte' ? 'Alerte e-mail' : l.type === 'vendeur' ? (/estimation/i.test(l.message || '') ? 'Estimation en ligne' : 'Vendeur') : l.annonce_id || l.annonce_ref ? (/visite/i.test(l.message || '') ? 'Demande de visite' : 'Question sur un bien') : l.type === 'investisseur' ? 'Investisseur' : /alerte/i.test(l.message || '') ? 'Alerte e-mail' : 'Acquéreur';
 async function renderInbox(v) {
   await refreshInbox();
   const list = inbox();
@@ -890,7 +1030,7 @@ async function renderInbox(v) {
     ${MODE === 'server' ? '' : `<div class="panel" style="margin-bottom:18px;background:var(--blue-l);border-color:#c9dcf0"><b>Mode local :</b> seules les demandes envoyées depuis ce navigateur apparaissent ici. Les autres arrivent par e-mail (Netlify Forms). Lancez le CRM avec le serveur (<code>node server.js</code>, voir README) pour tout recevoir en direct.</div>`}
     ${list.length ? `<div class="table-wrap"><table><thead><tr><th>Reçu le</th><th>Nature</th><th>Nom</th><th>Coordonnées</th><th>Détail</th><th></th></tr></thead><tbody>
     ${list.map((l, i) => `<tr><td>${new Date(l.recu).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</td><td>${pill(leadKind(l))}${l.langue === 'en' ? ' <span class="pill blue" title="Demande envoyée depuis le site anglais">EN</span>' : ''}</td><td><b>${esc(l.prenom)} ${esc(l.nom)}</b></td><td>${esc(l.email)}<br>${telLink(l.telephone)}</td>
-    <td>${l.annonce_ref ? `<span class="pill blue">Bien ${esc(l.annonce_ref)}</span><br>` : ''}${l.budget ? esc(l.budget) + ' · ' : ''}${esc([l.type_bien, l.commune_bien, l.surface && l.surface + ' m²', l.secteurs].filter(Boolean).join(' · '))}<br><small class="muted">${esc(l.message || '')}</small></td>
+    <td>${l.annonce_ref ? `<span class="pill blue">Bien ${esc(l.annonce_ref)}</span><br>` : ''}${l.budget ? esc(l.budget) + ' · ' : ''}${esc([l.type_bien, l.commune_bien, l.surface && l.surface + ' m²', l.secteurs].filter(Boolean).join(' · '))}<br><small class="muted">${esc(l.message || '')}</small>${l.canal || l.page ? `<br><small class="muted">Arrivé via <b>${esc(l.canal || 'inconnu')}</b>${l.page ? ' · envoyé depuis ' + esc(l.page) : ''}</small>` : ''}</td>
     <td class="right" style="white-space:nowrap"><button class="btn sm primary" data-imp="${i}">Traiter</button> <button class="btn sm danger" data-rm="${i}">✕</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="panel empty">Aucune nouvelle demande.</div>'}`;
   $$('[data-imp]', v).forEach(b => b.onclick = async () => {
     const all = inbox(), l = all[+b.dataset.imp], kind = leadKind(l), now = new Date().toISOString();
@@ -899,15 +1039,20 @@ async function renderInbox(v) {
     let c = db.contacts.find(x => (l.email && x.email === l.email) || (l.telephone && x.telephone && x.telephone.replace(/\D/g, '') === String(l.telephone).replace(/\D/g, '')));
     if (c && !confirm(`${cName(c)} existe déjà avec ces coordonnées. Rattacher la demande à sa fiche (OK) ou créer un nouveau contact (Annuler) ?`)) c = null;
     if (c && l.langue === 'en' && c.langue !== 'Anglais') c.langue = 'Anglais';
+    if (c && !c.canal && l.canal) c.canal = l.canal;
     if (!c) { c = { id: uid(), created: now, type, statut: 'Nouveau', source: 'Site web', prenom: l.prenom, nom: l.nom, email: l.email, telephone: l.telephone, rgpd: 'Oui', langue: l.langue === 'en' ? 'Anglais' : 'Français', projet: type === 'Investisseur' ? 'Investissement locatif' : type === 'Acquéreur' ? 'Résidence principale' : '', budget: num(String(l.budget || '').replace(/\s/g, '')) || '' }; db.contacts.push(c); }
-    c.relance = today(); log(c.id, 'Note', `Demande web (${kind}) : ${l.message || ''}`);
+    if (!c.canal && l.canal) c.canal = l.canal;
+    c.relance = today(); log(c.id, 'Note', `Demande web (${kind}) : ${l.message || ''}`); webOrigin(c, l);
     let next = null;
     if (type === 'Vendeur') { const e = { id: uid(), created: now, ...ENT.estimations.defaults(), contactId: c.id, type: l.type_bien || 'Maison', commune: l.commune_bien || '', surface: l.surface || '', titre: `${l.type_bien || 'Bien'} — ${l.commune_bien || ''} (${cName(c)})`, notes: l.message || '' };
       const m = /Fourchette indicative affichée : ([^.]+)/.exec(l.message || ''); if (m) e.notes += '\nFourchette vue en ligne : ' + m[1];
       db.estimations.push(e); next = ['estimations', e]; }
     else if (bien) { const dm = /créneau souhaité : (.+)$/.exec(l.message || ''); const vi = { id: uid(), created: now, ...ENT.visites.defaults(), bienId: bien.id, acquereurId: c.id, date: addDays(today(), 1), retour: dm ? 'Créneau demandé en ligne : ' + dm[1] : '' }; db.visites.push(vi); next = ['visites', vi]; }
     else if (!/alerte/i.test(l.message || '')) { const r = { id: uid(), created: now, ...ENT.recherches.defaults(), contactId: c.id, titre: 'Recherche ' + cName(c), typeBien: TYPES_BIEN.includes(l.type_bien) ? l.type_bien : 'Indifférent', budgetMax: num(String(l.budget || '').replace(/\s/g, '')) || '', secteurs: l.secteurs || '', criteres: l.message || '', projet: type === 'Investisseur' ? 'Investissement locatif' : 'Résidence principale' }; db.recherches.push(r); next = ['recherches', r]; }
-    db.taches.push({ id: uid(), created: now, titre: `Rappeler ${cName(c)} — ${kind}`, type: 'Appel', fait: 'À faire', date: today(), contactId: c.id, bienId: bien?.id });
+    const tache = l.demande === 'estimation-email' ? { titre: `Envoyer l'estimation affinée par e-mail à ${cName(c)}${l.email ? ' (' + l.email + ')' : ''}`, type: 'Estimation', notes: 'Promis sur le site : sous 24 h (jours ouvrés). Proposer ensuite la visite d\'estimation.' }
+      : l.demande === 'rappel' ? { titre: `Rappeler ${cName(c)}${l.creneau ? ' (créneau : ' + String(l.creneau).toLowerCase() + ')' : ''}`, type: 'Appel', notes: 'Rappel demandé depuis le résultat de l\'estimation en ligne (promis sous 24 h).' }
+      : { titre: `Rappeler ${cName(c)} — ${kind}`, type: 'Appel' };
+    db.taches.push({ id: uid(), created: now, ...tache, fait: 'À faire', date: today(), contactId: c.id, bienId: bien?.id });
     await removeInbox(+b.dataset.imp); save(); toast('Contact + ' + (next ? ENT[next[0]].one : 'tâche') + ' créés'); renderInbox(v);
     if (next) openForm(next[0], next[1]);
   });
@@ -923,11 +1068,14 @@ function findContact(l) {
   const tel = String(l.telephone || '').replace(/\D/g, ''), em = String(l.email || '').toLowerCase();
   return db.contacts.find(x => (em && (x.email || '').toLowerCase() === em) || (tel.length >= 9 && x.telephone && x.telephone.replace(/\D/g, '').slice(-9) === tel.slice(-9)));
 }
+/* origine de la visite (Google, Facebook…) et page d'envoi, notées dans l'historique du contact */
+function webOrigin(c, l) { if (c && (l.canal || l.page)) log(c.id, 'Note', `Arrivé sur le site via ${l.canal || 'origine inconnue'}${l.page ? ' (demande envoyée depuis ' + l.page + ')' : ''}`); }
 function contactFor(l, type) {
   let c = findContact(l);
-  if (!c) { c = { id: uid(), created: new Date().toISOString(), type, statut: 'Nouveau', source: 'Site web', prenom: l.prenom || '', nom: l.nom || '', email: l.email || '', telephone: l.telephone || '', adresse: l.adresse || '', rgpd: 'Oui', langue: l.langue === 'en' ? 'Anglais' : 'Français',
+  if (!c) { c = { id: uid(), created: new Date().toISOString(), type, statut: 'Nouveau', source: 'Site web', canal: l.canal || '', prenom: l.prenom || '', nom: l.nom || '', email: l.email || '', telephone: l.telephone || '', adresse: l.adresse || '', rgpd: 'Oui', langue: l.langue === 'en' ? 'Anglais' : 'Français',
     projet: type === 'Investisseur' ? 'Investissement locatif' : type === 'Acquéreur' ? 'Résidence principale' : '', budget: num(String(l.budget || '').replace(/\s/g, '')) || '' }; db.contacts.push(c); }
-  else { ['prenom', 'nom', 'email', 'telephone', 'adresse'].forEach(k => { if (!c[k] && l[k]) c[k] = l[k]; }); if (l.langue === 'en') c.langue = 'Anglais'; }
+  else { ['prenom', 'nom', 'email', 'telephone', 'adresse', 'canal'].forEach(k => { if (!c[k] && l[k]) c[k] = l[k]; }); if (l.langue === 'en') c.langue = 'Anglais'; }
+  webOrigin(c, l);
   return c;
 }
 function importRdv(l) {
@@ -1493,6 +1641,7 @@ function seedDemo() {
 }
 /* ---------- Démarrage ---------- */
 function start() {
+  try { if (localStorage.getItem('io_nostat') !== '0') localStorage.setItem('io_nostat', '1'); } catch (_) {} // vos propres visites du site ne sont pas comptées (réglable dans Tunnel du site)
   buildNav(); route(); setupSearch();
   if (MODE === 'server') { const sp = document.createElement('span'); sp.id = 'sync'; sp.className = 'muted'; sp.style.fontSize = '.82rem'; $('.top').insertBefore(sp, $('#quick-add')); setSync('✓'); }
   addEventListener('hashchange', route);

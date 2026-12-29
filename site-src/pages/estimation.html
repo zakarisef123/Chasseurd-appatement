@@ -25,19 +25,32 @@
         <div class="gauge"><span></span></div><div class="glab"><span>Bas</span><span>Médian</span><span>Haut</span></div></div>
         <div class="note"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg> Fourchette statistique calculée à partir de prix au m² moyens. Seul l'avis de valeur après visite tient compte de votre bien réel.</div>
         <div class="est-next">
-          <h4>Pour un prix précis, je viens voir votre bien</h4>
-          <div data-booking data-types="estimation" data-type="estimation" data-from-estimator data-compact></div>
-          <details class="est-call"><summary>Je préfère être rappelé</summary>
-          <form class="form" data-lead>
-          <input type="hidden" name="type" value="vendeur"><input type="hidden" name="type_bien"><input type="hidden" name="commune_bien"><input type="hidden" name="surface"><input type="hidden" name="message"><p hidden><input name="bot-field"></p>
-          <div class="two"><input name="prenom" required placeholder="Prénom" autocomplete="given-name" aria-label="Prénom"><input name="telephone" type="tel" required placeholder="Téléphone" autocomplete="tel" aria-label="Téléphone"></div>
-          <input name="email" type="email" placeholder="E-mail (pour recevoir l'avis écrit)" autocomplete="email" aria-label="E-mail">
-          <button class="btn ghost block" type="submit">Être rappelé</button>
-          <p class="consent">Gratuit et sans engagement. Vos données servent uniquement à traiter votre demande.</p>
-          <div class="form-ok">Merci ! Je vous rappelle sous 24 h pour convenir d'une visite.</div>
-          </form></details>
+          <ol class="est-path" aria-label="Les étapes de votre vente"><li class="done">Fourchette en ligne</li><li class="cur">Avis de valeur précis</li><li>Mise en vente</li></ol>
+          <h4>Et maintenant, que souhaitez-vous ?</h4>
+          <div class="est-ch">
+            <button type="button" class="est-c on" aria-pressed="true" data-c="visite">{{ico:home}}<span><b>Une visite d'estimation</b><small>Le prix exact, avis écrit sous 48 h</small></span></button>
+            <button type="button" class="est-c" aria-pressed="false" data-c="email">{{ico:mail}}<span><b>Mon estimation par e-mail</b><small>Affinée par Ismaïl sous 24 h</small></span></button>
+            <button type="button" class="est-c" aria-pressed="false" data-c="rappel">{{ico:phone}}<span><b>Être rappelé</b><small>Au moment qui vous arrange</small></span></button>
+          </div>
+          <div class="est-p" data-p="visite"><div data-booking data-types="estimation" data-type="estimation" data-from-estimator data-compact></div></div>
+          <form class="est-p form" data-p="email" data-lead data-demande="estimation-email" data-thanks="estimation" hidden>
+            <input type="hidden" name="type" value="vendeur"><p hidden><input name="bot-field" tabindex="-1" autocomplete="off"></p>
+            <p class="est-p-t">Je compare votre bien aux ventes récentes du secteur et vous envoie une estimation affinée, avec mes conseils pour bien vendre, sous 24 h (jours ouvrés).</p>
+            <div class="two"><input name="prenom" required placeholder="Prénom" autocomplete="given-name" aria-label="Prénom"><input name="email" type="email" required placeholder="E-mail" autocomplete="email" aria-label="E-mail"></div>
+            <input name="telephone" type="tel" placeholder="Téléphone (facultatif)" autocomplete="tel" aria-label="Téléphone (facultatif)">
+            <button class="btn acc block" type="submit">Recevoir mon estimation détaillée</button>
+            <p class="consent">Gratuit et sans engagement. Vos coordonnées servent uniquement à vous répondre. <a href="/mentions-legales/#confidentialite">Confidentialité</a></p>
+          </form>
+          <form class="est-p form" data-p="rappel" data-lead data-demande="rappel" data-thanks="rappel" hidden>
+            <input type="hidden" name="type" value="vendeur"><p hidden><input name="bot-field" tabindex="-1" autocomplete="off"></p>
+            <div class="two"><input name="prenom" required placeholder="Prénom" autocomplete="given-name" aria-label="Prénom"><input name="telephone" type="tel" required placeholder="Téléphone" autocomplete="tel" aria-label="Téléphone"></div>
+            <div class="field-row"><span class="fl">Plutôt (facultatif)</span><div class="chips" data-group="e-cr" data-field="creneau" data-multi><button type="button" class="chip" data-v="Matin">Matin</button><button type="button" class="chip" data-v="Midi">Midi</button><button type="button" class="chip" data-v="Après-midi">Après-midi</button><button type="button" class="chip" data-v="Soir">Soir</button></div></div>
+            <button class="btn acc block" type="submit">Être rappelé</button>
+            <p class="consent">Gratuit et sans engagement. Vos données servent uniquement à traiter votre demande. <a href="/mentions-legales/#confidentialite">Confidentialité</a></p>
+          </form>
         </div></div>
       <div class="stepnav"><button type="button" class="btn ghost" id="e-prev">{{ico:left}} Retour</button><button type="button" class="btn" id="e-next">Continuer {{ico:right}}</button></div>
+      <p class="est-foot">{{ico:shield}} Sans inscription · Résultat immédiat · Vos données ne sont jamais revendues</p>
     </div>
   </div>
 </section>
@@ -60,3 +73,18 @@
       <a class="btn" href="/vendre/">Découvrir ma méthode de vente</a></div>
   </div>
 </section>
+
+<section><div class="narrow faq reveal">
+  <span class="eyebrow">Avant de vous lancer</span><h2>Vos questions sur l'estimation</h2>
+  <details><summary>L'estimation est-elle vraiment gratuite ?</summary><p>Oui. La fourchette en ligne comme l'avis de valeur après visite sont gratuits et sans engagement : vous restez libre de vendre seul, avec moi ou avec une autre agence.</p></details>
+  <details><summary>Dois-je signer un mandat après l'estimation ?</summary><p>Non. L'avis de valeur vous appartient. Si vous décidez ensuite de vendre avec moi, nous en parlons à votre rythme, et les honoraires ne sont dus qu'à la signature de l'acte de vente.</p></details>
+  <details><summary>Pourquoi la fourchette en ligne diffère-t-elle de l'avis de valeur ?</summary><p>La fourchette repose sur les prix moyens au m² du secteur. L'avis de valeur tient compte de votre bien réel : état, étage, exposition, vue, extérieur, DPE et ventes comparables récentes dans votre rue ou votre quartier.</p></details>
+  <details><summary>Combien de temps dure la visite d'estimation ?</summary><p>Comptez 45 minutes à 1 heure selon la taille du bien. Je regarde l'état général, les travaux éventuels et les atouts, et je réponds à vos questions sur la vente. Vous recevez ensuite un avis de valeur écrit sous 48 h.</p></details>
+  <details><summary>Quels documents préparer ?</summary><p>Aucun n'est obligatoire pour la visite. Si vous les avez sous la main : titre de propriété, dernier avis de taxe foncière, diagnostics déjà réalisés, factures de travaux et, pour un appartement, les charges et les derniers procès-verbaux d'assemblée générale.</p></details>
+  <details><summary>Que deviennent mes informations ?</summary><p>Elles servent uniquement à vous répondre et à suivre votre projet. Elles ne sont jamais vendues ni cédées. Détails dans la page <a href="/mentions-legales/#confidentialite">Confidentialité</a>.</p></details>
+</div></section>
+
+<section class="sec-alt"><div class="wrap"><div class="cta-band reveal">
+  <div><h2>Prêt à connaître la valeur de votre bien ?</h2><p>Trois questions, une fourchette immédiate, puis un avis de valeur précis si vous le souhaitez.</p></div>
+  <div class="acts"><a class="btn acc lg" href="#estimator">Commencer l'estimation</a><a class="btn ghost lg" href="{{telHref}}">{{ico:phone}} {{tel}}</a></div>
+</div></div></section>

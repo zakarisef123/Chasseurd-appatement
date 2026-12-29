@@ -29,7 +29,7 @@
   <div class="reveal"><span class="eyebrow">Votre projet</span><h2>Décrivez votre recherche</h2><p class="muted">Deux minutes suffisent. Je vous rappelle pour affiner, puis je vous envoie les premiers biens correspondants.</p>
     <ul class="checks"><li>Gratuit pour démarrer, sans engagement</li><li>Alertes sur les biens dès qu'ils arrivent</li><li>Idéal en cas de mutation ou d'achat à distance</li></ul>
     <p class="small muted">Les conditions d'une éventuelle mission de recherche (mandat de recherche, honoraires) vous sont présentées par écrit avant tout engagement.</p></div>
-  <form class="card shadow form reveal" data-lead>
+  <form class="card shadow form reveal" data-lead data-demande="recherche" data-thanks="acheteur">
     <input type="hidden" name="type" value="acheteur"><p hidden><input name="bot-field"></p>
     <label>Je cherche<div class="chips" data-group="tb" data-field="type_bien"><button type="button" class="chip on" data-v="Maison">Maison</button><button type="button" class="chip" data-v="Appartement">Appartement</button><button type="button" class="chip" data-v="Immeuble">Immeuble</button><button type="button" class="chip" data-v="Terrain">Terrain</button></div></label>
     <div class="two"><label>Budget maximum<input name="budget" inputmode="numeric" placeholder="ex. 250 000 €" data-prefill="max"></label><label>Secteurs souhaités<input name="secteurs" placeholder="ex. Tourlaville, La Hague" data-prefill="q"></label></div>
@@ -38,6 +38,5 @@
     <input name="email" type="email" placeholder="E-mail" autocomplete="email">
     <button class="btn acc block" type="submit">Envoyer ma recherche</button>
     <p class="consent">Vos données servent uniquement à traiter votre recherche. <a href="/mentions-legales/">Confidentialité</a></p>
-    <div class="form-ok">Recherche bien reçue ✓ — je vous rappelle rapidement pour en parler.</div>
   </form>
 </div></section>

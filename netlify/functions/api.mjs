@@ -6,6 +6,7 @@
 import { getStore } from '@netlify/blobs';
 import crypto from 'node:crypto';
 import rdv from '../rdv.cjs';
+import stats from '../stats.cjs';
 
 export const config = { path: ['/api/*', '/uploads/*'] };
 
@@ -67,6 +68,21 @@ function publicAnnonces(db) {
   })).sort((a, b) => (b.datePublication || '').localeCompare(a.datePublication || ''));
 }
 
+/* mesure d'audience anonyme : compteurs par jour, une entrée « stats/AAAA-MM » par mois (écriture conditionnelle, 25 mois conservés) */
+async function addStat(s, ev) {
+  const date = stats.today(), key = 'stats/' + date.slice(0, 7);
+  for (let i = 0; i < 10; i++) {
+    if (i) await new Promise(r => setTimeout(r, 20 + Math.random() * 60 * i)); // écriture concurrente : on relit et on réessaie
+    const cur = await s.getWithMetadata(key, { type: 'json' });
+    const month = stats.add(cur ? cur.data : {}, ev, date);
+    const r = await s.setJSON(key, month, cur ? (cur.etag ? { onlyIfMatch: cur.etag } : {}) : { onlyIfNew: true });
+    if (!r || r.modified !== false) {
+      if (!cur) { const { blobs } = await s.list({ prefix: 'stats/' }); for (const k of stats.expired(blobs.map(x => x.key.slice(6)))) await s.delete('stats/' + k); }
+      return;
+    }
+  }
+}
+
 async function readBody(req) {
   const type = req.headers.get('content-type') || '';
   const raw = await req.text();
@@ -104,13 +120,22 @@ export default async (req, context) => {
       return json(200, rdv.slots(db, inbox || [], type));
     }
 
+    /* mesure d'audience : enregistrée même avant l'activation du CRM ; réponse vide dans tous les cas */
+    if (p === '/api/events' && m === 'POST') {
+      let b = null;
+      try { const raw = await req.text(); if (raw.length <= 4000) b = JSON.parse(raw); } catch (_) { /* événement illisible : ignoré */ }
+      const ev = stats.clean(b, req.headers.get('user-agent'));
+      if (ev) await addStat(s, ev);
+      return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
+    }
+
     if (p === '/api/leads' && m === 'POST') {
       if (!(await configured(s))) return json(503, { error: 'CRM en ligne non activé' }); // le site bascule sur Netlify Forms
       const b = await readBody(req);
       if (b['bot-field']) return json(200, { ok: true });
       if (!b.email && !b.telephone) return json(400, { error: 'Coordonnées manquantes' });
       if (await leadFlood(s, ip)) return json(429, { error: 'Trop de demandes, merci de réessayer plus tard' });
-      const keep = ['kind', 'type', 'prenom', 'nom', 'email', 'telephone', 'budget', 'type_bien', 'secteurs', 'commune_bien', 'surface', 'message', 'annonce_ref', 'annonce_id', 'adresse', 'delai', 'pieces', 'etat', 'atouts', 'estimation_basse', 'estimation_haute', 'creneau', 'projet', 'financement', 'langue'];
+      const keep = ['kind', 'type', 'prenom', 'nom', 'email', 'telephone', 'budget', 'type_bien', 'secteurs', 'commune_bien', 'surface', 'message', 'annonce_ref', 'annonce_id', 'adresse', 'delai', 'pieces', 'etat', 'atouts', 'estimation_basse', 'estimation_haute', 'creneau', 'projet', 'financement', 'langue', 'demande', 'canal', 'page'];
       const lead = { id: crypto.randomUUID(), recu: new Date().toISOString(), source: 'Site web' };
       for (const k of keep) if (b[k]) lead[k] = clip(b[k]);
       if (lead.kind && !['rdv', 'alerte'].includes(lead.kind)) delete lead.kind;
@@ -168,6 +193,12 @@ export default async (req, context) => {
       return json(200, { ok: true, saved: new Date().toISOString() });
     }
     if (p === '/api/inbox' && m === 'GET') return json(200, (await s.get('inbox', { type: 'json' })) || []);
+    if (p === '/api/stats' && m === 'GET') {
+      const { from, to } = stats.period(url.searchParams.get('days'));
+      const keys = stats.monthsBetween(from, to);
+      const months = Object.fromEntries(await Promise.all(keys.map(async k => [k, (await s.get('stats/' + k, { type: 'json' })) || {}])));
+      return json(200, { from, to, days: stats.days(months, from, to) });
+    }
     if (p.startsWith('/api/inbox/') && m === 'DELETE') {
       const id = decodeURIComponent(p.slice(11));
       await s.setJSON('inbox', ((await s.get('inbox', { type: 'json' })) || []).filter(l => l.id !== id));

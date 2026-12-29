@@ -1,8 +1,8 @@
 <?php
 /*
  * API du site et du CRM (/api/…) : même contrat que netlify/functions/api.mjs et server.js.
- * Publique : status, annonces, slots, leads, login, logout.
- * Protégée (session du CRM ou administrateur WordPress connecté) : password, db, inbox, upload, backups.
+ * Publique : status, annonces, slots, leads, events (mesure d'audience anonyme), login, logout.
+ * Protégée (session du CRM ou administrateur WordPress connecté) : password, db, inbox, stats, upload, backups.
  */
 
 if (!defined('ABSPATH')) {
@@ -337,6 +337,26 @@ function cci_api_route($p, $m) {
 		cci_api_send(200, cci_rdv_slots(cci_read_json('db.json', null), cci_read_json('inbox.json', array()), $type));
 	}
 
+	/* mesure d'audience anonyme : réponse vide dans tous les cas */
+	if ($p === '/api/events' && $m === 'POST') {
+		$len = isset($_SERVER['CONTENT_LENGTH']) ? (int) $_SERVER['CONTENT_LENGTH'] : 0;
+		$raw = '';
+		if ($len <= 4000) {
+			$fp = fopen('php://input', 'rb');
+			$raw = $fp ? (string) stream_get_contents($fp, 4001) : '';
+			if ($fp) {
+				fclose($fp);
+			}
+		}
+		$b = strlen($raw) <= 4000 ? json_decode($raw, true) : null;
+		$ev = cci_stats_clean($b, isset($_SERVER['HTTP_USER_AGENT']) ? wp_unslash($_SERVER['HTTP_USER_AGENT']) : '');
+		if ($ev !== null) {
+			cci_stats_record($ev);
+		}
+		cci_api_headers(204, 'no-store');
+		exit;
+	}
+
 	if ($p === '/api/leads' && $m === 'POST') {
 		$b = cci_api_parse(cci_api_body(50000));
 		if (isset($b['bot-field']) && cci_truthy($b['bot-field'])) {
@@ -350,7 +370,7 @@ function cci_api_route($p, $m) {
 			cci_api_send(429, array('error' => 'Trop de demandes, merci de réessayer plus tard'));
 		}
 		cci_hit('lead' . $ip, 900);
-		$keep = array('kind', 'type', 'prenom', 'nom', 'email', 'telephone', 'budget', 'type_bien', 'secteurs', 'commune_bien', 'surface', 'message', 'annonce_ref', 'annonce_id', 'adresse', 'delai', 'pieces', 'etat', 'atouts', 'estimation_basse', 'estimation_haute', 'creneau', 'projet', 'financement', 'langue');
+		$keep = array('kind', 'type', 'prenom', 'nom', 'email', 'telephone', 'budget', 'type_bien', 'secteurs', 'commune_bien', 'surface', 'message', 'annonce_ref', 'annonce_id', 'adresse', 'delai', 'pieces', 'etat', 'atouts', 'estimation_basse', 'estimation_haute', 'creneau', 'projet', 'financement', 'langue', 'demande', 'canal', 'page');
 		$lead = array('id' => wp_generate_uuid4(), 'recu' => cci_iso_now(), 'source' => 'Site web');
 		foreach ($keep as $k) {
 			if (isset($b[$k]) && cci_truthy($b[$k])) {
@@ -463,6 +483,9 @@ function cci_api_route($p, $m) {
 	if ($p === '/api/inbox' && $m === 'GET') {
 		$raw = cci_read_raw('inbox.json');
 		cci_api_send(200, $raw === null ? '[]' : $raw, 'no-store', true);
+	}
+	if ($p === '/api/stats' && $m === 'GET') {
+		cci_api_send(200, cci_stats_read(isset($_GET['days']) && is_string($_GET['days']) ? wp_unslash($_GET['days']) : '30'));
 	}
 	if (cci_starts($p, '/api/inbox/') && $m === 'DELETE') {
 		$id = rawurldecode(substr($p, 11));

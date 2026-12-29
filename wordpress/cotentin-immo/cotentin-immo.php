@@ -27,6 +27,7 @@ define('CCI_NOTIFY_DEFAULT', 'ismail.oujdi@immobilier.email');
 
 require_once __DIR__ . '/inc/store.php';
 require_once __DIR__ . '/inc/rdv.php';
+require_once __DIR__ . '/inc/stats.php';
 require_once __DIR__ . '/inc/api.php';
 require_once __DIR__ . '/inc/router.php';
 if (is_admin()) {

@@ -25,19 +25,32 @@
         <div class="gauge"><span></span></div><div class="glab"><span>Low</span><span>Median</span><span>High</span></div></div>
         <div class="note"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg> A statistical range based on average prices per m². Only a written valuation after a visit takes your actual property into account.</div>
         <div class="est-next">
-          <h4>For an accurate price, I'll come and see your property</h4>
-          <div data-booking data-types="estimation" data-type="estimation" data-from-estimator data-compact></div>
-          <details class="est-call"><summary>I'd rather you called me back</summary>
-          <form class="form" data-lead>
-          <input type="hidden" name="type" value="vendeur"><input type="hidden" name="type_bien"><input type="hidden" name="commune_bien"><input type="hidden" name="surface"><input type="hidden" name="message"><p hidden><input name="bot-field"></p>
-          <div class="two"><input name="prenom" required placeholder="First name" autocomplete="given-name" aria-label="First name"><input name="telephone" type="tel" required placeholder="Phone (+ country code)" autocomplete="tel" aria-label="Phone"></div>
-          <input name="email" type="email" placeholder="E-mail (to receive the written valuation)" autocomplete="email" aria-label="E-mail">
-          <button class="btn ghost block" type="submit">Call me back</button>
-          <p class="consent">Free and with no obligation. Your details are only used to handle your request.</p>
-          <div class="form-ok">Thank you! I'll call you back within 24 hours to arrange a visit.</div>
-          </form></details>
+          <ol class="est-path" aria-label="The steps of your sale"><li class="done">Online range</li><li class="cur">Accurate valuation</li><li>On the market</li></ol>
+          <h4>What would you like to do next?</h4>
+          <div class="est-ch">
+            <button type="button" class="est-c on" aria-pressed="true" data-c="visite">{{ico:home}}<span><b>A valuation visit</b><small>The exact price, in writing within 48 h</small></span></button>
+            <button type="button" class="est-c" aria-pressed="false" data-c="email">{{ico:mail}}<span><b>My valuation by e-mail</b><small>Refined by Ismaïl within 24 h</small></span></button>
+            <button type="button" class="est-c" aria-pressed="false" data-c="rappel">{{ico:phone}}<span><b>A call back</b><small>At a time that suits you</small></span></button>
+          </div>
+          <div class="est-p" data-p="visite"><div data-booking data-types="estimation" data-type="estimation" data-from-estimator data-compact></div></div>
+          <form class="est-p form" data-p="email" data-lead data-demande="estimation-email" data-thanks="estimation" hidden>
+            <input type="hidden" name="type" value="vendeur"><p hidden><input name="bot-field" tabindex="-1" autocomplete="off"></p>
+            <p class="est-p-t">I compare your property with recent sales nearby and e-mail you a refined valuation, with my advice on selling well, within 24 hours (working days). In English, of course.</p>
+            <div class="two"><input name="prenom" required placeholder="First name" autocomplete="given-name" aria-label="First name"><input name="email" type="email" required placeholder="E-mail" autocomplete="email" aria-label="E-mail"></div>
+            <input name="telephone" type="tel" placeholder="Phone, with country code (optional)" autocomplete="tel" aria-label="Phone (optional)">
+            <button class="btn acc block" type="submit">Send me my detailed valuation</button>
+            <p class="consent">Free and with no obligation. Your details are only used to reply to you. <a href="/en/legal/#confidentialite">Privacy</a></p>
+          </form>
+          <form class="est-p form" data-p="rappel" data-lead data-demande="rappel" data-thanks="rappel" hidden>
+            <input type="hidden" name="type" value="vendeur"><p hidden><input name="bot-field" tabindex="-1" autocomplete="off"></p>
+            <div class="two"><input name="prenom" required placeholder="First name" autocomplete="given-name" aria-label="First name"><input name="telephone" type="tel" required placeholder="Phone (+ country code)" autocomplete="tel" aria-label="Phone"></div>
+            <div class="field-row"><span class="fl">Best time, French time (optional)</span><div class="chips" data-group="e-cr" data-field="creneau" data-multi><button type="button" class="chip" data-v="Matin">Morning</button><button type="button" class="chip" data-v="Midi">Lunchtime</button><button type="button" class="chip" data-v="Après-midi">Afternoon</button><button type="button" class="chip" data-v="Soir">Evening</button></div></div>
+            <button class="btn acc block" type="submit">Call me back</button>
+            <p class="consent">Free and with no obligation. Your details are only used to handle your request. <a href="/en/legal/#confidentialite">Privacy</a></p>
+          </form>
         </div></div>
       <div class="stepnav"><button type="button" class="btn ghost" id="e-prev">{{ico:left}} Back</button><button type="button" class="btn" id="e-next">Next {{ico:right}}</button></div>
+      <p class="est-foot">{{ico:shield}} No sign-up · Instant result · Your details are never sold</p>
     </div>
   </div>
 </section>
@@ -60,6 +73,16 @@
       <a class="btn" href="/en/sell/">See how I sell</a></div>
   </div>
 </section>
+
+<section><div class="narrow faq reveal">
+  <span class="eyebrow">Before you start</span><h2>Your questions about the valuation</h2>
+  <details><summary>Is the valuation really free?</summary><p>Yes. Both the online range and the written valuation after a visit are free, with no obligation: you remain free to sell on your own, with me or with another agency.</p></details>
+  <details><summary>Do I have to sign an agency agreement afterwards?</summary><p>No. The written valuation is yours to keep. If you then decide to sell with me, we discuss it at your own pace, and the agency fees are only due when the sale completes.</p></details>
+  <details><summary>Why does the online range differ from the written valuation?</summary><p>The range is based on average prices per m² in the area. The written valuation takes your actual property into account: condition, floor, aspect, views, outdoor space, energy rating (DPE) and recent comparable sales in your street or neighbourhood.</p></details>
+  <details><summary>How long does the valuation visit take?</summary><p>Allow 45 minutes to an hour, depending on the size of the property. If you live abroad, I can visit with a key holder and show you round by video call. You receive the written valuation within 48 hours.</p></details>
+  <details><summary>Which documents should I prepare?</summary><p>None is compulsory for the visit. If you have them to hand: the title deed (titre de propriété), the latest property tax notice (taxe foncière), any existing surveys (diagnostics), invoices for work done and, for a flat, the service charges and the minutes of the latest general meetings of the co-owners.</p></details>
+  <details><summary>What happens to my details?</summary><p>They are only used to reply to you and follow up your plans. They are never sold or passed on. Details on the <a href="/en/legal/#confidentialite">Privacy</a> page.</p></details>
+</div></section>
 
 <section><div class="wrap"><div class="cta-band">
   <div><span class="eyebrow">Living in the UK?</span><h2>Your valuation, without the trip</h2><p>The written valuation (avis de valeur) after a visit is free, with no obligation. You don't need to come over: we arrange access remotely (a set of keys, a neighbour or a key holder), I visit the property, then we go through the result together by video call, in English.</p></div>

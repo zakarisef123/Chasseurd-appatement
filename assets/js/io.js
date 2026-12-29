@@ -65,11 +65,56 @@ function modal(html,label){
   return m;
 }
 
+/* ================= mesure d'audience anonyme du tunnel de conversion (sans cookie) =================
+   Le serveur ne reçoit que de petits événements et n'en garde que des totaux par jour (netlify/stats.cjs) :
+   aucune adresse IP, aucun identifiant. L'origine de la visite (Google, Facebook, accès direct…) reste dans le stockage
+   de session de l'onglet pour être jointe aux demandes. Les appareils connectés au CRM ne sont pas comptés (io_nostat). */
+const GROUP=(document.body.className.match(/\bp-([\w-]+)/)||[])[1]||'autre';
+let NOSTAT=false;try{NOSTAT=localStorage.getItem('io_nostat')==='1'}catch(_){}
+function srcOf(){
+  const g=k=>(params.get(k)||'').toLowerCase().trim(),us=g('utm_source'),um=g('utm_medium');
+  if(params.get('gclid')||params.get('gbraid')||params.get('wbraid')||(/google/.test(us)&&/cpc|ppc|paid|ads/.test(um)))return['Google Ads'];
+  if(params.get('fbclid')||/^(facebook|fb|instagram|ig|meta)\b/.test(us))return['Facebook / Instagram'];
+  if(us)return['Campagne : '+(us.replace(/_/g,'-').replace(/[^a-z0-9 .-]/g,' ').replace(/\s+/g,' ').trim().slice(0,30)||'sans nom')];
+  let h='';try{h=document.referrer?new URL(document.referrer).hostname.toLowerCase().replace(/^www\./,''):''}catch(_){}
+  if(!h)return['Direct'];
+  const R=[[/(^|\.)(mail\.google\.com|outlook\.[a-z.]+|mail\.[a-z0-9.-]+|webmail\.[a-z0-9.-]+)$/,'E-mail'],[/(^|\.)(chatgpt\.com|chat\.openai\.com|perplexity\.ai|gemini\.google\.com|copilot\.microsoft\.com|claude\.ai|chat\.mistral\.ai)$/,'Assistants IA'],
+    [/(^|\.)google\.[a-z.]+$/,'Google'],[/(^|\.)(bing\.com|duckduckgo\.com|qwant\.com|ecosia\.org|yahoo\.[a-z.]+|search\.brave\.com|startpage\.com|lilo\.org)$/,'Autres moteurs'],
+    [/(^|\.)(facebook\.com|fb\.com|instagram\.com|messenger\.com|threads\.net)$/,'Facebook / Instagram'],[/(^|\.)lesportecles\.com$/,'Les Porteclés'],
+    [/(^|\.)(leboncoin\.fr|seloger\.com|bienici\.com|logic-immo\.com|pap\.fr|figaro\.fr|meilleursagents\.com|green-acres\.[a-z.]+|ouestfrance-immo\.com|paruvendu\.fr)$/,'Portails immobiliers'],
+    [/(^|\.)(linkedin\.com|lnkd\.in)$/,'LinkedIn'],[/(^|\.)(youtube\.com|youtu\.be)$/,'YouTube'],[/(^|\.)(t\.co|twitter\.com|x\.com)$/,'X (Twitter)'],[/(^|\.)(wa\.me|whatsapp\.com)$/,'WhatsApp']];
+  for(const[re,l]of R)if(re.test(h))return[l];
+  return['Autres sites',h];
+}
+let SESS=null,ENTRY=false;
+try{const x=JSON.parse(sessionStorage.getItem('io_s')||'null');if(x&&typeof x.s==='string')SESS=x}catch(_){}
+if(!SESS){
+  let own=false;try{own=!!document.referrer&&new URL(document.referrer).host===location.host}catch(_){}
+  const nt=((performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{}).type,[s0,h0]=own?['Direct']:srcOf();
+  SESS={s:s0,h:h0||''};ENTRY=!own&&nt!=='reload'&&nt!=='back_forward';
+  try{sessionStorage.setItem('io_s',JSON.stringify(SESS))}catch(_){}
+}
+function track(t,o={}){
+  if(NOSTAT)return;
+  const body=JSON.stringify(Object.assign({t,g:GROUP,l:EN?'en':'fr',s:SESS.s},o));
+  try{if(navigator.sendBeacon&&navigator.sendBeacon('/api/events',new Blob([body],{type:'application/json'})))return}catch(_){}
+  try{fetch('/api/events',{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true}).catch(()=>{})}catch(_){}
+}
+/* point d'accroche pour un futur Google Tag Manager (sans effet tant qu'aucun n'est installé) */
+const DL=(event,x)=>{try{(window.dataLayer=window.dataLayer||[]).push(Object.assign({event},x))}catch(_){}};
+const sendView=()=>track('view',ENTRY?{n:1,p:location.pathname.slice(0,100),r:SESS.h||undefined}:{});
+if(document.prerendering)document.addEventListener('prerenderingchange',sendView,{once:true});else sendView();
+/* contacts directs : Appeler, WhatsApp, e-mail */
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href')||'';
+  const t=/^tel:/i.test(h)?'tel':/^https:\/\/(wa\.me|api\.whatsapp\.com)\//i.test(h)?'wa':/^mailto:/i.test(h)?'mail':'';
+  if(t){track(t);DL('contact_click',{method:t})}},true);
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-next]');if(t)track('next',{k:t.dataset.next})});
+
 /* ================= favoris ================= */
 let favs=new Set();try{favs=new Set(JSON.parse(localStorage.getItem('io_favs')||'[]'))}catch(_){}
 const favCount=()=>$$('[data-fav-count]').forEach(e=>{e.textContent=favs.size;e.hidden=!favs.size});favCount();
 function toggleFav(id){id=String(id);favs.has(id)?favs.delete(id):favs.add(id);try{localStorage.setItem('io_favs',JSON.stringify([...favs]))}catch(_){}
-  favCount();const on=favs.has(id);$$(`[data-heart="${CSS.escape(id)}"]`).forEach(b=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+  favCount();const on=favs.has(id);if(on)track('fav');$$(`[data-heart="${CSS.escape(id)}"]`).forEach(b=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
   toast(on?T('Ajouté à vos favoris','Added to your favourites'):T('Retiré de vos favoris','Removed from your favourites'));document.dispatchEvent(new Event('favchange'));return on}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-heart]');if(!b)return;e.preventDefault();e.stopPropagation();toggleFav(b.dataset.heart)});
 
@@ -721,6 +766,16 @@ function icsText(o){
 }
 function gcalUrl(o){const [y,m,d]=o.date.split('-').map(Number),[hh,mm]=o.time.split(':').map(Number),st=new Date(Date.UTC(y,m-1,d,hh,mm)),en=new Date(st.getTime()+o.dur*6e4),f=x=>`${x.getUTCFullYear()}${pad(x.getUTCMonth()+1)}${pad(x.getUTCDate())}T${pad(x.getUTCHours())}${pad(x.getUTCMinutes())}00`;
   return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(o.title)+'&dates='+f(st)+'/'+f(en)+'&ctz=Europe/Paris&details='+encodeURIComponent(o.desc)+'&location='+encodeURIComponent(o.loc)}
+/* après la réservation : ce qui se passe ensuite et comment s'y préparer */
+function bkNext(type){
+  const L={estimation:[T('La suite','What happens next'),[T('Je vous appelle la veille pour confirmer.','I call you the day before to confirm.'),T('Visite de 45 minutes à 1 heure, sans engagement.','A 45-minute to 1-hour visit, with no obligation.'),T('Avis de valeur écrit sous 48 h, avec mes conseils pour vendre au meilleur prix.','A written valuation within 48 hours, with my advice on getting the best price.')],
+      T('Utile si vous les avez (facultatif)','Useful if you have them (optional)'),[T('Titre de propriété','Title deed (titre de propriété)'),T('Dernier avis de taxe foncière','Latest property tax notice (taxe foncière)'),T('Diagnostics déjà réalisés (DPE…)','Existing surveys (DPE energy rating…)'),T('Factures de travaux','Invoices for work done'),T('Appartement : charges et procès-verbaux d\'assemblée générale','Flat: service charges and minutes of general meetings')]],
+    visite:[T('La suite','What happens next'),[T('Je vous confirme le rendez-vous et l\'adresse exacte.','I confirm the appointment and the exact address.'),T('Visite commentée : posez toutes vos questions.','A guided viewing: ask me anything.')],
+      T('Pour faire une offre plus vite','To make an offer faster'),[T('Une simulation de financement ou un accord de principe bancaire','A mortgage simulation or an agreement in principle'),T('Vos critères indispensables, pour comparer sereinement','Your must-haves, to compare with a clear head')]],
+    visio:[T('La suite','What happens next'),[T('Je vous appelle en vidéo à l\'heure dite (WhatsApp ou lien envoyé).','I video call you at the agreed time (WhatsApp or a link I send you).'),T('Je fais la visite en direct, pièce par pièce, et je réponds à vos questions.','I show you round live, room by room, and answer your questions.')],null,null]}[type];
+  if(!L)return '';
+  return `<div class="bk-next"><p class="ty-k">${L[0]}</p><ol class="ty-steps">${L[1].map(x=>`<li>${x}</li>`).join('')}</ol>${L[2]?`<p class="ty-k">${L[2]}</p><ul class="ty-docs">${L[3].map(x=>`<li>${x}</li>`).join('')}</ul>`:''}</div>`;
+}
 function booking(el){
   if(el._bk)return;el._bk=1;
   const types=(el.dataset.types||'estimation').split(',').filter(t=>BK[t]);if(!types.length)return;
@@ -779,7 +834,7 @@ function booking(el){
     const h=e.target.closest('.bk-time');if(h){st.time=h.dataset.h;$$('.bk-time',el).forEach(x=>{x.classList.toggle('on',x===h);x.setAttribute('aria-pressed',String(x===h))});next.disabled=false;return}
     if(e.target.closest('[data-back]')){show(1);return}
   });
-  next.addEventListener('click',()=>{if(!st.time)return;$('[data-sum]',form).innerHTML=`<b>${bkT(st.type)}</b><br>${when()} · ${BK[st.type].dur} min`;only();show(2)});
+  next.addEventListener('click',()=>{if(!st.time)return;track('bk_slot',{k:st.type});$('[data-sum]',form).innerHTML=`<b>${bkT(st.type)}</b><br>${when()} · ${BK[st.type].dur} min`;only();show(2)});
   form.addEventListener('submit',async e=>{
     e.preventDefault();
     const bad=$$('input[required]:not([hidden])',form).find(i=>!i.value.trim());if(bad){bad.focus();toast(T('Merci de compléter : ','Please fill in: ')+bad.getAttribute('aria-label').toLowerCase());return}
@@ -801,7 +856,7 @@ function booking(el){
     ok.innerHTML=`<div class="ck">${ico('check')}</div><h3>${r.live?T('Rendez-vous réservé','Appointment booked'):T('Demande envoyée','Request sent')}</h3>
       <p class="muted">${EN?`${bkT(st.type)} on <b>${when()}</b>.<br>${r.live?"It is now in Ismaïl's diary.":'I will confirm this slot by text message or phone.'}${st.type==='visio'?' I will call you on WhatsApp video at that time, or send you a link.':''} Add it to your calendar: you will get a reminder the day before and two hours before.`
         :`${bkT(st.type)} le <b>${when()}</b>.<br>${r.live?'Il est inscrit dans l\'agenda d\'Ismaïl.':'Je vous confirme ce créneau par SMS ou téléphone.'}${st.type==='visio'?' Je vous appelle en vidéo sur WhatsApp à l\'heure dite, ou je vous envoie un lien.':''} Ajoutez-le à votre agenda : un rappel vous sera proposé la veille et deux heures avant.`}</p>
-      <div class="acts"><button type="button" class="btn" data-ics>${ico('cal')} ${T('Ajouter à mon agenda','Add to my calendar')}</button><a class="btn ghost" target="_blank" rel="noopener" href="${esc(gcalUrl(ev))}">${T('Google Agenda','Google Calendar')}</a></div>`;
+      <div class="acts"><button type="button" class="btn" data-ics>${ico('cal')} ${T('Ajouter à mon agenda','Add to my calendar')}</button><a class="btn ghost" target="_blank" rel="noopener" href="${esc(gcalUrl(ev))}">${T('Google Agenda','Google Calendar')}</a></div>${bkNext(st.type)}`;
     $('[data-ics]',ok).addEventListener('click',()=>{const u=URL.createObjectURL(new Blob([icsText(ev)],{type:'text/calendar;charset=utf-8'})),l=document.createElement('a');l.href=u;l.download=T('rendez-vous-ismail-oujdi.ics','appointment-ismail-oujdi.ics');document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)});
     show(3);toast(r.live?T('Rendez-vous réservé','Appointment booked'):T('Demande envoyée','Request sent'));
   });
@@ -829,7 +884,7 @@ const WZ={
 };
 const tx=x=>Array.isArray(x)?x[EN?1:0]:x;
 function openWizard(kind,preset={}){
-  const W=WZ[kind];if(!W)return;
+  const W=WZ[kind];if(!W)return;track('wz_start',{k:kind});
   const ans={...preset},lab={};let i=0;
   const m=modal('<div class="wz"></div>',tx(W.k)),box=$('.wz',m);
   const L2=(id,dflt)=>lab[id]||ans[id]||dflt;  // libellé affiché d'une réponse
@@ -847,6 +902,7 @@ function openWizard(kind,preset={}){
     m.focusFirst();
   }
   async function result(){
+    track('wz_done',{k:kind});
     const list=await fetchAnnonces(),pm=CONF.prixM2||{};
     if(kind==='vendre'){
       const v=ans.ville||'',key=Object.keys(pm).find(c=>nk(c)===nk(v))||Object.keys(pm).find(c=>v&&nk(c).includes(nk(v))),p=key?pm[key]:0;
@@ -859,7 +915,7 @@ function openWizard(kind,preset={}){
         <p class="muted" style="margin:0">${adv?tx(adv):''}</p>
         <div class="acts"><a class="btn acc" href="${U('/contact/')}?sujet=estimation#rdv">${ico('cal')} ${T("Réserver une visite d'estimation",'Book a valuation visit')}</a><a class="btn ghost" href="${U('/estimation/')}?ville=${encodeURIComponent(key||v)}&type=${encodeURIComponent(ans.type||'')}">${T('Fourchette en ligne en 1 minute','Online price range in 1 minute')}</a></div>
         <form class="wz-in" data-cb><input name="telephone" type="tel" required placeholder="${T('Ou laissez votre numéro : je vous rappelle','Or leave your number: I will call you back')}" aria-label="${T('Votre téléphone','Your phone number')}" autocomplete="tel"><button class="btn" type="submit">${T('Être rappelé','Call me back')}</button></form></div>`;
-      $('form[data-cb]',box).addEventListener('submit',async e=>{e.preventDefault();const t=$('input',e.target).value.trim();if(!t)return;const r=await postLead({type:'vendeur',telephone:t,type_bien:ans.type||'',commune_bien:key||v,delai:ans.delai||'',message:`Parcours « Je vends » : ${ans.type||''} à ${key||v}, vente ${String(ans.delai||'').toLowerCase()}. Rappel demandé.`});if(r.ok){e.target.outerHTML=`<div class="form-ok" style="display:block">${T('Merci ! Je vous rappelle rapidement.','Thank you! I will call you back shortly.')}</div>`}});
+      $('form[data-cb]',box).addEventListener('submit',async e=>{e.preventDefault();const t=$('input',e.target).value.trim();if(!t)return;const r=await postLead({type:'vendeur',telephone:t,type_bien:ans.type||'',commune_bien:key||v,delai:ans.delai||'',message:`Parcours « Je vends » : ${ans.type||''} à ${key||v}, vente ${String(ans.delai||'').toLowerCase()}. Rappel demandé.`});if(r.ok){e.target.outerHTML=`<div class="form-ok" style="display:block">${T('Merci ! Je vous rappelle sous 24 h (jours ouvrés). Pour gagner du temps, vous pouvez aussi','Thank you! I will call you back within 24 hours (working days). To save time, you can also')} <a href="${U('/contact/')}?sujet=estimation#rdv" data-next="rdv">${T('choisir dès maintenant un créneau de visite','pick a visit slot right now')}</a>.</div>`}else toast(r.status===429?T('Trop de demandes envoyées : merci de m\'appeler directement.','Too many requests sent: please call me directly.'):T('Envoi impossible pour le moment : merci de m\'appeler.','Could not send right now: please call me.'))});
     }else if(kind==='acheter'){
       const s=SECT.find(x=>x.slug===ans.ville),type=ans.type&&ans.type!=='Peu importe'?ans.type:'',max=ans.budget_v||0;
       const c={type,max,min:0,surf:0,ch:0,pieces:0,tags:[],lieux:s?[{label:s.nom,test:a=>sectMatch(a,s)}]:[],ref:'',cp:'',text:[]};
@@ -908,27 +964,88 @@ if(cc&&cg)fetchAnnonces().then(list=>{const s={communes:(cg.dataset.communes||''
 /* ================= formulaires → CRM (/api/leads) ; sinon Netlify Forms + boîte locale ================= */
 async function postLead(data){
   if(data['bot-field'])return{ok:true,live:false};
-  if(EN)data={...data,langue:'en'};
+  data={...data};if(EN)data.langue='en';
+  if(!data.canal)data.canal=SESS.s+(SESS.h?' ('+SESS.h+')':'');  // origine de la visite : Google, Facebook, accès direct…
+  if(!data.page)data.page=location.pathname;
+  let res=null;
   try{const r=await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
-    if(r.ok)return{ok:true,status:r.status,live:true};
-    if(r.status===409||r.status===429||r.status===400)return{ok:false,status:r.status};
+    if(r.ok)res={ok:true,status:r.status,live:true};
+    else if(r.status===409||r.status===429||r.status===400)return{ok:false,status:r.status};
   }catch(_){}
-  try{const inbox=JSON.parse(localStorage.getItem('cci_inbox')||'[]');inbox.push({...data,id:Date.now().toString(36),recu:new Date().toISOString(),source:'Site web'});localStorage.setItem('cci_inbox',JSON.stringify(inbox))}catch(_){}
-  try{const fd=new URLSearchParams();fd.set('form-name','contact');Object.entries(data).forEach(([k,v])=>fd.set(k,typeof v==='string'?v:JSON.stringify(v)));await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:fd.toString()})}catch(_){}
-  return{ok:true,live:false};
+  if(!res){
+    try{const inbox=JSON.parse(localStorage.getItem('cci_inbox')||'[]');inbox.push({...data,id:Date.now().toString(36),recu:new Date().toISOString(),source:'Site web'});localStorage.setItem('cci_inbox',JSON.stringify(inbox))}catch(_){}
+    try{const fd=new URLSearchParams();fd.set('form-name','contact');Object.entries(data).forEach(([k,v])=>fd.set(k,typeof v==='string'?v:JSON.stringify(v)));await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:fd.toString()})}catch(_){}
+    res={ok:true,live:false};
+  }
+  leadDone(data);
+  return res;
+}
+/* nature de la demande pour la mesure du tunnel : rendez-vous, alerte, estimation, ou projet déclaré */
+function leadCat(d){
+  if(d.kind==='rdv')return 'rdv-'+(BK[d.rdv_type]?d.rdv_type:'appel');
+  if(d.kind==='alerte')return 'alerte';
+  if(d.demande==='estimation-email'||d.demande==='rappel')return 'estimation';
+  if(d.demande==='recherche')return 'recherche';
+  return {vendeur:'vendeur',acheteur:'acheteur',investisseur:'investisseur'}[d.type]||'autre';
+}
+const segOf=d=>d.type==='vendeur'?'v':(d.type==='acheteur'||d.type==='investisseur'||d.kind==='alerte')?'a':'o';
+function leadDone(d){
+  const k=leadCat(d);track('lead',{k,sg:segOf(d)});DL('generate_lead',{lead_type:k});
+  try{localStorage.setItem('io_lead',String(Date.now()))}catch(_){}
+  const n=$('.nudge');if(n)n.remove();
 }
 function collect(form){
   const fd=new FormData(form),pick=n=>$$(`[data-group="${n}"] .on`,form).map(b=>b.dataset.v).join(', ');
   $$('[data-group][data-field]',form).forEach(g=>fd.set(g.dataset.field,pick(g.dataset.group)));
   return Object.fromEntries(fd);
 }
+/* après une demande : ce qui se passe ensuite, et la prochaine étape utile (le tunnel continue) */
+const CR_EN={Matin:'morning',Midi:'lunchtime','Après-midi':'afternoon',Soir:'evening'};
+function tyConf(kind,d){
+  const rdv={a:U('/contact/')+'?sujet=estimation#rdv',l:T("Réserver la visite d'estimation",'Book the valuation visit'),i:'cal',k:'rdv'},
+    methode={a:U('/vendre/'),l:T('Découvrir ma méthode de vente','See how I sell'),k:'methode'},
+    biens={a:U('/acheter/'),l:T('Voir les biens à vendre','See properties for sale'),i:'search',k:'biens'},
+    h=n=>T(`Merci${n?' '+n:''}, votre demande est bien reçue.`,`Thank you${n?', '+n:''}, your request has been received.`),
+    soon=T('Je vous réponds sous 24 h (jours ouvrés).','I will get back to you within 24 hours (working days).'),
+    cr=String(d.creneau||'').split(/,\s*/).filter(Boolean);
+  const vente=[T("Visite d'estimation gratuite, sans engagement",'A free valuation visit, with no obligation'),T('Avis de valeur écrit sous 48 h','A written valuation within 48 hours'),T('Mise en vente au juste prix, à votre rythme','Sale at the right price, at your own pace')];
+  return {
+    estimation:{h:n=>T(`C'est noté${n?', '+n:''} !`,`Thank you${n?', '+n:''}!`),p:T('Je compare votre bien aux ventes récentes du secteur et vous envoie votre estimation affinée par e-mail sous 24 h (jours ouvrés).','I am comparing your property with recent sales nearby and will e-mail you a refined valuation within 24 hours (working days).'),
+      s:[T('Estimation affinée par e-mail, sous 24 h','A refined valuation by e-mail within 24 hours'),T('Si vous le souhaitez, visite gratuite et avis de valeur écrit','If you wish, a free visit and a written valuation'),vente[2]],x:[rdv,methode]},
+    rappel:{h,p:T('Je vous rappelle sous 24 h (jours ouvrés)','I will call you back within 24 hours (working days)')+(cr.length?T(', de préférence : ','; ideally: ')+esc((EN?cr.map(x=>CR_EN[x]||x):cr.map(x=>x.toLowerCase())).join(', ')):'')+'.',
+      s:[T('Un court appel pour comprendre votre projet','A short call to understand your plans'),vente[0],vente[1]],x:[rdv,methode]},
+    vendeur:{h,p:soon,s:[T('Un échange sur votre projet de vente','A chat about your plans to sell'),vente[0],vente[1]],x:[rdv,{a:U('/estimation/'),l:T('Fourchette en ligne en 1 minute','Online price range in 1 minute'),k:'estimation'}]},
+    acheteur:{h,p:T('Je vous recontacte sous 24 h (jours ouvrés) pour préciser votre recherche.','I will get back to you within 24 hours (working days) to fine-tune your search.'),
+      s:[T('Un échange sur votre projet et votre financement','A chat about your plans and your financing'),T('Une sélection de biens, y compris hors annonces','A selection of properties, including off-market ones'),T('Des visites organisées au bon moment','Viewings arranged at the right time')],x:[biens,{w:'acheter',l:T('Créer une alerte e-mail','Set up an e-mail alert'),i:'bell',k:'alerte'}]},
+    investisseur:{h,p:soon,s:[T('Un échange sur votre objectif : rendement, patrimoine ou fiscalité','A chat about your goal: income, long-term wealth or tax'),T('Une sélection de biens à potentiel locatif','A selection of properties with rental potential'),T('Une étude de rentabilité avant toute offre','A yield study before any offer')],
+      x:[{a:U('/investir/')+'#simulateur',l:T('Simuler la rentabilité','Work out the yield'),i:'trend',k:'simulateur'},{a:U('/acheter/')+'?tags=invest',l:T('Voir les biens investisseurs','See investment properties'),k:'biens'}]},
+    autre:{h,p:soon,s:null,x:[biens,{a:U('/estimation/'),l:T('Estimer mon bien','Value my property'),k:'estimation'}]}
+  }[kind]||null;
+}
+function thanks(host,kind,d){
+  const C=tyConf(kind,d)||tyConf('autre',d),n=d.prenom?esc(String(d.prenom).trim().split(/\s+/)[0]):'',inEst=!!host.closest('#estimator');
+  const btn=(x,i)=>{const c=`btn ${i?'ghost':'acc'}`,ic=x.i?ico(x.i)+' ':'';
+    if(inEst&&x.k==='rdv')return `<button type="button" class="${c}" data-est-c="visite" data-next="rdv">${ic}${x.l}</button>`;
+    if(x.w)return `<button type="button" class="${c}" data-wizard="${x.w}" data-next="${x.k}">${ic}${x.l}</button>`;
+    return `<a class="${c}" href="${x.a}" data-next="${x.k}">${ic}${x.l}</a>`};
+  const p=document.createElement('div');p.className='ty';p.setAttribute('role','status');p.tabIndex=-1;
+  p.innerHTML=`<div class="ck">${ico('check')}</div><h3>${C.h(n)}</h3><p class="muted">${C.p}</p>${C.s?`<p class="ty-k">${T('La suite','What happens next')}</p><ol class="ty-steps">${C.s.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}<div class="acts">${C.x.map(btn).join('')}</div>`;
+  [...host.children].forEach(c=>{c.hidden=true});host.append(p);
+  try{p.focus({preventScroll:true})}catch(_){}
+  p.scrollIntoView({block:'nearest',behavior:REDUCE?'auto':'smooth'});
+}
 function bindLead(form){
   if(!form||form._b)return;form._b=1;
   form.addEventListener('submit',async e=>{
-    e.preventDefault();const btn=$('button[type=submit]',form);btn.disabled=true;const r=await postLead(collect(form));btn.disabled=false;
-    const msg=$('.form-ok',form);
-    if(r.ok){$$('input:not([type=hidden]),textarea',form).forEach(i=>i.value='');if(msg){msg.style.display='block';msg.scrollIntoView({block:'nearest',behavior:'smooth'})}toast(T('Demande envoyée','Request sent'))}
-    else toast(T('Trop de demandes envoyées : merci de m\'appeler directement.','Too many requests sent: please call me directly.'));
+    e.preventDefault();const btn=$('button[type=submit]',form);btn.disabled=true;
+    let data=collect(form);if(form.dataset.demande)data.demande=form.dataset.demande;
+    if(form.closest('#estimator')&&window.__ioEstim){  // demande faite depuis le résultat de l'estimation : on joint le bien et la fourchette (message lu dans le CRM, en français)
+      const ex=window.__ioEstim(),note=data.demande==='estimation-email'?'Souhaite recevoir une estimation affinée par e-mail.':data.demande==='rappel'?'Souhaite être rappelé'+(data.creneau?' ('+data.creneau.toLowerCase()+')':'')+'.':'';
+      data={...ex,...data,message:[ex.message,note].filter(Boolean).join('\n')};
+    }
+    const r=await postLead(data);btn.disabled=false;
+    if(r.ok){thanks(form,form.dataset.thanks||{vendeur:'vendeur',acheteur:'acheteur',investisseur:'investisseur'}[data.type]||'autre',data);toast(T('Demande envoyée','Request sent'))}
+    else toast(r.status===429?T('Trop de demandes envoyées : merci de m\'appeler directement.','Too many requests sent: please call me directly.'):T('Envoi impossible pour le moment : merci de m\'appeler.','Could not send right now: please call me.'));
   });
 }
 $$('form[data-lead]').forEach(bindLead);
@@ -942,8 +1059,10 @@ if(est){
   const ville=$('#e-ville');ville.innerHTML=Object.keys(PRIX).map(v=>`<option>${esc(v)}</option>`).join('');
   const pv=params.get('ville')||params.get('q');if(pv){const o=[...ville.options].find(o=>nk(o.value)===nk(pv))||[...ville.options].find(o=>nk(o.value).includes(nk(pv)));if(o)ville.value=o.value}
   const pt=params.get('type');if(pt){const b=$(`[data-group=e-type] [data-v="${CSS.escape(pt)}"]`,est);if(b)$$('[data-group=e-type] button',est).forEach(x=>x.classList.toggle('on',x===b))}
-  const show=()=>{steps.forEach((s,i)=>s.classList.toggle('on',i===k));bars.forEach((b,i)=>b.classList.toggle('on',i<=k));$('#e-prev').style.visibility=k?'visible':'hidden';$('#e-next').hidden=k===steps.length-1;if(k===steps.length-1)calc()};
-  $('#e-next').onclick=()=>{k=Math.min(k+1,steps.length-1);show()};$('#e-prev').onclick=()=>{k=Math.max(k-1,0);show()};
+  let started=false,shown=false;
+  const show=()=>{const last=k===steps.length-1;steps.forEach((s,i)=>s.classList.toggle('on',i===k));bars.forEach((b,i)=>b.classList.toggle('on',i<=k));$('#e-prev').style.visibility=k?'visible':'hidden';$('#e-next').hidden=last;est.classList.toggle('last',last);
+    if(last){calc();if(!shown){shown=true;track('est_result')}}};
+  $('#e-next').onclick=()=>{if(!started){started=true;track('est_start')}k=Math.min(k+1,steps.length-1);show()};$('#e-prev').onclick=()=>{k=Math.max(k-1,0);show()};
   $('#e-surf').oninput=e=>$('#e-sv').textContent=area(+e.target.value);
   let last={};
   function calc(){
@@ -955,8 +1074,12 @@ if(est){
     const lo=r(mid*.92).toLocaleString('fr-FR'),hi=r(mid*1.08).toLocaleString('fr-FR');
     const msg=`Estimation en ligne${EN?' (site anglais)':''} : ${type} de ${s} m² à ${ville.value}${adr?' ('+adr+')':''}, état « ${$('[data-group=e-etat] .on',est).textContent.trim()} »${plus?', atouts : '+$$('[data-group=e-plus] .on',est).map(b=>b.textContent.trim()).join(', '):''}. Fourchette indicative affichée : ${lo} € – ${hi} €.`;
     last={type_bien:type,commune_bien:ville.value,surface:String(s),adresse:adr,estimation_basse:String(r(mid*.92)),estimation_haute:String(r(mid*1.08)),message:msg};
-    const form=$('form[data-lead]',est);if(form){form.type_bien.value=type;form.commune_bien.value=ville.value;form.surface.value=s;form.message.value=msg}
   }
+  /* résultat : trois suites possibles (visite, estimation par e-mail, rappel) */
+  const ch=$('.est-ch',est);
+  const pick=c=>{if(!ch)return;$$('.est-c',ch).forEach(b=>{const on=b.dataset.c===c;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});$$('.est-p',est).forEach(x=>{x.hidden=x.dataset.p!==c})};
+  if(ch)ch.addEventListener('click',e=>{const b=e.target.closest('.est-c');if(b)pick(b.dataset.c)});
+  est.addEventListener('click',e=>{const a=e.target.closest('[data-est-c]');if(!a)return;e.preventDefault();pick(a.dataset.estC);ch.scrollIntoView({block:'nearest',behavior:REDUCE?'auto':'smooth'});const f=$('.est-c.on',ch);if(f)f.focus({preventScroll:true})});
   window.__ioEstim=()=>{calc();return last};
   show();
 }
@@ -986,6 +1109,44 @@ const cio=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.for
 const stat=$('[data-stat="vendus"]');
 if(stat)fetchAnnonces().then(l=>{const n=l.filter(a=>a.sold).length;if(n)stat.dataset.count=n});
 $$('[data-count]').forEach(el=>{if(cio)cio.observe(el)});
+
+/* ================= invitation discrète : estimation pour les vendeurs, alerte pour les acheteurs =================
+   Une fois par visite au plus, après un vrai temps de lecture (ou quand la souris quitte la page sur ordinateur) ;
+   jamais après une demande envoyée (30 jours) ni après une fermeture (14 jours). */
+(()=>{
+  const kind=['accueil','vendre','honoraires','faq','conseiller','secteurs','commune'].includes(GROUP)?'vendre':['annonce','investir','guide'].includes(GROUP)?'acheter':'';
+  if(!kind)return;
+  const D=864e5,num=k=>{try{return +localStorage.getItem(k)||0}catch(_){return Date.now()}};
+  try{if(sessionStorage.getItem('io_nudge'))return}catch(_){return}
+  if(Date.now()-num('io_lead')<30*D||Date.now()-num('io_nudge_x')<14*D)return;
+  const t0=Date.now();let shown=false,deep=false;
+  const busy=()=>document.body.classList.contains('nav-open')||$('.modal')||$('.nudge')||(document.activeElement&&document.activeElement.matches('input,textarea,select'));
+  function show(){
+    if(shown||busy())return;shown=true;
+    try{sessionStorage.setItem('io_nudge','1')}catch(_){}
+    removeEventListener('scroll',onScroll);document.removeEventListener('mouseout',onOut);clearInterval(tick);
+    const ville=$('a[href*="/estimation/?ville="],a[href*="/valuation/?ville="]'),est=ville?ville.getAttribute('href'):U('/estimation/');
+    const C=kind==='vendre'
+      ?{e:T('Estimation gratuite','Free valuation'),h:T('Combien vaut votre bien ?','How much is your property worth?'),p:T('Une fourchette de prix en 1 minute, sans inscription.','A price range in 1 minute, no sign-up.'),b:`<a class="btn acc" href="${esc(est)}">${T('Estimer mon bien','Value my property')} ${ico('right')}</a>`}
+      :{e:T('Alerte e-mail','E-mail alert'),h:T('Ne manquez pas le prochain bien','Don\'t miss the next property'),p:T('Recevez en priorité les biens qui correspondent à votre recherche, parfois avant leur mise en ligne.','Be the first to hear about properties matching your search, sometimes before they go online.'),b:`<button type="button" class="btn acc" data-wizard="acheter">${ico('bell')} ${T('Créer mon alerte','Set up my alert')}</button>`};
+    const n=document.createElement('aside');n.className='nudge';n.setAttribute('aria-label',C.e);
+    n.innerHTML=`<button type="button" class="nudge-x" aria-label="${T('Fermer','Close')}">${ico('x')}</button><span class="eyebrow">${C.e}</span><b class="nudge-h">${C.h}</b><p>${C.p}</p>${C.b}`;
+    document.body.append(n);requestAnimationFrame(()=>requestAnimationFrame(()=>n.classList.add('on')));
+    track('nudge_show',{k:kind});
+    const close=()=>{n.classList.remove('on');setTimeout(()=>n.remove(),300);document.removeEventListener('keydown',key)};
+    const key=e=>{if(e.key==='Escape'&&!$('.modal')){track('nudge_close',{k:kind});try{localStorage.setItem('io_nudge_x',String(Date.now()))}catch(_){}close()}};
+    document.addEventListener('keydown',key);
+    n.addEventListener('click',e=>{
+      if(e.target.closest('.nudge-x')){track('nudge_close',{k:kind});try{localStorage.setItem('io_nudge_x',String(Date.now()))}catch(_){}close()}
+      else if(e.target.closest('.btn')){track('nudge_click',{k:kind});close()}
+    });
+  }
+  const ready=()=>Date.now()-t0>=20000&&deep;
+  const onScroll=()=>{const h=document.documentElement.scrollHeight-innerHeight;if(h<=0||scrollY/h>=.5)deep=true;if(ready())show()};
+  const onOut=e=>{if(!e.relatedTarget&&e.clientY<=0&&Date.now()-t0>=8000&&matchMedia('(hover:hover) and (pointer:fine)').matches)show()};
+  addEventListener('scroll',onScroll,{passive:true});document.addEventListener('mouseout',onOut);
+  const tick=setInterval(()=>{if(document.hidden)return;if(document.documentElement.scrollHeight<=innerHeight*1.3)deep=true;if(ready())show()},2000);
+})();
 
 window.IO={fetchAnnonces,card,toast,esc,eur,parseQuery,openWizard};
 })();

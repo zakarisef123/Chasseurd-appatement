@@ -10,18 +10,20 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const rdv = require('./netlify/rdv.cjs');
+const stats = require('./netlify/stats.cjs');
 
 const ROOT = __dirname;
 const DATA = path.resolve(process.env.DATA_DIR || path.join(ROOT, 'data'));
 const UPLOADS = path.join(DATA, 'uploads');
 const BACKUPS = path.join(DATA, 'backups');
+const STATS = path.join(DATA, 'stats');
 const DB_FILE = path.join(DATA, 'db.json');
 const INBOX_FILE = path.join(DATA, 'inbox.json');
 const PORT = +process.env.PORT || 3000;
 const PASSWORD = process.env.ADMIN_PASSWORD || '';
 const SESSION_DAYS = 30;
 
-for (const d of [DATA, UPLOADS, BACKUPS]) fs.mkdirSync(d, { recursive: true });
+for (const d of [DATA, UPLOADS, BACKUPS, STATS]) fs.mkdirSync(d, { recursive: true });
 const secretFile = path.join(DATA, '.secret');
 if (!fs.existsSync(secretFile)) fs.writeFileSync(secretFile, crypto.randomBytes(32).toString('hex'), { mode: 0o600 });
 const SECRET = fs.readFileSync(secretFile, 'utf8').trim();
@@ -78,6 +80,13 @@ function leadFlood(ip) {
 }
 const clip = (v, n = 2000) => String(v ?? '').slice(0, n);
 
+/* ---------- mesure d'audience anonyme (compteurs par jour, un fichier par mois, 25 mois conservés) ---------- */
+function addStat(ev) {
+  const date = stats.today(), f = path.join(STATS, date.slice(0, 7) + '.json'), fresh = !fs.existsSync(f);
+  writeJSON(f, stats.add(readJSON(f, {}), ev, date));
+  if (fresh) for (const k of stats.expired(fs.readdirSync(STATS).filter(x => /^\d{4}-\d{2}\.json$/.test(x)).map(x => x.slice(0, 7)))) fs.unlinkSync(path.join(STATS, k + '.json'));
+}
+
 /* ---------- annonces publiques ---------- */
 const EXTRA = ['video', 'visite', 'quartier', 'cp', 'chambres', 'sdb', 'salleEau', 'wc', 'garages', 'parkings', 'cuisine', 'etat', 'environnement', 'taxeFonciere', 'disponibilite', 'consoEnergie', 'emissionsGES', 'depensesEnergie', 'refReseau', 'urlReseau', 'lat', 'lng', 'chauffage', 'annee'];
 function publicAnnonces() {
@@ -110,12 +119,21 @@ async function api(req, res, url) {
     return send(res, 200, rdv.slots(readJSON(DB_FILE, null), readJSON(INBOX_FILE, []), type));
   }
 
+  /* mesure d'audience : réponse vide dans tous les cas */
+  if (p === '/api/events' && m === 'POST') {
+    let b = null;
+    try { b = JSON.parse(await readBody(req, 4e3)); } catch (_) { /* événement illisible : ignoré */ }
+    const ev = stats.clean(b, req.headers['user-agent']);
+    if (ev) addStat(ev);
+    res.writeHead(204, { 'Cache-Control': 'no-store' }); return res.end();
+  }
+
   if (p === '/api/leads' && m === 'POST') {
     if (leadFlood(ip)) return send(res, 429, { error: 'Trop de demandes' });
     const b = parseBody(await readBody(req, 50e3), req.headers['content-type']);
     if (b['bot-field']) return send(res, 200, { ok: true });
     if (!b.email && !b.telephone) return send(res, 400, { error: 'Coordonnées manquantes' });
-    const keep = ['kind', 'type', 'prenom', 'nom', 'email', 'telephone', 'budget', 'type_bien', 'secteurs', 'commune_bien', 'surface', 'message', 'annonce_ref', 'annonce_id', 'adresse', 'delai', 'pieces', 'etat', 'atouts', 'estimation_basse', 'estimation_haute', 'creneau', 'projet', 'financement', 'langue'];
+    const keep = ['kind', 'type', 'prenom', 'nom', 'email', 'telephone', 'budget', 'type_bien', 'secteurs', 'commune_bien', 'surface', 'message', 'annonce_ref', 'annonce_id', 'adresse', 'delai', 'pieces', 'etat', 'atouts', 'estimation_basse', 'estimation_haute', 'creneau', 'projet', 'financement', 'langue', 'demande', 'canal', 'page'];
     const lead = { id: crypto.randomUUID(), recu: new Date().toISOString(), source: 'Site web' };
     for (const k of keep) if (b[k]) lead[k] = clip(b[k]);
     if (lead.kind && !['rdv', 'alerte'].includes(lead.kind)) delete lead.kind;
@@ -154,6 +172,11 @@ async function api(req, res, url) {
     backup(); writeJSON(DB_FILE, data); return send(res, 200, { ok: true, saved: new Date().toISOString() });
   }
   if (p === '/api/inbox' && m === 'GET') return send(res, 200, readJSON(INBOX_FILE, []));
+  if (p === '/api/stats' && m === 'GET') {
+    const { from, to } = stats.period(url.searchParams.get('days'));
+    const months = Object.fromEntries(stats.monthsBetween(from, to).map(k => [k, readJSON(path.join(STATS, k + '.json'), {})]));
+    return send(res, 200, { from, to, days: stats.days(months, from, to) });
+  }
   if (p.startsWith('/api/inbox/') && m === 'DELETE') {
     const id = decodeURIComponent(p.slice(11)); writeJSON(INBOX_FILE, readJSON(INBOX_FILE, []).filter(l => l.id !== id)); return send(res, 200, { ok: true });
   }
