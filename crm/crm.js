@@ -883,7 +883,7 @@ const TUN_PAGES = { accueil: 'Accueil', vendre: 'Vendre', estimation: 'Estimatio
 const TUN_LEADS = [['rdv-estimation', 'Rendez-vous d\'estimation'], ['estimation', 'Estimation par e-mail ou rappel'], ['vendeur', 'Message vendeur'], ['rdv-visite', 'Visite d\'un bien'], ['rdv-visio', 'Visite en visio'], ['rdv-appel', 'Rendez-vous téléphonique'], ['alerte', 'Alerte e-mail'], ['recherche', 'Recherche sur mesure'], ['acheteur', 'Message acquéreur'], ['investisseur', 'Message investisseur'], ['autre', 'Autre demande']];
 const TUN_WZ = { vendre: 'Je vends', acheter: 'J\'achète', investir: 'J\'investis' };
 const nfr = n => Math.round(n || 0).toLocaleString('fr-FR');
-const npl = (n, w, ws = w + 's') => nfr(n) + ' ' + (n > 1 ? ws : w);
+const npl = (n, w, ws = w + 's') => `<span class="nw">${nfr(n)} ${n > 1 ? ws : w}</span>`;
 const tunRate = (a, b) => b ? pct(a / b * 100) : '—';
 function tunSum(days) {
   const t = { pv: 0, en: 0, v: {}, e: {}, lp: {}, rf: {}, f: {}, c: {}, dc: {} };
@@ -980,7 +980,7 @@ async function renderTunnel(v) {
       ${kpi('Visites', nfr(cur.visits), tunDelta(cur.visits, prev.visits), `${npl(cur.pv, 'page vue', 'pages vues')}`)}
       ${kpi('Demandes reçues', nfr(cur.leads), tunDelta(cur.leads, prev.leads), `${npl(F('seg:v'), 'vendeur')} · ${npl(F('seg:a'), 'acquéreur')}`)}
       ${kpi('Taux de demande', cur.visits ? pct(rate) : '—', prev.visits && cur.visits ? `<span class="delta ${rate >= prate ? 'up' : 'down'}" title="Par rapport à la période précédente">${rate >= prate ? '+' : '−'}${Math.abs(rate - prate).toFixed(1).replace('.', ',')} pt</span>` : '', 'part des visites qui envoient une demande')}
-      ${kpi('Appels, WhatsApp, e-mails', nfr(cur.direct), tunDelta(cur.direct, prev.direct), `${npl(F('tel'), 'appel')} · ${nfr(F('wa'))} WhatsApp · ${npl(F('mail'), 'e&#8209;mail')}`)}
+      ${kpi('Appels, WhatsApp, e-mails', nfr(cur.direct), tunDelta(cur.direct, prev.direct), `${npl(F('tel'), 'appel')} · <span class="nw">${nfr(F('wa'))} WhatsApp</span> · ${npl(F('mail'), 'e-mail')}`)}
     </div>
     ${tips.length ? `<div class="panel mt tun-tips"><h2>À retenir</h2><ul>${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
     <div class="grid g2 mt">

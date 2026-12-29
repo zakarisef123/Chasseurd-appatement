@@ -148,6 +148,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .tun-t th{cursor:default;position:static}
 .tun-tips ul{margin:0;padding-left:18px;display:grid;gap:6px}
 .small-note{font-size:.82rem;margin:12px 0 0}
+.nw{white-space:nowrap}
 .tun-note p{margin:8px 0 0;font-size:.82rem}
 .tun-sw{display:flex;gap:8px;align-items:center;font-weight:600;cursor:pointer}
 @media(max-width:700px){.tb-r{grid-template-columns:1fr 52px}.tb-b{grid-column:1/-1;order:3}.tch-plot{height:100px}}
